@@ -426,6 +426,11 @@ export function layoutCity(stats: CityStats): CityLayout {
     }
   }
 
+  // Roads added to reach the outskirts may run along streets already laid.
+  const merged = mergeRoads(roads);
+  roads.length = 0;
+  roads.push(...merged);
+
   const extent = Math.max(
     gridEdge,
     ...specials.map((s) => Math.max(Math.abs(s.x), Math.abs(s.z)) + 160),
