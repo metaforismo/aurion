@@ -3,9 +3,9 @@
 // hair, some quicker than others — and little groups standing and talking
 // in squares and parks.
 //
-// A figure is seven instanced meshes (torso, hips and legs, arms, head,
-// hair); limbs are posed on the CPU each frame from the walker's position,
-// a few thousand matrices for the whole city.
+// A figure is seven instanced meshes (torso, hips, legs, arms, hands,
+// head and neck, hair); limbs are posed on the CPU each frame from the
+// walker's position, a few thousand matrices for the whole city.
 //
 // DOM/WebGL only.
 import * as THREE from 'three/webgpu';
@@ -27,13 +27,7 @@ function clean(g: THREE.BufferGeometry, color = 0xffffff): THREE.BufferGeometry 
 
 /** Body parts, each with its pivot at the origin (hips and shoulders). */
 function parts() {
-  const torso = mergeGeometries(
-    [
-      clean(new THREE.CapsuleGeometry(0.17, 0.36, 4, 12).scale(1.05, 1, 0.68).translate(0, 1.2, 0)),
-      clean(new THREE.CylinderGeometry(0.05, 0.06, 0.1, 8).translate(0, 1.5, 0), 0xe6c2a0),
-    ],
-    false,
-  )!;
+  const torso = clean(new THREE.CapsuleGeometry(0.17, 0.36, 4, 12).scale(1.05, 1, 0.68).translate(0, 1.2, 0));
   const hips = clean(new THREE.CapsuleGeometry(0.15, 0.1, 3, 10).scale(1.15, 1, 0.75).translate(0, 0.95, 0));
   // A leg hangs from the hip: trouser leg, then a dark shoe.
   const leg = mergeGeometries(
@@ -43,17 +37,19 @@ function parts() {
     ],
     false,
   )!;
-  // An arm hangs from the shoulder: sleeve, then the hand in skin tone.
-  const arm = mergeGeometries(
+  // An arm hangs from the shoulder; the hand is its own mesh, in skin tone.
+  const arm = clean(new THREE.CapsuleGeometry(0.05, 0.46, 3, 8).translate(0, -0.28, 0));
+  const hand = clean(new THREE.SphereGeometry(0.05, 8, 6).scale(0.9, 1.2, 0.7).translate(0, -0.58, 0));
+  // Head and neck, in skin tone.
+  const head = mergeGeometries(
     [
-      clean(new THREE.CapsuleGeometry(0.05, 0.46, 3, 8).translate(0, -0.28, 0)),
-      clean(new THREE.SphereGeometry(0.05, 8, 6).translate(0, -0.57, 0), 0xd9a882),
+      clean(new THREE.SphereGeometry(0.11, 14, 10).scale(0.95, 1.12, 1).translate(0, 1.68, 0)),
+      clean(new THREE.CylinderGeometry(0.05, 0.06, 0.12, 8).translate(0, 1.52, 0)),
     ],
     false,
   )!;
-  const head = clean(new THREE.SphereGeometry(0.11, 14, 10).scale(0.95, 1.12, 1).translate(0, 1.68, 0));
   const hair = clean(new THREE.SphereGeometry(0.118, 14, 8, 0, Math.PI * 2, 0, Math.PI * 0.55).scale(0.98, 1.05, 1.05).translate(0, 1.7, -0.012));
-  return { torso, hips, leg, arm, head, hair };
+  return { torso, hips, leg, arm, hand, head, hair };
 }
 
 type Walker = { cx: number; cz: number; half: number; s: number; speed: number; dir: number; stride: number; scale: number };
@@ -109,6 +105,7 @@ export function buildCrowd(layout: CityLayout, group: THREE.Group, opts: { softw
   const hips = make(p.hips, cloth, people);
   const legs = make(p.leg, cloth, people * 2);
   const arms = make(p.arm, cloth, people * 2);
+  const hands = make(p.hand, skinMat, people * 2);
   const head = make(p.head, skinMat, people);
   const hair = make(p.hair, hairMat, people);
   const colour = new THREE.Color();
@@ -121,10 +118,12 @@ export function buildCrowd(layout: CityLayout, group: THREE.Group, opts: { softw
       legs.setColorAt(i * 2 + side, colour.set(bottom));
       arms.setColorAt(i * 2 + side, colour.set(top));
     }
-    head.setColorAt(i, colour.set(SKIN[Math.floor(hash(i, 9) * SKIN.length)]!));
+    const skin = SKIN[Math.floor(hash(i, 9) * SKIN.length)]!;
+    head.setColorAt(i, colour.set(skin));
+    for (const side of [0, 1]) hands.setColorAt(i * 2 + side, colour.set(skin));
     hair.setColorAt(i, colour.set(HAIR[Math.floor(hash(i, 10) * HAIR.length)]!));
   }
-  for (const m of [torso, hips, legs, arms, head, hair]) if (m.instanceColor) m.instanceColor.needsUpdate = true;
+  for (const m of [torso, hips, legs, arms, hands, head, hair]) if (m.instanceColor) m.instanceColor.needsUpdate = true;
 
   const body = new THREE.Matrix4();
   const limb = new THREE.Matrix4();
@@ -150,6 +149,7 @@ export function buildCrowd(layout: CityLayout, group: THREE.Group, opts: { softw
       legs.setMatrixAt(i * 2 + side, limb.premultiply(body));
       limb.makeTranslation(sign * 0.25, 1.42, 0).multiply(rot.makeRotationX(-sign * swing * 0.8 - armLift)).multiply(splay[side]!);
       arms.setMatrixAt(i * 2 + side, limb.premultiply(body));
+      hands.setMatrixAt(i * 2 + side, limb);
     }
   };
 
@@ -179,7 +179,7 @@ export function buildCrowd(layout: CityLayout, group: THREE.Group, opts: { softw
       const gesture = Math.max(0, Math.sin(time * 0.9 + d.t * 3)) * 0.6;
       pose(i, d.x, opts.ground, d.z, d.yaw + Math.sin(time * 0.3 + d.t) * 0.15, d.scale, Math.sin(time * 0.5 + d.t) * 0.04, gesture * (k % 2));
     });
-    for (const m of [torso, hips, legs, arms, head, hair]) m.instanceMatrix.needsUpdate = true;
+    for (const m of [torso, hips, legs, arms, hands, head, hair]) m.instanceMatrix.needsUpdate = true;
   };
   update(0, 0);
   return { update };
