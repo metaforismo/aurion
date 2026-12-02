@@ -1582,7 +1582,9 @@
       "citizens": "{n} people in the country",
       "hintEarth": "The capital is a portrait of the nation: towers follow the economy, factories its industry, labs its research, barracks its army, and every Earth megaproject leaves its mark. Drag, zoom in, tap a building.",
       "workSite": "· building lv. {level} {pct}%",
-      "workLevel": "· lv. {level}"
+      "workLevel": "· lv. {level}",
+      "fold": "Fold the caption",
+      "unfold": "Show the caption"
     }
   },
   "globe": {
@@ -1921,7 +1923,9 @@
         "capitulation": "{loser} capitulates to {winner}"
       },
       "landYou": "{place} is now your protectorate",
-      "landRival": "{name} made {place} a protectorate"
+      "landRival": "{name} made {place} a protectorate",
+      "workDone": "Finished: {work}, level {level}",
+      "workSee": "Tap to see it in the capital"
     },
     "age": {
       "now": "now",

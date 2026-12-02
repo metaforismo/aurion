@@ -12,6 +12,7 @@ import {
   ChevronRight,
   Eye,
   Flag,
+  Hammer,
   Handshake,
   HeartHandshake,
   Landmark,
@@ -90,6 +91,8 @@ type FeedItem = {
   title: string;
   detail?: string;
   panel?: PanelId;
+  /** A national work to fly to in the capital. */
+  work?: string;
   pending?: boolean;
 };
 
@@ -115,6 +118,8 @@ export function Briefing() {
   const t = useTranslations('briefing');
   const locale = useLocale();
   const tCosmos = useTranslations('cosmos');
+  const tWorks = useTranslations('works');
+  const setCapital = useGameStore((s) => s.setCapital);
   const tGlobe = useTranslations('globe');
   const worldNews = useWorldNews((s) => s.items);
   const state = useGameStore((s) => s.state);
@@ -218,6 +223,18 @@ export function Briefing() {
         panel: 'cosmos',
       });
     }
+    // National works finished at home: a level, with what it brought.
+    for (const done of state.works?.finished ?? []) {
+      out.push({
+        key: `work:${done.workId}:${done.level}`,
+        tick: done.tick,
+        icon: Hammer,
+        tone: 'accent',
+        title: t('feed.workDone', { work: tWorks(`items.${done.workId}.name`), level: done.level }),
+        detail: t('feed.workSee'),
+        work: done.workId,
+      });
+    }
     for (const item of worldNews) {
       const style = NEWS_STYLE[item.kind];
       out.push({
@@ -284,7 +301,7 @@ export function Briefing() {
       });
     }
     return out.sort((a, b) => b.tick - a.tick).slice(0, FEED_LIMIT);
-  }, [state, scenario, worldNews, locale, t, tCosmos, tGlobe, tScenario]);
+  }, [state, scenario, worldNews, locale, t, tCosmos, tGlobe, tScenario, tWorks]);
 
   if (!state) return null;
 
@@ -419,10 +436,10 @@ export function Briefing() {
                 );
                 return (
                   <li key={item.key} className="border-b border-white/[0.06] last:border-b-0">
-                    {item.panel ? (
+                    {item.panel || item.work ? (
                       <button
                         type="button"
-                        onClick={() => setSelectedPanel(item.panel!)}
+                        onClick={() => (item.work ? setCapital(true, item.work) : setSelectedPanel(item.panel!))}
                         className="flex w-full items-start gap-2.5 rounded-lg px-1 py-2 text-left transition-colors hover:bg-white/[0.05] focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
                       >
                         {body}

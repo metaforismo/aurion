@@ -1582,7 +1582,9 @@
       "citizens": "{n} abitanti nel paese",
       "hintEarth": "La capitale è il ritratto della nazione: i grattacieli seguono l'economia, le fabbriche l'industria, i laboratori la ricerca, le caserme l'esercito, e ogni megaprogetto terrestre lascia il segno. Trascina, avvicinati, tocca un edificio.",
       "workSite": "· cantiere liv. {level} {pct}%",
-      "workLevel": "· liv. {level}"
+      "workLevel": "· liv. {level}",
+      "fold": "Riduci la didascalia",
+      "unfold": "Mostra la didascalia"
     }
   },
   "globe": {
@@ -1921,7 +1923,9 @@
         "capitulation": "{loser} capitola davanti a {winner}"
       },
       "landYou": "{place} è ora un tuo protettorato",
-      "landRival": "{name} ha fatto di {place} un protettorato"
+      "landRival": "{name} ha fatto di {place} un protettorato",
+      "workDone": "Completata: {work}, livello {level}",
+      "workSee": "Tocca per vederla nella capitale"
     },
     "age": {
       "now": "ora",

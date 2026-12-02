@@ -16,6 +16,8 @@ import { BLOCK, PITCH, ROAD, SIDEWALK, lotAt, rand, type CityLayout, type Lot } 
 import { Batch, hash, tint } from './geometry';
 import { treeGeometry, treeMaterials, type TreeKind } from './trees';
 import { buildWorksLayer, type WorksLayer } from './works-scene';
+import { buildTraffic } from './traffic';
+import { buildCrowd } from './crowd';
 
 export type CityScene = {
   group: THREE.Group;
@@ -31,9 +33,6 @@ export type CityScene = {
 
 const SURFACE_TILE = 2.4;
 
-const CAR_COLOURS = [0xf2f2f0, 0xf2f2f0, 0xc9ccd0, 0xc9ccd0, 0x1c1d20, 0x1c1d20, 0x5d6168, 0x1f3a66, 0x8c1c1c, 0x2f4f3a, 0xb9a27c, 0x6e2a3e];
-const CLOTHES = [0x2b3a55, 0x1f1f22, 0x6b6f76, 0x8a2f2f, 0x2f5d50, 0xd8d2c4, 0x3e2f5b, 0xc28a3a, 0x24456b, 0x7d7f84];
-const SKIN = [0xf1c9a5, 0xe0ac86, 0xc68a62, 0x8d5a3c, 0x5c3a28, 0xf6d7bd];
 
 /** Kind of lot → building name key in `cosmos.base.name`. */
 const NAME_OF: Record<Lot['kind'], string> = {
@@ -69,59 +68,7 @@ function lampGeometry(): { pole: THREE.BufferGeometry; head: THREE.BufferGeometr
   return { pole, head };
 }
 
-function carGeometry(): { body: THREE.BufferGeometry; glass: THREE.BufferGeometry; trim: THREE.BufferGeometry } {
-  // Side profile of a family car, 4.5 m long, extruded to 1.8 m wide.
-  const s = new THREE.Shape();
-  const pts: [number, number][] = [
-    [-2.25, 0.32], [2.2, 0.32], [2.27, 0.55], [2.2, 0.8], [1.15, 0.95], [0.55, 1.42],
-    [-0.95, 1.45], [-1.65, 1.0], [-2.22, 0.95], [-2.28, 0.6],
-  ];
-  s.moveTo(...pts[0]!);
-  for (const p of pts.slice(1)) s.lineTo(...p);
-  s.closePath();
-  const body = new THREE.ExtrudeGeometry(s, { depth: 1.74, bevelEnabled: true, bevelSize: 0.04, bevelThickness: 0.04, bevelSegments: 1, steps: 1 }).translate(0, 0, -0.87);
-  const g = new THREE.Shape();
-  const gp: [number, number][] = [[1.08, 0.97], [0.52, 1.37], [-0.92, 1.4], [-1.58, 1.0]];
-  g.moveTo(...gp[0]!);
-  for (const p of gp.slice(1)) g.lineTo(...p);
-  g.closePath();
-  const glass = new THREE.ExtrudeGeometry(g, { depth: 1.8, bevelEnabled: false }).translate(0, 0, -0.9);
-  const wheels: THREE.BufferGeometry[] = [];
-  for (const x of [-1.42, 1.38]) {
-    for (const z of [-0.8, 0.8]) wheels.push(tint(new THREE.CylinderGeometry(0.34, 0.34, 0.24, 14).rotateX(Math.PI / 2).translate(x, 0.34, z), 0x151515));
-  }
-  const lights = [
-    tint(new THREE.BoxGeometry(0.06, 0.12, 0.36).translate(2.27, 0.68, 0.6), 0xfff6dc),
-    tint(new THREE.BoxGeometry(0.06, 0.12, 0.36).translate(2.27, 0.68, -0.6), 0xfff6dc),
-    tint(new THREE.BoxGeometry(0.06, 0.12, 0.4).translate(-2.31, 0.78, 0.6), 0xb3121a),
-    tint(new THREE.BoxGeometry(0.06, 0.12, 0.4).translate(-2.31, 0.78, -0.6), 0xb3121a),
-    tint(new THREE.BoxGeometry(0.05, 0.16, 1.1).translate(2.27, 0.5, 0), 0x2a2c30),
-  ];
-  return { body, glass, trim: mergeGeometries([...wheels, ...lights], false)! };
-}
 
-function personGeometry(): { clothes: THREE.BufferGeometry; skin: THREE.BufferGeometry } {
-  const clothes = mergeGeometries(
-    [
-      new THREE.BoxGeometry(0.15, 0.82, 0.18).translate(-0.1, 0.41, 0),
-      new THREE.BoxGeometry(0.15, 0.82, 0.18).translate(0.1, 0.41, 0),
-      new THREE.CapsuleGeometry(0.2, 0.42, 2, 8).scale(1, 1, 0.65).translate(0, 1.13, 0),
-      new THREE.BoxGeometry(0.1, 0.56, 0.12).translate(-0.27, 1.12, 0),
-      new THREE.BoxGeometry(0.1, 0.56, 0.12).translate(0.27, 1.12, 0),
-    ].map((g) => tint(g, 0xffffff)),
-    false,
-  )!;
-  const skin = mergeGeometries(
-    [
-      tint(new THREE.SphereGeometry(0.115, 10, 8).scale(1, 1.15, 1.05).translate(0, 1.58, 0), 0xffffff),
-      tint(new THREE.SphereGeometry(0.12, 8, 6, 0, Math.PI * 2, 0, Math.PI * 0.55).translate(0, 1.61, -0.01), 0x2a1d14),
-      tint(new THREE.SphereGeometry(0.05, 6, 4).translate(-0.27, 0.8, 0), 0xffffff),
-      tint(new THREE.SphereGeometry(0.05, 6, 4).translate(0.27, 0.8, 0), 0xffffff),
-    ],
-    false,
-  )!;
-  return { clothes, skin };
-}
 
 function latticeTower(height: number, base: number, top: number, color: number): THREE.BufferGeometry {
   const parts: THREE.BufferGeometry[] = [];
@@ -185,8 +132,6 @@ export function solarTexture(): THREE.CanvasTexture {
 // Builder
 // ---------------------------------------------------------------------------
 
-type Walker = { cx: number; cz: number; half: number; s: number; speed: number; dir: number };
-type Car = { axis: 'x' | 'z'; at: number; lane: number; from: number; to: number; s: number; speed: number; dir: number };
 
 export async function buildCityScene(layout: CityLayout, opts: { software: boolean; seed: number }): Promise<CityScene> {
   const group = new THREE.Group();
@@ -840,139 +785,14 @@ export async function buildCityScene(layout: CityLayout, opts: { software: boole
   instanced(lamp.pole, new THREE.MeshStandardNodeMaterial({ vertexColors: true, roughness: 0.45, metalness: 0.6 }), lamps);
   instanced(lamp.head, new THREE.MeshBasicNodeMaterial({ color: 0xfff1cc }), lamps, false);
 
-  // ---- Traffic --------------------------------------------------------------
-  const car = carGeometry();
-  const cars: Car[] = [];
-  const parked: THREE.Matrix4[] = [];
-  const parkedColours: THREE.Color[] = [];
-  for (const r of layout.roads) {
-    const len = r.to - r.from;
-    if (len < 40) continue;
-    for (const dir of [1, -1]) {
-      const n = Math.max(1, Math.round(len / 55));
-      for (let k = 0; k < n; k += 1) {
-        cars.push({
-          axis: r.axis,
-          at: r.at,
-          lane: dir * 2.4,
-          from: r.from,
-          to: r.to,
-          s: (k + hash(r.at + k, dir)) * (len / n),
-          speed: 9 + hash(r.at, dir) * 3,
-          dir,
-        });
-      }
-    }
-    // Cars parked along the kerbs, with gaps.
-    for (let s = r.from + 12; s < r.to - 12; s += 6.5) {
-      for (const side of [-1, 1]) {
-        if (hash(s * 1.3, r.at + side) < 0.55) continue;
-        const near = Math.abs((((s % PITCH) + PITCH) % PITCH) - PITCH / 2);
-        if (near > PITCH / 2 - ROAD) continue;
-        const across = side * 5.6;
-        const yaw = r.axis === 'x' ? (side > 0 ? 0 : Math.PI) : side > 0 ? -Math.PI / 2 : Math.PI / 2;
-        parked.push(r.axis === 'x' ? m4(s, 0.02, r.at + across, 1, 1, 1, yaw) : m4(r.at - across, 0.02, s, 1, 1, 1, yaw));
-        parkedColours.push(new THREE.Color(CAR_COLOURS[Math.floor(hash(s, r.at) * CAR_COLOURS.length)]!));
-      }
-    }
-  }
-  const paintMat = new THREE.MeshStandardNodeMaterial({ roughness: 0.32, metalness: 0.55 });
-  const carGlass = new THREE.MeshStandardNodeMaterial({ color: 0x1a2128, roughness: 0.06, metalness: 0.7 });
-  const trimMat = new THREE.MeshStandardNodeMaterial({ vertexColors: true, roughness: 0.6, metalness: 0.3 });
-  const total = cars.length + parked.length;
-  const carBodies = new THREE.InstancedMesh(car.body, paintMat, Math.max(1, total));
-  const carGlasses = new THREE.InstancedMesh(car.glass, carGlass, Math.max(1, total));
-  const carTrims = new THREE.InstancedMesh(car.trim, trimMat, Math.max(1, total));
-  for (const mesh of [carBodies, carGlasses, carTrims]) {
-    mesh.castShadow = true;
-    mesh.receiveShadow = true;
-    mesh.count = total;
-    group.add(mesh);
-  }
-  cars.forEach((c, i) => carBodies.setColorAt(i, new THREE.Color(CAR_COLOURS[Math.floor(hash(i, c.at) * CAR_COLOURS.length)]!)));
-  parked.forEach((m, k) => {
-    const i = cars.length + k;
-    carBodies.setMatrixAt(i, m);
-    carGlasses.setMatrixAt(i, m);
-    carTrims.setMatrixAt(i, m);
-    carBodies.setColorAt(i, parkedColours[k]!);
-  });
-  if (carBodies.instanceColor) carBodies.instanceColor.needsUpdate = true;
+  // ---- Traffic and people ---------------------------------------------------
+  const traffic = buildTraffic(layout, group, { software: opts.software });
+  const crowd = buildCrowd(layout, group, { software: opts.software, ground: slabH });
 
-  // ---- People ----------------------------------------------------------------
-  const person = personGeometry();
-  const walkers: Walker[] = [];
-  const busy = (zone: string) => (zone === 'downtown' ? 8 : zone === 'core' ? 10 : zone === 'midtown' ? 5 : zone === 'park' ? 5 : 2);
-  const maxPeople = opts.software ? 220 : 520;
-  for (const b of layout.blocks) {
-    for (let k = 0; k < busy(b.zone) && walkers.length < maxPeople; k += 1) {
-      walkers.push({
-        cx: b.x,
-        cz: b.z,
-        half: BLOCK / 2 - (k % 2 ? 0.9 : 2.4),
-        s: hash(b.x + k, b.z) * BLOCK * 4,
-        speed: 1.1 + hash(k, b.x) * 0.6,
-        dir: k % 2 ? 1 : -1,
-      });
-    }
-  }
-  const clothes = new THREE.InstancedMesh(person.clothes, new THREE.MeshStandardNodeMaterial({ vertexColors: true, roughness: 0.85 }), Math.max(1, walkers.length));
-  const skin = new THREE.InstancedMesh(person.skin, new THREE.MeshStandardNodeMaterial({ vertexColors: true, roughness: 0.7 }), Math.max(1, walkers.length));
-  walkers.forEach((w, i) => {
-    clothes.setColorAt(i, new THREE.Color(CLOTHES[Math.floor(hash(i, 7) * CLOTHES.length)]!));
-    skin.setColorAt(i, new THREE.Color(SKIN[Math.floor(hash(i, 9) * SKIN.length)]!));
-  });
-  for (const mesh of [clothes, skin]) {
-    mesh.count = walkers.length;
-    mesh.castShadow = true;
-    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
-    group.add(mesh);
-  }
-
-  const dummy = new THREE.Object3D();
   const update = (dt: number, time: number) => {
     works.update(dt, time);
-    cars.forEach((c, i) => {
-      const len = c.to - c.from;
-      c.s = (c.s + dt * c.speed) % len;
-      const along = c.dir > 0 ? c.from + c.s : c.to - c.s;
-      if (c.axis === 'x') {
-        dummy.position.set(along, 0.02, c.at + c.lane);
-        dummy.rotation.set(0, c.dir > 0 ? 0 : Math.PI, 0);
-      } else {
-        dummy.position.set(c.at - c.lane, 0.02, along);
-        dummy.rotation.set(0, c.dir > 0 ? -Math.PI / 2 : Math.PI / 2, 0);
-      }
-      dummy.scale.setScalar(1);
-      dummy.updateMatrix();
-      carBodies.setMatrixAt(i, dummy.matrix);
-      carGlasses.setMatrixAt(i, dummy.matrix);
-      carTrims.setMatrixAt(i, dummy.matrix);
-    });
-    for (const mesh of [carBodies, carGlasses, carTrims]) mesh.instanceMatrix.needsUpdate = true;
-
-    walkers.forEach((w, i) => {
-      const side = w.half * 2;
-      w.s = (w.s + dt * w.speed * w.dir + side * 4) % (side * 4);
-      const edge = Math.floor(w.s / side);
-      const t = w.s - edge * side - w.half;
-      let x: number;
-      let z: number;
-      let yaw: number;
-      if (edge === 0) [x, z, yaw] = [w.cx + t, w.cz + w.half, Math.PI / 2];
-      else if (edge === 1) [x, z, yaw] = [w.cx + w.half, w.cz - t, Math.PI];
-      else if (edge === 2) [x, z, yaw] = [w.cx - t, w.cz - w.half, -Math.PI / 2];
-      else [x, z, yaw] = [w.cx - w.half, w.cz + t, 0];
-      if (w.dir < 0) yaw += Math.PI;
-      dummy.position.set(x, slabH + Math.abs(Math.sin(time * 6 * w.speed + i)) * 0.04, z);
-      dummy.rotation.set(0, yaw, 0);
-      dummy.scale.setScalar(0.95 + hash(i, 3) * 0.12);
-      dummy.updateMatrix();
-      clothes.setMatrixAt(i, dummy.matrix);
-      skin.setMatrixAt(i, dummy.matrix);
-    });
-    clothes.instanceMatrix.needsUpdate = true;
-    skin.instanceMatrix.needsUpdate = true;
+    traffic.update(dt, time);
+    crowd.update(dt, time);
 
     cranes.forEach((jib, i) => {
       jib.rotation.y = Math.sin(time * 0.2 + i * 1.7) * 1.4 + i;

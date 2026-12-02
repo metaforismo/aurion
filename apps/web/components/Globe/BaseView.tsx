@@ -3,7 +3,7 @@
 // Down on the surface: the colony in 3D. Drag to look around, scroll or
 // pinch to go from the whole base down to the people walking through it.
 
-import { ArrowUp, Crosshair, Minus, Plus } from 'lucide-react';
+import { ArrowUp, ChevronDown, ChevronUp, Crosshair, Minus, Plus } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
@@ -49,9 +49,12 @@ export default function BaseView({ body, onLeave }: { body: BaseBody; onLeave: (
   // The building last tapped, named next to the pointer for a moment.
   const [picked, setPicked] = useState<{ kind: BuildingKind; x: number; y: number } | null>(null);
   const press = useRef<{ x: number; y: number } | null>(null);
+  // The caption can be folded away to see more of the scene.
+  const [captionOpen, setCaptionOpen] = useState(true);
 
   const model = useMemo(
-    () => (state ? (body === 'earth' ? buildCapitalModel(state) : buildBaseModel(state, body)) : null),
+    () =>
+      state ? (body === 'earth' ? buildCapitalModel(state) : buildBaseModel(state, body)) : null,
     [state, body],
   );
   const signature = model ? baseSignature(model) : '';
@@ -147,9 +150,10 @@ export default function BaseView({ body, onLeave }: { body: BaseBody; onLeave: (
   }, [ready, signature]);
 
   if (!model) return null;
-  const counts = COUNTED.map((kind) => ({ kind, n: model.buildings.filter((b) => b.kind === kind).length })).filter(
-    (c) => c.n > 0,
-  );
+  const counts = COUNTED.map((kind) => ({
+    kind,
+    n: model.buildings.filter((b) => b.kind === kind).length,
+  })).filter((c) => c.n > 0);
 
   return (
     <div className="absolute inset-0 bg-black" data-testid={`base-${body}`}>
@@ -211,49 +215,94 @@ export default function BaseView({ body, onLeave }: { body: BaseBody; onLeave: (
         className="glass-panel absolute bottom-28 z-10 w-[min(30rem,calc(100%-2rem))] -translate-x-1/2 rounded-2xl px-4 py-3 lg:bottom-20"
         style={{ left: 'var(--stage-center, 50%)' }}
       >
-        <h3 className="text-sm font-semibold text-fg">{t(`label.${body}`)}</h3>
-        <ul className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-fg-muted" data-testid="base-counts">
-          {counts.map(({ kind, n }) => (
-            <li key={kind} className="numeric-tabular">
-              <span className="font-mono text-fg">{n}</span> {t(`kind.${kind}`, { n })}
-            </li>
-          ))}
-        </ul>
-        {model.city && model.city.works.length > 0 ? (
-          <ul className="-mx-1 mt-2 flex gap-1.5 overflow-x-auto px-1 pb-1" data-testid="base-works">
-            {model.city.works.map((w) => {
-              const progress = model.workProgress?.[w.id];
-              return (
-                <li key={w.id} className="shrink-0">
-                  <button
-                    type="button"
-                    onClick={() => rendererRef.current?.focusWork(w.id)}
-                    className={cn(
-                      'whitespace-nowrap rounded-full border px-2 py-0.5 text-[11px] transition-colors',
-                      w.building !== null
-                        ? 'border-accent/50 bg-accent/10 text-fg hover:bg-accent/20'
-                        : 'border-white/10 bg-white/[0.04] text-fg-muted hover:text-fg',
-                    )}
-                  >
-                    {t(`name.work_${w.id}`)}{' '}
-                    <span className="numeric-tabular font-mono text-fg-faint">
-                      {w.building !== null
-                        ? t('workSite', { level: w.building, pct: Math.round((progress ?? 0) * 100) })
-                        : t('workLevel', { level: w.level })}
-                    </span>
-                  </button>
-                </li>
-              );
-            })}
+        <div className="flex items-center justify-between gap-2">
+          <h3 className="text-sm font-semibold text-fg">{t(`label.${body}`)}</h3>
+          <button
+            type="button"
+            onClick={() => setCaptionOpen((v) => !v)}
+            aria-expanded={captionOpen}
+            aria-label={t(captionOpen ? 'fold' : 'unfold')}
+            title={t(captionOpen ? 'fold' : 'unfold')}
+            data-testid="base-caption-toggle"
+            className="rounded-md p-1 text-fg-faint transition-colors hover:text-fg"
+          >
+            {captionOpen ? (
+              <ChevronDown aria-hidden className="h-4 w-4" />
+            ) : (
+              <ChevronUp aria-hidden className="h-4 w-4" />
+            )}
+          </button>
+        </div>
+        <div hidden={!captionOpen}>
+          <ul
+            className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-fg-muted"
+            data-testid="base-counts"
+          >
+            {counts.map(({ kind, n }) => (
+              <li key={kind} className="numeric-tabular">
+                <span className="font-mono text-fg">{n}</span> {t(`kind.${kind}`, { n })}
+              </li>
+            ))}
           </ul>
-        ) : null}
-        <p className="mt-1.5 text-[11px] leading-snug text-fg-faint">{ready ? t(body === 'earth' ? 'hintEarth' : 'hint') : t('loading')}</p>
+          {model.city && model.city.works.length > 0 ? (
+            <ul
+              className="-mx-1 mt-2 flex gap-1.5 overflow-x-auto px-1 pb-1"
+              data-testid="base-works"
+            >
+              {model.city.works.map((w) => {
+                const progress = model.workProgress?.[w.id];
+                return (
+                  <li key={w.id} className="shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => rendererRef.current?.focusWork(w.id)}
+                      className={cn(
+                        'whitespace-nowrap rounded-full border px-2 py-0.5 text-[11px] transition-colors',
+                        w.building !== null
+                          ? 'border-accent/50 bg-accent/10 text-fg hover:bg-accent/20'
+                          : 'border-white/10 bg-white/[0.04] text-fg-muted hover:text-fg',
+                      )}
+                    >
+                      {t(`name.work_${w.id}`)}{' '}
+                      <span className="numeric-tabular font-mono text-fg-faint">
+                        {w.building !== null
+                          ? t('workSite', {
+                              level: w.building,
+                              pct: Math.round((progress ?? 0) * 100),
+                            })
+                          : t('workLevel', { level: w.level })}
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : null}
+          <p className="mt-1.5 text-[11px] leading-snug text-fg-faint">
+            {ready ? t(body === 'earth' ? 'hintEarth' : 'hint') : t('loading')}
+          </p>
+        </div>
       </div>
 
-      <div className="absolute bottom-28 right-4 z-10 flex flex-col gap-1 lg:bottom-20" data-stage-inset="right">
-        <IconButton icon={Plus} label={t('zoomIn')} onClick={() => rendererRef.current?.zoomBy(0.6)} />
-        <IconButton icon={Minus} label={t('zoomOut')} onClick={() => rendererRef.current?.zoomBy(1.6)} />
-        <IconButton icon={Crosshair} label={t('reset')} onClick={() => rendererRef.current?.resetView()} />
+      <div
+        className="absolute bottom-28 right-4 z-10 flex flex-col gap-1 lg:bottom-20"
+        data-stage-inset="right"
+      >
+        <IconButton
+          icon={Plus}
+          label={t('zoomIn')}
+          onClick={() => rendererRef.current?.zoomBy(0.6)}
+        />
+        <IconButton
+          icon={Minus}
+          label={t('zoomOut')}
+          onClick={() => rendererRef.current?.zoomBy(1.6)}
+        />
+        <IconButton
+          icon={Crosshair}
+          label={t('reset')}
+          onClick={() => rendererRef.current?.resetView()}
+        />
       </div>
     </div>
   );
