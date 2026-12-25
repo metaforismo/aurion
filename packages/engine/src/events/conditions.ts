@@ -6,6 +6,7 @@
 //   treasury < 5 and weeklyIncome < 0.1
 //   factions.populist.satisfaction < 40
 //   completedTechs contains tech_space_orbital_station
+//   works.university >= 2
 //
 // Terms are joined by `and` / `or` (no parentheses; `and` binds tighter).
 // Everything is read about the player. Two terms are normalised so one
@@ -14,7 +15,7 @@
 //   weeklyIncome  → weekly income as a percentage of GDP
 // An expression that cannot be parsed never triggers.
 
-import type { Country, GameState } from '../types.js';
+import type { Country, GameState, WorkId } from '../types.js';
 
 function readTerm(name: string, state: GameState, player: Country): number | undefined {
   switch (name) {
@@ -49,6 +50,8 @@ function readTerm(name: string, state: GameState, player: Country): number | und
         const f = player.politics.factions[faction[1] as keyof typeof player.politics.factions];
         return f ? f[faction[2] as 'satisfaction' | 'influence'] : undefined;
       }
+      const work = /^works\.(\w+)$/.exec(name);
+      if (work) return state.works?.levels[work[1] as WorkId] ?? 0;
       return undefined;
     }
   }

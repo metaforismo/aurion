@@ -4,7 +4,7 @@
 // single source of truth: the wizard reads from `listScenarios()`, lazy
 // imports happen only when the player commits to a scenario.
 
-import { COSMOS_EVENTS, type Scenario } from '@aurion/engine';
+import { COSMOS_EVENTS, WORKS_EVENTS, type Scenario } from '@aurion/engine';
 
 import { isoMapForScenario } from './globe/geo';
 
@@ -168,8 +168,9 @@ export async function loadScenario(id: ScenarioId): Promise<Scenario> {
     );
   }
 
-  // Space-age events are scenario-independent: every world gets them.
-  scenario = { ...scenario, eventPool: [...scenario.eventPool, ...COSMOS_EVENTS] };
+  // Events of the space age and of the national works are
+  // scenario-independent: every world gets them.
+  scenario = { ...scenario, eventPool: [...scenario.eventPool, ...COSMOS_EVENTS, ...WORKS_EVENTS] };
 
   // Home ground on the world map, from the same table the globe draws with:
   // it tells the engine which real countries belong to which nation, and so

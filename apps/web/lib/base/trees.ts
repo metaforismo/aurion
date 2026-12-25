@@ -140,6 +140,7 @@ export function treeMaterials(software: boolean): TreeMaterials {
     needles: leafCard(canvasTexture(paintNeedles(software ? 256 : 512, software ? 128 : 256))),
     bark: new THREE.MeshStandardNodeMaterial({ vertexColors: true, roughness: 0.95 }),
   };
+  for (const m of Object.values(shared)) m.userData.shared = true;
   return shared;
 }
 

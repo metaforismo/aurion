@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 import { layoutCity } from '../lib/base/city';
+import { layoutFields } from '../lib/base/countryside';
 import {
   MAX_PEOPLE,
   baseSignature,
@@ -156,6 +157,21 @@ describe('national works in the capital', () => {
         }
       }
       expect(layout.blocks.filter((b) => b.zone === 'civic')).toHaveLength(3);
+
+      // Farmland all round, never under a road or a work.
+      const fields = layoutFields(layout);
+      expect(fields.length).toBeGreaterThan(60);
+      for (const f of fields) {
+        for (const w of layout.works.filter((k) => !k.inTown)) {
+          const clear = Math.abs(f.x - w.x) >= (f.w + w.w) / 2 || Math.abs(f.z - w.z) >= (f.d + w.d) / 2;
+          expect(clear, `a field runs under ${w.id}`).toBe(true);
+        }
+        for (const r of layout.roads) {
+          const [along, across, half, side] = r.axis === 'x' ? [f.x, f.z, f.w / 2, f.d / 2] : [f.z, f.x, f.d / 2, f.w / 2];
+          const crosses = Math.abs(across - r.at) < side + r.width / 2 && along + half > r.from && along - half < r.to;
+          expect(crosses, 'a field runs over a road').toBe(false);
+        }
+      }
     }
   });
 });

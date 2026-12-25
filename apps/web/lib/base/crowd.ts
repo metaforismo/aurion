@@ -55,9 +55,17 @@ function parts() {
 type Walker = { cx: number; cz: number; half: number; s: number; speed: number; dir: number; stride: number; scale: number };
 type Idler = { x: number; z: number; yaw: number; scale: number; t: number };
 
-export type Crowd = { update(dt: number, time: number): void };
+export type Crowd = {
+  /** `distance` from the camera to what it looks at: too far, and nobody is drawn. */
+  update(dt: number, time: number, distance: number): void;
+};
 
-export function buildCrowd(layout: CityLayout, group: THREE.Group, opts: { software: boolean; ground: number }): Crowd {
+/** Beyond this many metres a person is a pixel or two: not worth posing. */
+const SEEN_WITHIN = 520;
+
+export function buildCrowd(layout: CityLayout, city: THREE.Group, opts: { software: boolean; ground: number }): Crowd {
+  const group = new THREE.Group();
+  city.add(group);
   const walkers: Walker[] = [];
   const idlers: Idler[] = [];
   const busy = (zone: string) => (zone === 'downtown' ? 9 : zone === 'core' ? 12 : zone === 'civic' ? 8 : zone === 'midtown' ? 6 : zone === 'park' ? 6 : 2);
@@ -153,7 +161,9 @@ export function buildCrowd(layout: CityLayout, group: THREE.Group, opts: { softw
     }
   };
 
-  const update = (dt: number, time: number) => {
+  const update = (dt: number, time: number, distance: number) => {
+    group.visible = distance < SEEN_WITHIN;
+    if (!group.visible) return;
     walkers.forEach((w, i) => {
       const side = w.half * 2;
       w.s = (w.s + dt * w.speed * w.dir + side * 4) % (side * 4);
@@ -181,6 +191,6 @@ export function buildCrowd(layout: CityLayout, group: THREE.Group, opts: { softw
     });
     for (const m of [torso, hips, legs, arms, hands, head, hair]) m.instanceMatrix.needsUpdate = true;
   };
-  update(0, 0);
+  update(0, 0, 0);
   return { update };
 }

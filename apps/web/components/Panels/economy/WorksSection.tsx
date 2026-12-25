@@ -24,7 +24,20 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
-import { WORKS, WORK_SLOTS, workProgress, workStatus, type Action, type WorkDef, type WorkId } from '@aurion/engine';
+import {
+  ENGINEERS_PER_LEVEL,
+  PROTOTYPE_DISCOUNT,
+  SKY_SURVEY_DISCOUNT,
+  WORKS,
+  WORK_SLOTS,
+  weeksLeft,
+  workBonuses,
+  workProgress,
+  workStatus,
+  type Action,
+  type WorkDef,
+  type WorkId,
+} from '@aurion/engine';
 
 import { cn } from '../../../lib/cn';
 import { money } from '../../../lib/format';
@@ -62,6 +75,7 @@ export function WorksSection({ run }: { run: (action: Action, sound?: 'sfx.coin'
   const setCapital = useGameStore((s) => s.setCapital);
   if (!state) return null;
   const busy = state.works?.active.length ?? 0;
+  const engineers = workBonuses(state).buildSpeed;
 
   const effects = (def: WorkDef) => {
     const fx = def.effects;
@@ -71,6 +85,9 @@ export function WorksSection({ run }: { run: (action: Action, sound?: 'sfx.coin'
     if (fx.popularity) out.push(t('fx.popularity', { n: fx.popularity }));
     if (fx.spies) out.push(t('fx.spies', { n: fx.spies }));
     if (fx.kardashev) out.push(t('fx.kardashev'));
+    if (def.id === 'university') out.push(t('fx.engineers', { n: Math.round(ENGINEERS_PER_LEVEL * 100) }));
+    if (def.id === 'fusion_lab') out.push(t('fx.prototype', { n: Math.round(PROTOTYPE_DISCOUNT * 100) }));
+    if (def.id === 'observatory') out.push(t('fx.survey', { n: Math.round(SKY_SURVEY_DISCOUNT * 100) }));
     return out.join(' · ');
   };
 
@@ -78,6 +95,11 @@ export function WorksSection({ run }: { run: (action: Action, sound?: 'sfx.coin'
     <section aria-label={t('title')} className="flex flex-col gap-2" data-testid="works-section">
       <SectionTitle aside={t('slots', { used: busy, total: WORK_SLOTS })}>{t('title')}</SectionTitle>
       <p className="-mt-1 text-[11px] leading-snug text-fg-faint">{t('intro')}</p>
+      {engineers > 0 ? (
+        <p className="text-[11px] text-success" data-testid="works-engineers">
+          {t('engineers', { pct: Math.round(engineers * 100) })}
+        </p>
+      ) : null}
       <ul className="flex flex-col gap-1.5">
         {WORKS.map((def) => {
           const status = workStatus(state, def);
@@ -107,7 +129,7 @@ export function WorksSection({ run }: { run: (action: Action, sound?: 'sfx.coin'
                   {status.status === 'building' ? (
                     <div className="mt-2">
                       <div className="flex items-center justify-between text-[11px] text-fg-muted">
-                        <span>{t('building', { level: status.build.toLevel, weeks: status.build.remainingTicks })}</span>
+                        <span>{t('building', { level: status.build.toLevel, weeks: weeksLeft(state, status.build.remainingTicks) })}</span>
                         <button
                           type="button"
                           className="flex items-center gap-1 text-fg-faint hover:text-fg"

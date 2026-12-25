@@ -997,6 +997,8 @@ export type WorksState = {
   active: WorkBuild[];
   /** The most recently finished, newest last (for the city view and news). */
   finished: { workId: WorkId; level: number; tick: number }[];
+  /** Fraction of a week of extra work carried over (engineers). */
+  speedCarry?: number;
 };
 
 /** Where a megaproject physically lives. Drives the map / system views. */

@@ -147,7 +147,7 @@ export function colonyMaterials(body: 'moon' | 'mars', software: boolean): Colon
   });
   const solar = new THREE.MeshStandardNodeMaterial({ map: solarTexture(), roughness: 0.25, metalness: 0.6 });
   solar.map!.repeat.set(2, 3);
-  return {
+  const made: ColonyMaterials = {
     body: new THREE.MeshStandardNodeMaterial({
       vertexColors: true,
       map: hull.map,
@@ -160,4 +160,6 @@ export function colonyMaterials(body: 'moon' | 'mars', software: boolean): Colon
     solar,
     green: new THREE.MeshStandardNodeMaterial({ color: 0x7fc98a, roughness: 0.6, transparent: true, opacity: 0.85 }),
   };
+  for (const m of Object.values(made)) m.userData.shared = true;
+  return made;
 }

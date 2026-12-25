@@ -13,6 +13,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 import { PITCH, ROAD, type CityLayout } from './city';
 import { hash, tint } from './geometry';
+import { beamMaterial, night } from './night';
 
 type Kind = 'sedan' | 'hatch' | 'suv' | 'van' | 'taxi' | 'bus' | 'truck';
 
@@ -33,8 +34,10 @@ function shell(pts: [number, number][], width: number, round = 0.08): THREE.Buff
     bevelEnabled: true,
     bevelSize: round,
     bevelThickness: round,
-    bevelSegments: 3,
-    curveSegments: 24,
+    // There are over a thousand cars: each triangle here is paid for by the
+    // thousand. Three steps between profile points read as a curve already.
+    bevelSegments: 2,
+    curveSegments: 3,
   }).translate(0, 0, -depth / 2);
 }
 
@@ -56,6 +59,20 @@ function slab(pts: [number, number][], width: number): THREE.BufferGeometry {
   return new THREE.ExtrudeGeometry(s, { depth: width, bevelEnabled: false }).translate(0, 0, -width / 2);
 }
 
+/** A windscreen lying on the slope between two points of a profile. */
+function screen(a: [number, number], b: [number, number], width: number): THREE.BufferGeometry {
+  const dx = b[0] - a[0];
+  const dy = b[1] - a[1];
+  const len = Math.hypot(dx, dy);
+  // Just outside the body: up and away from the middle of the car.
+  const side = a[0] + b[0] > 0 ? 1 : -1;
+  const nx = (Math.abs(dy) / len) * side;
+  const ny = Math.abs(dx) / len;
+  return new THREE.BoxGeometry(len * 0.84, 0.03, width - 0.36)
+    .rotateZ(Math.atan2(dy, dx))
+    .translate((a[0] + b[0]) / 2 + nx * 0.11, (a[1] + b[1]) / 2 + ny * 0.11, 0);
+}
+
 function clean(g: THREE.BufferGeometry): THREE.BufferGeometry {
   const n = g.index ? g.toNonIndexed() : g;
   if (!n.getAttribute('color')) tint(n, 0xffffff);
@@ -69,9 +86,9 @@ function wheels(axles: number[], track: number, r: number): THREE.BufferGeometry
   for (const x of axles) {
     for (const side of [-1, 1]) {
       const z = (side * track) / 2;
-      out.push(tint(new THREE.CylinderGeometry(r, r, 0.26, 20).rotateX(Math.PI / 2).translate(x, r, z), 0x151517));
-      out.push(tint(new THREE.CylinderGeometry(r * 0.62, r * 0.62, 0.04, 16).rotateX(Math.PI / 2).translate(x, r, z + side * 0.14), 0xb9bdc3));
-      out.push(tint(new THREE.CylinderGeometry(r * 0.2, r * 0.2, 0.05, 8).rotateX(Math.PI / 2).translate(x, r, z + side * 0.16), 0x55595f));
+      out.push(tint(new THREE.CylinderGeometry(r, r, 0.26, 14).rotateX(Math.PI / 2).translate(x, r, z), 0x151517));
+      out.push(tint(new THREE.CylinderGeometry(r * 0.62, r * 0.62, 0.04, 10).rotateX(Math.PI / 2).translate(x, r, z + side * 0.14), 0xb9bdc3));
+      out.push(tint(new THREE.CylinderGeometry(r * 0.2, r * 0.2, 0.05, 5).rotateX(Math.PI / 2).translate(x, r, z + side * 0.16), 0x55595f));
     }
   }
   return out;
@@ -82,13 +99,13 @@ function details(front: number, back: number, width: number, lightY: number, gri
   const hw = width / 2;
   const out: THREE.BufferGeometry[] = [];
   for (const side of [-1, 1]) {
-    out.push(tint(new THREE.BoxGeometry(0.08, 0.14, 0.42).translate(front, lightY, side * (hw - 0.32)), 0xfffbe8));
-    out.push(tint(new THREE.BoxGeometry(0.08, 0.16, 0.46).translate(back, lightY + 0.08, side * (hw - 0.3)), 0xc0101c));
+    out.push(tint(new THREE.BoxGeometry(0.08, 0.14, 0.42).translate(front + 0.07, lightY, side * (hw - 0.32)), 0xfffbe8));
+    out.push(tint(new THREE.BoxGeometry(0.08, 0.16, 0.46).translate(back - 0.07, lightY + 0.08, side * (hw - 0.3)), 0xc0101c));
     out.push(tint(new THREE.BoxGeometry(0.22, 0.12, 0.08).translate(mirrorX, mirrorY, side * (hw + 0.08)), 0x222326));
   }
-  out.push(tint(new THREE.BoxGeometry(0.06, 0.18, width * 0.45).translate(front + 0.01, grilleY, 0), 0x1d1e21));
-  out.push(tint(new THREE.BoxGeometry(0.16, 0.18, width - 0.1).translate(front - 0.02, 0.36, 0), 0x2a2b2f));
-  out.push(tint(new THREE.BoxGeometry(0.16, 0.18, width - 0.1).translate(back + 0.02, 0.38, 0), 0x2a2b2f));
+  out.push(tint(new THREE.BoxGeometry(0.06, 0.18, width * 0.45).translate(front + 0.08, grilleY, 0), 0x1d1e21));
+  out.push(tint(new THREE.BoxGeometry(0.16, 0.18, width - 0.1).translate(front + 0.05, 0.36, 0), 0x2a2b2f));
+  out.push(tint(new THREE.BoxGeometry(0.16, 0.18, width - 0.1).translate(back - 0.05, 0.38, 0), 0x2a2b2f));
   return out;
 }
 
@@ -98,18 +115,18 @@ function model(kind: Kind): Model {
     case 'hatch': {
       const body = shell([[-1.9, 0.3], [1.95, 0.3], [2.0, 0.62], [1.7, 0.86], [0.85, 0.98], [0.2, 1.46], [-1.6, 1.5], [-1.95, 1.0]], 1.74);
       const glass = slab([[0.8, 1.0], [0.24, 1.42], [-1.52, 1.45], [-1.84, 1.02]], 1.66);
-      return { body: merge([body]), glass: merge([glass]), trim: merge([...wheels([-1.25, 1.3], 1.5, 0.31), ...details(2.0, -1.97, 1.74, 0.72, 0.55, 0.75, 1.05)]), length: 4 };
+      return { body: merge([body]), glass: merge([glass, screen([0.85, 0.98], [0.2, 1.46], 1.74), screen([-1.6, 1.5], [-1.95, 1.0], 1.74)]), trim: merge([...wheels([-1.25, 1.3], 1.5, 0.31), ...details(2.0, -1.97, 1.74, 0.72, 0.55, 0.75, 1.05)]), length: 4 };
     }
     case 'suv': {
       const body = shell([[-2.3, 0.4], [2.3, 0.4], [2.38, 0.78], [2.15, 1.06], [1.2, 1.18], [0.65, 1.76], [-2.1, 1.8], [-2.36, 1.2]], 1.9, 0.14);
       const glass = slab([[1.15, 1.2], [0.7, 1.72], [-2.02, 1.74], [-2.25, 1.22]], 1.84);
       const rails = [tint(new THREE.BoxGeometry(2.4, 0.06, 0.06).translate(-0.6, 1.86, 0.75), 0x2a2b2f), tint(new THREE.BoxGeometry(2.4, 0.06, 0.06).translate(-0.6, 1.86, -0.75), 0x2a2b2f)];
-      return { body: merge([body]), glass: merge([glass]), trim: merge([...wheels([-1.5, 1.5], 1.64, 0.38), ...details(2.38, -2.37, 1.9, 0.92, 0.7, 1.1, 1.3), ...rails]), length: 4.7 };
+      return { body: merge([body]), glass: merge([glass, screen([1.2, 1.18], [0.65, 1.76], 1.9), screen([-2.1, 1.8], [-2.36, 1.2], 1.9)]), trim: merge([...wheels([-1.5, 1.5], 1.64, 0.38), ...details(2.38, -2.37, 1.9, 0.92, 0.7, 1.1, 1.3), ...rails]), length: 4.7 };
     }
     case 'van': {
       const body = shell([[-2.6, 0.4], [2.6, 0.4], [2.65, 0.9], [2.3, 1.25], [1.7, 2.2], [-2.55, 2.25], [-2.62, 1.0]], 2.0, 0.12);
       const glass = slab([[2.25, 1.3], [1.72, 2.1], [0.9, 2.12], [0.9, 1.3]], 1.96);
-      return { body: merge([body]), glass: merge([glass]), trim: merge([...wheels([-1.8, 1.75], 1.72, 0.36), ...details(2.65, -2.63, 2.0, 0.95, 0.72, 1.6, 1.4)]), length: 5.2 };
+      return { body: merge([body]), glass: merge([glass, screen([2.3, 1.25], [1.7, 2.2], 2.0), screen([-2.55, 2.2], [-2.6, 1.35], 2.0)]), trim: merge([...wheels([-1.8, 1.75], 1.72, 0.36), ...details(2.65, -2.63, 2.0, 0.95, 0.72, 1.6, 1.4)]), length: 5.2 };
     }
     case 'bus': {
       const body = shell([[-6, 0.35], [6, 0.35], [6.05, 2.9], [5.85, 3.1], [-5.9, 3.1], [-6.05, 2.8]], 2.5, 0.12);
@@ -135,7 +152,7 @@ function model(kind: Kind): Model {
       const body = shell([[-2.3, 0.32], [2.25, 0.32], [2.32, 0.62], [2.1, 0.84], [1.05, 0.96], [0.45, 1.42], [-0.95, 1.45], [-1.7, 1.02], [-2.3, 0.94]], 1.8);
       const glass = slab([[1.0, 0.98], [0.47, 1.38], [-0.93, 1.41], [-1.62, 1.03]], 1.72);
       const extra = kind === 'taxi' ? [tint(new THREE.BoxGeometry(0.6, 0.22, 0.3).translate(-0.25, 1.56, 0), 0xfff2b0)] : [];
-      return { body: merge([body]), glass: merge([glass]), trim: merge([...wheels([-1.4, 1.38], 1.56, 0.33), ...details(2.32, -2.31, 1.8, 0.7, 0.52, 0.85, 1.02), ...extra]), length: 4.6 };
+      return { body: merge([body]), glass: merge([glass, screen([1.05, 0.96], [0.45, 1.42], 1.8), screen([-0.95, 1.45], [-1.7, 1.02], 1.8)]), trim: merge([...wheels([-1.4, 1.38], 1.56, 0.33), ...details(2.32, -2.31, 1.8, 0.7, 0.52, 0.85, 1.02), ...extra]), length: 4.6 };
     }
   }
 }
@@ -146,7 +163,10 @@ type Car = { kind: Kind; index: number; s: number; v: number; vmax: number; leng
 /** Length of one full cycle of the lights, in seconds. */
 const CYCLE = 26;
 
-export type Traffic = { update(dt: number, time: number): void };
+export type Traffic = { update(dt: number, time: number, distance: number): void };
+
+/** Beyond this many metres wheels, lights and mirrors are under a pixel. */
+const DETAIL_WITHIN = 650;
 
 export function buildTraffic(layout: CityLayout, group: THREE.Group, opts: { software: boolean }): Traffic {
   const models = new Map<Kind, Model>();
@@ -256,7 +276,8 @@ export function buildTraffic(layout: CityLayout, group: THREE.Group, opts: { sof
     const list = [m.body, m.glass, m.trim].map((g, k) => {
       const mesh = new THREE.InstancedMesh(g, k === 0 ? paint : k === 1 ? glass : trim, Math.max(2, total));
       mesh.count = total;
-      mesh.castShadow = true;
+      // The body's shadow is the car's shadow.
+      mesh.castShadow = k === 0;
       mesh.receiveShadow = k !== 1;
       group.add(mesh);
       return mesh;
@@ -306,12 +327,26 @@ export function buildTraffic(layout: CityLayout, group: THREE.Group, opts: { sof
   lamp.count = heads.length;
   heads.forEach((h, i) => lamp.setMatrixAt(i, h.m));
   group.add(lamp);
+  // After dark every moving car throws light ahead and glows red behind.
+  const beamGeo = mergeGeometries(
+    [
+      tint(new THREE.PlaneGeometry(17, 5.5).rotateX(-Math.PI / 2).translate(10.5, 0.07, 0), 0xb4ac92),
+      tint(new THREE.PlaneGeometry(3.4, 2.6).rotateX(-Math.PI / 2).rotateY(Math.PI).translate(-3.7, 0.07, 0), 0xc01408),
+    ],
+    false,
+  )!;
+  const beams = new THREE.InstancedMesh(beamGeo, beamMaterial(), Math.max(2, cars.length));
+  beams.count = cars.length;
+  beams.renderOrder = 3;
+  beams.frustumCulled = false;
+  group.add(beams);
   const red = new THREE.Color(0xff3b30);
   const amber = new THREE.Color(0xffb020);
   const go = new THREE.Color(0x3ddc6a);
 
   const dummy = new THREE.Object3D();
-  const update = (dt: number, time: number) => {
+  const update = (dt: number, time: number, distance: number) => {
+    for (const list of meshes.values()) list[2]!.visible = distance < DETAIL_WITHIN;
     // Lights.
     heads.forEach((h, i) => {
       const t = (((time + h.crossing.phase) % CYCLE) + CYCLE) % CYCLE;
@@ -321,6 +356,8 @@ export function buildTraffic(layout: CityLayout, group: THREE.Group, opts: { sof
     });
     if (lamp.instanceColor) lamp.instanceColor.needsUpdate = true;
 
+    let beam = 0;
+    beams.visible = night.value > 0.02;
     // Cars: keep a gap to the one ahead, stop at red lights, wrap at the end.
     for (const lane of lanes) {
       const len = lane.to - lane.from;
@@ -353,10 +390,13 @@ export function buildTraffic(layout: CityLayout, group: THREE.Group, opts: { sof
         }
         dummy.updateMatrix();
         for (const mesh of meshes.get(car.kind) ?? []) mesh.setMatrixAt(car.index, dummy.matrix);
+        beams.setMatrixAt(beam, dummy.matrix);
+        beam += 1;
       }
     }
     for (const list of meshes.values()) for (const mesh of list) mesh.instanceMatrix.needsUpdate = true;
+    if (beams.visible) beams.instanceMatrix.needsUpdate = true;
   };
-  update(0, 0);
+  update(0, 0, 0);
   return { update };
 }

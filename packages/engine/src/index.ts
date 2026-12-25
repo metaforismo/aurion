@@ -187,6 +187,12 @@ export {
   workLevel,
   workProgress,
   workStatus,
+  workBonuses,
+  weeksLeft,
   tickWorks,
+  ENGINEERS_PER_LEVEL,
+  PROTOTYPE_DISCOUNT,
+  SKY_SURVEY_DISCOUNT,
 } from './works/index.js';
-export type { WorkStatus } from './works/index.js';
+export type { WorkBonuses, WorkStatus } from './works/index.js';
+export { WORKS_EVENTS } from './works/events.js';

@@ -11,6 +11,8 @@
 import * as THREE from 'three/webgpu';
 import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
 
+import { litWindows } from './night';
+
 const BASE = '/base';
 
 const images = new Map<string, Promise<HTMLImageElement>>();
@@ -66,6 +68,7 @@ export function surfaceMaterial(
     vertexColors: opts.vertexColors ?? false,
   });
   m.normalScale = new THREE.Vector2(opts.normalScale ?? 1, opts.normalScale ?? 1);
+  m.userData.shared = true;
   return m;
 }
 
@@ -93,6 +96,8 @@ export type FacadeSpec = {
   mullions?: number;
   /** Horizontal spandrel band colour for curtain walls. */
   spandrel?: string;
+  /** Share of windows lit after dark. */
+  lit?: number;
   /** Metalness of the glass: how much it mirrors the sky. */
   glassMetal?: number;
   /** Chance that a window shows blinds or curtains. */
@@ -114,7 +119,7 @@ export const FACADES: Record<string, FacadeSpec> = {
   house_plaster: { wall: 'white_plaster_rough_01', tint: '#f3ede2', bays: 4, floors: 2, bayW: 3, floorH: 2.8, win: [0.32, 0.68, 0.3, 0.82], glass: ['#5d7184', '#27323d'], frame: '#ffffff', mullions: 1, glassMetal: 0.2, blinds: 0.6, sill: true },
   house_brick: { wall: 'red_brick_03', bays: 4, floors: 2, bayW: 3, floorH: 2.8, win: [0.32, 0.68, 0.3, 0.82], glass: ['#5d7184', '#27323d'], frame: '#f4f2ee', mullions: 1, glassMetal: 0.2, blinds: 0.6, sill: true },
   house_yellow: { wall: 'yellow_plaster', bays: 4, floors: 2, bayW: 3, floorH: 2.8, win: [0.32, 0.68, 0.3, 0.82], glass: ['#5d7184', '#27323d'], frame: '#6a4a30', mullions: 1, glassMetal: 0.2, blinds: 0.6, sill: true },
-  storefront: { wall: 'concrete_tile_facade', tint: '#cfcac2', bays: 4, floors: 1, bayW: 3.2, floorH: 5, win: [0.04, 0.96, 0.04, 0.72], glass: ['#8aa0b0', '#2c343a'], frame: '#2a2c30', mullions: 2, glassMetal: 0.35, blinds: 0 },
+  storefront: { wall: 'concrete_tile_facade', tint: '#cfcac2', bays: 4, floors: 1, bayW: 3.2, floorH: 5, win: [0.04, 0.96, 0.04, 0.72], glass: ['#8aa0b0', '#2c343a'], frame: '#2a2c30', mullions: 2, glassMetal: 0.35, blinds: 0, lit: 0.85 },
   factory: { wall: 'factory_brick', bays: 4, floors: 2, bayW: 5, floorH: 6, win: [0.2, 0.8, 0.55, 0.88], glass: ['#7f8f98', '#3c464c'], frame: '#3a3d40', mullions: 3, glassMetal: 0.2, blinds: 0 },
   warehouse: { wall: 'rough_concrete', tint: '#c9c6c0', bays: 4, floors: 2, bayW: 6, floorH: 4.5, win: [0.38, 0.62, 0.7, 0.86], glass: ['#73828b', '#353d42'], frame: '#4c5054', mullions: 1, glassMetal: 0.2, blinds: 0 },
   lab: { wall: 'rectangular_facade_tiles', tint: '#e8ecef', bays: 4, floors: 4, bayW: 3, floorH: 4, win: [0.04, 0.96, 0.3, 0.92], glass: ['#6a92ae', '#27425a'], frame: '#d9dee2', mullions: 2, glassMetal: 0.5, blinds: 0.1 },
@@ -142,13 +147,18 @@ export async function makeFacade(spec: FacadeSpec, seed: number, size = 1024): P
   const color = document.createElement('canvas');
   const normal = document.createElement('canvas');
   const orm = document.createElement('canvas');
-  for (const c of [color, normal, orm]) {
+  // Where the glass is: after dark, some of these panes light up.
+  const panes = document.createElement('canvas');
+  for (const c of [color, normal, orm, panes]) {
     c.width = W;
     c.height = H;
   }
   const cc = color.getContext('2d')!;
   const nc = normal.getContext('2d')!;
   const oc = orm.getContext('2d')!;
+  const pc = panes.getContext('2d')!;
+  pc.fillStyle = '#000';
+  pc.fillRect(0, 0, W, H);
 
   // Wall: the photographed surface tiled at its real size, or flat panels.
   const pxPerMetreX = W / tileW;
@@ -256,6 +266,15 @@ export async function makeFacade(spec: FacadeSpec, seed: number, size = 1024): P
         nc.fillStyle = 'rgb(40,128,200)';
         nc.fillRect(x1 - reveal, yTop, reveal, h);
       }
+      // The room behind the pane, brightest under the ceiling lamps.
+      const glow = pc.createLinearGradient(0, yTop, 0, yBot);
+      glow.addColorStop(0, '#fff');
+      glow.addColorStop(1, '#8a8a8a');
+      pc.fillStyle = glow;
+      pc.fillRect(x0 + frame, yTop + frame, w - frame * 2, h - frame * 2);
+      pc.fillStyle = '#000';
+      for (let k = 1; k <= m; k += 1) pc.fillRect(x0 + (w * k) / (m + 1) - frame / 2, yTop, frame, h);
+
       // Glass: smooth and, on curtain walls, mirror-like.
       const metal = Math.round((spec.glassMetal ?? 0.3) * 255);
       oc.fillStyle = `rgb(255,${Math.round(0.06 * 255)},${metal})`;
@@ -275,6 +294,8 @@ export async function makeFacade(spec: FacadeSpec, seed: number, size = 1024): P
     roughness: 1,
     metalness: 1,
   });
+  material.emissiveNode = litWindows(textureOf(panes, false), spec.bays, spec.floors, spec.lit ?? 0.3);
+  material.userData.shared = true;
   return { material, tileW, tileH };
 }
 
@@ -282,7 +303,10 @@ export async function makeFacade(spec: FacadeSpec, seed: number, size = 1024): P
 // Sky
 // ---------------------------------------------------------------------------
 
-export type Sky = { background: THREE.Texture; environment: THREE.Texture; sun: THREE.Vector3 };
+export type Sky = { background: THREE.Texture; environment: THREE.Texture; sun: THREE.Vector3; haze: THREE.Color };
+
+/** The band of haze the sky meets the land in. */
+const HAZE = '#aebbd0';
 
 export async function loadEarthSky(): Promise<Sky> {
   const [img, env, info] = await Promise.all([
@@ -290,12 +314,24 @@ export async function loadEarthSky(): Promise<Sky> {
     new RGBELoader().loadAsync(`${BASE}/sky/earth.hdr`),
     fetch(`${BASE}/sky/earth.json`).then((r) => r.json() as Promise<{ sun: [number, number, number] }>),
   ]);
-  const background = new THREE.Texture(img);
+  // The photograph has nothing below its horizon but smears; seen from high
+  // up, past the last hills, that is what would show. Haze goes there.
+  const c = document.createElement('canvas');
+  c.width = img.naturalWidth;
+  c.height = img.naturalHeight;
+  const g = c.getContext('2d')!;
+  g.drawImage(img, 0, 0);
+  const haze = g.createLinearGradient(0, c.height * 0.43, 0, c.height * 0.5);
+  haze.addColorStop(0, `${HAZE}00`);
+  haze.addColorStop(1, HAZE);
+  g.fillStyle = haze;
+  g.fillRect(0, c.height * 0.43, c.width, c.height * 0.57);
+  const background = new THREE.CanvasTexture(c);
   background.mapping = THREE.EquirectangularReflectionMapping;
   background.colorSpace = THREE.SRGBColorSpace;
   background.needsUpdate = true;
   env.mapping = THREE.EquirectangularReflectionMapping;
-  return { background, environment: env, sun: new THREE.Vector3(...info.sun).normalize() };
+  return { background, environment: env, haze: new THREE.Color(HAZE), sun: new THREE.Vector3(...info.sun).normalize() };
 }
 
 /** Tiling material from a surface name, cached per renderer. */

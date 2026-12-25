@@ -30,7 +30,8 @@ import type {
   GameState,
   TechDefinition,
 } from '../types.js';
-import { policyModifiers } from '../policies/index.js';
+import { initPolicies, policyModifiers } from '../policies/index.js';
+import { workBonuses } from '../works/index.js';
 import { colonyModifiers, tickColonies } from './colonies.js';
 import { tickTerritory } from './territory.js';
 import { COSMOS_PROJECTS, KARDASHEV_START, getCosmosProject } from './projects.js';
@@ -130,6 +131,8 @@ export type ProjectCostBreakdown = {
   policyDiscount: number;
   /** Share taken off because allies co-fund the project. */
   allyDiscount: number;
+  /** Share taken off by what the national works have learned. */
+  worksDiscount: number;
   /** Number of alliances counted. */
   allies: number;
   /** What the player pays. */
@@ -146,12 +149,15 @@ export function projectCostBreakdown(state: GameState, def: CosmosProjectDef): P
   ).length;
   const allyDiscount = Math.min(ALLY_PROJECT_DISCOUNT_CAP, allies * ALLY_PROJECT_DISCOUNT);
   const policyDiscount = Math.min(0.5, Math.max(0, -policyModifiers(state).projectCostMul));
+  const works = workBonuses(state);
+  const worksDiscount = def.id === 'earth_fusion' ? works.fusionDiscount : def.body === 'earth' ? 0 : works.offworldDiscount;
   return {
     list,
     policyDiscount,
     allyDiscount,
+    worksDiscount,
     allies,
-    final: Math.round(list * (1 - policyDiscount) * (1 - allyDiscount)),
+    final: Math.round(list * (1 - policyDiscount) * (1 - allyDiscount) * (1 - worksDiscount)),
   };
 }
 
@@ -346,7 +352,11 @@ function advancePlayerProjects(state: GameState): GameState {
   // Policies can speed construction up: the fractional part is carried so a
   // 25% bonus means exactly one extra week of work every four.
   const speed =
-    1 + policyModifiers(state).projectSpeed + colonyModifiers(state).projectSpeed + (state.policies?.speedCarry ?? 0);
+    1 +
+    policyModifiers(state).projectSpeed +
+    colonyModifiers(state).projectSpeed +
+    workBonuses(state).buildSpeed +
+    (state.policies?.speedCarry ?? 0);
   const work = Math.floor(speed);
   const carry = speed - work;
 
@@ -361,7 +371,7 @@ function advancePlayerProjects(state: GameState): GameState {
   let next: GameState = {
     ...state,
     cosmos: { ...cosmos, active: stillActive },
-    ...(state.policies ? { policies: { ...state.policies, speedCarry: carry } } : {}),
+    ...(state.policies || carry > 0 ? { policies: { ...(state.policies ?? initPolicies()), speedCarry: carry } } : {}),
   };
   for (const def of finished) next = completeForPlayer(next, def);
   return next;

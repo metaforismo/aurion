@@ -25,6 +25,7 @@ import {
   kardashevType,
   effectiveProjectCost,
   projectCostBreakdown,
+  workBonuses,
   type CosmosProjectDef,
   type CosmosProjectStatus,
 } from '@aurion/engine';
@@ -128,6 +129,8 @@ export function CosmosPanel({ onErrors }: { onErrors?: (errors: string[]) => voi
     .sort((a, b) => b.done - a.done)
     .slice(0, 4);
   const discount = projectCostBreakdown(state, COSMOS_PROJECTS[0]!);
+  // What the national works lend: engineers, a tried prototype, a mapped sky.
+  const lent = workBonuses(state);
   const playerFirsts = Object.values(cosmos.firsts).filter((c) => c === player.id).length;
 
   return (
@@ -196,6 +199,15 @@ export function CosmosPanel({ onErrors }: { onErrors?: (errors: string[]) => voi
           <span className="block text-success">
             {t('discount.policy', { pct: Math.round(discount.policyDiscount * 100) })}
           </span>
+        ) : null}
+        {lent.buildSpeed > 0 ? (
+          <span className="block text-success">{t('discount.engineers', { pct: Math.round(lent.buildSpeed * 100) })}</span>
+        ) : null}
+        {lent.fusionDiscount > 0 ? (
+          <span className="block text-success">{t('discount.prototype', { pct: Math.round(lent.fusionDiscount * 100) })}</span>
+        ) : null}
+        {lent.offworldDiscount > 0 ? (
+          <span className="block text-success">{t('discount.survey', { pct: Math.round(lent.offworldDiscount * 100) })}</span>
         ) : null}
         {discount.allyDiscount < 0.2 ? <span className="block">{t('discount.hint')}</span> : null}
       </p>
