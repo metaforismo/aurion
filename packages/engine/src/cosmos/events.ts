@@ -5,9 +5,9 @@
 //
 // Copy lives with the host under `cosmosEvent.<id>.{name,desc,a,b}`.
 
-import type { EventDefinition, EventEffect } from '../types.js';
+import type { EventDefinition, EventEffect, EventTag } from '../types.js';
 
-const stat = (name: string, delta: number, multiplier?: number): EventEffect => ({
+export const stat = (name: string, delta: number, multiplier?: number): EventEffect => ({
   type: 'modifyStat',
   target: 'player',
   stat: name,
@@ -18,28 +18,38 @@ const stat = (name: string, delta: number, multiplier?: number): EventEffect => 
 /** Once per run: the cooldown outlasts any game. */
 const ONCE = 1_000_000;
 
-function event(
+/** A one-off event with two choices, fired when `expression` first holds. */
+export function milestoneEvent(
+  family: 'cosmos' | 'works',
   id: string,
   expression: string,
   a: EventEffect[],
   b: EventEffect[],
-  tag: 'space' | 'crisis' | 'opportunity' = 'space',
+  tags: EventTag[],
 ): EventDefinition {
-  const key = `cosmosEvent.${id}`;
+  const key = `${family}Event.${id}`;
   return {
-    id: `event_cosmos_${id}`,
+    id: `event_${family}_${id}`,
     nameKey: `${key}.name`,
     descriptionKey: `${key}.desc`,
     trigger: { type: 'condition', expression },
     cooldownTicks: ONCE,
     weight: 3,
-    tags: [tag, 'space'],
+    tags,
     choices: [
       { labelKey: `${key}.a`, effects: a },
       { labelKey: `${key}.b`, effects: b },
     ],
   };
 }
+
+const event = (
+  id: string,
+  expression: string,
+  a: EventEffect[],
+  b: EventEffect[],
+  tag: 'space' | 'crisis' | 'opportunity' = 'space',
+) => milestoneEvent('cosmos', id, expression, a, b, [tag, 'space']);
 
 export const COSMOS_EVENTS: readonly EventDefinition[] = [
   event('cheap_power', 'megaprojects contains earth_fusion',

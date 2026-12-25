@@ -10,9 +10,10 @@ import { useEffect, useState } from 'react';
 
 import { cn } from '../../lib/cn';
 import { money, signed } from '../../lib/format';
-import { selectIronMan, selectPlayerCountry, useGameStore, type Speed } from '../../lib/store';
+import { selectActiveDifficulty, selectIronMan, selectPlayerCountry, useGameStore, type Speed } from '../../lib/store';
 import { useTicker } from '../../lib/ticker';
 import { useSfx } from '../Audio';
+import { incomeBreakdown } from '../Panels/economy/model';
 
 import { AudioVolumeButton } from './AudioVolumeButton';
 import { EraBadge } from './EraBadge';
@@ -71,7 +72,7 @@ export function Hud({ onNotify }: HudProps) {
   }, [ticker, sfx]);
 
   return (
-    <header className="glass-panel pointer-events-auto relative z-20 flex h-14 shrink-0 items-center gap-1 rounded-2xl px-2 text-sm md:gap-2 md:px-3">
+    <header className="glass-panel pointer-events-auto relative z-20 flex h-14 shrink-0 items-center gap-0.5 rounded-2xl px-2 text-sm sm:gap-1 md:gap-2 md:px-3">
       <div className="mr-1 hidden flex-col leading-none sm:flex md:mr-2">
         <span aria-label={tApp('name')} className="select-none text-[13px] font-semibold uppercase tracking-[0.22em] text-fg">
           {tApp('name')}
@@ -167,11 +168,15 @@ function DateReadout() {
 
 function TreasuryReadout() {
   const player = useGameStore(selectPlayerCountry);
+  const state = useGameStore((s) => s.state);
+  const difficulty = useGameStore(selectActiveDifficulty);
   const setSelectedPanel = useGameStore((s) => s.setSelectedPanel);
   const t = useTranslations('hud');
   const locale = useLocale();
   if (!player) return null;
-  const { treasury, weeklyIncome } = player.economy;
+  const { treasury } = player.economy;
+  // The same sum the economy panel shows: taxes, policies and colonies.
+  const weeklyIncome = state ? incomeBreakdown(player, state, difficulty?.modifiers.playerIncome ?? 1).net : player.economy.weeklyIncome;
   const negative = treasury < 0;
   return (
     <button
@@ -179,9 +184,9 @@ function TreasuryReadout() {
       data-testid="hud-treasury"
       onClick={() => setSelectedPanel('economy')}
       title={t('treasuryTooltip')}
-      className="flex items-center gap-2 rounded-lg px-2 py-1 text-left transition-colors hover:bg-white/[0.07] focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+      className="flex items-center gap-1.5 rounded-lg px-1 py-1 text-left sm:gap-2 sm:px-2 transition-colors hover:bg-white/[0.07] focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
     >
-      <Coins aria-hidden className={cn('h-4 w-4', negative ? 'text-[#ff8a7d]' : 'text-accent')} />
+      <Coins aria-hidden className={cn('h-4 w-4 max-[380px]:hidden', negative ? 'text-[#ff8a7d]' : 'text-accent')} />
       <span className="flex flex-col gap-0.5 leading-none">
         <span className="sr-only">{t('treasury')}</span>
         <span className={cn('numeric-tabular whitespace-nowrap font-mono text-sm', negative ? 'text-[#ff8a7d]' : 'text-fg')}>
@@ -216,7 +221,7 @@ function PopularityReadout() {
       data-testid="hud-popularity"
       onClick={() => setSelectedPanel('politics')}
       title={t('popularityTooltip')}
-      className="flex items-center gap-2 rounded-lg px-2 py-1 transition-colors hover:bg-white/[0.07] focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+      className="flex items-center gap-1 rounded-lg px-1 py-1 transition-colors sm:gap-2 sm:px-2 hover:bg-white/[0.07] focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
     >
       <span className="relative grid h-6 w-6 place-items-center">
         <svg viewBox="0 0 24 24" className="absolute inset-0 -rotate-90" aria-hidden>

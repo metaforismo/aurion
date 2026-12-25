@@ -15,7 +15,8 @@ import { isSoftwareRenderer } from '../globe/planet-renderer';
 import { loadEarthSky, SurfaceCache } from './assets';
 import { releaseTreeMaterials, treeGeometry, treeMaterials } from './trees';
 import { colonyMaterials, type ColonyMaterials } from './colony-materials';
-import { buildCityScene, type CityScene } from './city-scene';
+import { buildCityScene, type CityAssets, type CityScene } from './city-scene';
+import { night } from './night';
 import { lumpy } from './geometry';
 
 import type { BaseModel, Building, BuildingKind } from './model';
@@ -36,6 +37,8 @@ const PALETTE = {
 const SUN = new THREE.Vector3(-0.62, 0.5, 0.42).normalize();
 /** Radius kept flat for the base; the land rises around it. */
 const FLAT_RADIUS = 235;
+/** The photographed sky is a little dim for a sunny noon. */
+const SKY_GAIN = 1.45;
 
 /** Ground of each world: size, flat centre, relief and its photographed surface. */
 const WORLD = {
@@ -258,7 +261,20 @@ function blueprint(kind: BuildingKind): { parts: Part[]; radius: number; height:
     }
     case 'greenhouse':
       return {
-        parts: [tube(3.2, 14, GREEN), tube(3.2, 14, GREEN, 0, 0, 7.2), box(3, 3, 3, WHITE, 0, 0, 3.6)],
+        // Glazed tunnels on a plinth, beds of crops in rows inside.
+        parts: [
+          ...[0, 7.2].flatMap((z) => [
+            tube(3.2, 14, GLASS, 0, 0, z),
+            box(20, 0.5, 6.6, GREY, 0, 0, z),
+            ...[-2.1, -0.7, 0.7, 2.1].flatMap((dz) => [
+              box(15, 0.35, 0.95, 0x4a3524, 0, 0.5, z + dz),
+              ...Array.from({ length: 13 }, (_, k) =>
+                at(paint(lumpy(new THREE.IcosahedronGeometry(0.42 + (k % 3) * 0.06, 1), 0.5, k + dz * 10), k % 4 === 0 ? 0x7fa83e : 0x3f7a34), -7 + k * 1.16, 1.15, z + dz),
+              ),
+            ]),
+          ]),
+          box(3, 3, 3, WHITE, 0, 0, 3.6),
+        ],
         radius: 12,
         height: 6,
         lights: [[8.6, 2.6, 0], [-8.6, 2.6, 0], [8.6, 2.6, 7.2], [-8.6, 2.6, 7.2]],
@@ -561,7 +577,7 @@ export class BaseRenderer {
     const palette = PALETTE[this.body];
     this.scene.background = new THREE.Color(palette.sky);
     if (palette.fog !== null) {
-      this.scene.fog = this.body === 'earth' ? new THREE.Fog(palette.fog, 1400, 5600) : new THREE.Fog(palette.fog, 420, 1900);
+      this.scene.fog = this.body === 'earth' ? new THREE.Fog(palette.fog, 1700, 6400) : new THREE.Fog(palette.fog, 420, 1900);
     }
     this.initialModel = opts.model;
 
@@ -573,6 +589,7 @@ export class BaseRenderer {
       this.body === 'moon' ? 3.2 : this.body === 'earth' ? 3 : 2.4,
     );
     this.sun.castShadow = true;
+    this.sun.shadow.autoUpdate = false;
     const reach = this.body === 'earth' ? 760 : 280;
     const sh = this.sun.shadow;
     sh.mapSize.set(this.software ? 1024 : 4096, this.software ? 1024 : 4096);
@@ -589,13 +606,13 @@ export class BaseRenderer {
     this.scene.add(this.sun.target);
     // Fill light: on the Moon it is the glare bouncing off the regolith, on
     // Mars the dusty sky; on Earth the sky itself lights the city (below).
-    this.scene.add(
+    this.fill =
       this.body === 'mars'
         ? new THREE.HemisphereLight(0xf0c8a8, 0x6b3f2a, 1.2)
         : this.body === 'earth'
           ? new THREE.HemisphereLight(0xcfe6ff, 0x5a6a48, 0.35)
-          : new THREE.HemisphereLight(0x9aa6c0, 0x7d7f85, 0.9),
-    );
+          : new THREE.HemisphereLight(0x9aa6c0, 0x7d7f85, 0.9);
+    this.scene.add(this.fill);
     this.scene.add(this.base);
 
     this.controls = new OrbitControls(this.camera, opts.canvas);
@@ -621,6 +638,20 @@ export class BaseRenderer {
     await this.buildWorld();
     await this.applyModel(this.initialModel);
     this.resize();
+    // Build the shaders before the first frame, off the main thread where the
+    // browser can: the view opens already smooth instead of freezing once.
+    // The sky and its light are converted by drawing, which compiling does not
+    // do: left to it they would come out black. One small frame settles them.
+    const warm = new THREE.Scene();
+    warm.background = this.scene.background;
+    warm.environment = this.scene.environment;
+    const probe = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshStandardNodeMaterial());
+    probe.frustumCulled = false;
+    warm.add(probe);
+    await this.renderer.renderAsync(warm, this.camera);
+    probe.geometry.dispose();
+    probe.material.dispose();
+    await this.renderer.compileAsync(this.scene, this.camera).catch(() => undefined);
     const backend = (this.renderer.backend as { isWebGPUBackend?: boolean }).isWebGPUBackend ? 'webgpu' : 'webgl2';
     return backend;
   }
@@ -630,6 +661,73 @@ export class BaseRenderer {
   private colonyMats: ColonyMaterials | null = null;
   private roadMaterial: THREE.Material = new THREE.MeshStandardNodeMaterial({ color: 0x777777, roughness: 1 });
   private shadowReach = 0;
+  private shadowAge = 0;
+  /** Textures and materials the capital keeps between rebuilds. */
+  private readonly cityAssets: CityAssets = { surfaces: this.surfaces, facades: new Map() };
+
+  // Night: 0 at midday, 1 after dark; `nightGoal` is where it is heading.
+  private nightNow = 0;
+  private nightGoal = 0;
+  private readonly daySun = new THREE.Vector3(0, 1, 0);
+  private fill: THREE.HemisphereLight | null = null;
+  private stars: THREE.Points | null = null;
+  /** Colour the distance fades to: the sky's own horizon. */
+  private readonly haze = new THREE.Color();
+
+  /** Let dusk fall over the capital, or the day break. */
+  setNight(on: boolean): void {
+    if (this.body !== 'earth') return;
+    this.nightGoal = on ? 1 : 0;
+    if (this.reducedMotion) {
+      this.nightNow = this.nightGoal;
+      this.applyNight();
+    }
+  }
+
+  /** Sun, sky, haze and every lit window for the current time of day. */
+  private applyNight(): void {
+    const n = this.nightNow;
+    const dusk = Math.min(1, n * 2); // the sun going down
+    const dark = Math.max(0, n * 2 - 1); // the moon coming up
+    const warm = 1 - Math.abs(n - 0.42) / 0.42;
+    night.value = THREE.MathUtils.smoothstep(n, 0.3, 0.85);
+    if (dark === 0) {
+      const flat = Math.max(0.05, this.daySun.y * (1 - dusk));
+      this.setSun(new THREE.Vector3(this.daySun.x, flat, this.daySun.z));
+      this.sun.color.set(0xfff2de).lerp(new THREE.Color(0xff8a3c), dusk);
+      this.sun.intensity = 3 * (1 - dusk ** 3);
+    } else {
+      this.setSun(new THREE.Vector3(-0.5, 0.75, 0.42));
+      this.sun.color.set(0x9db6ff);
+      this.sun.intensity = 0.5 * dark;
+    }
+    this.scene.backgroundIntensity = THREE.MathUtils.lerp(SKY_GAIN, 0.05, night.value);
+    const ambient = THREE.MathUtils.lerp(1, 0.07, night.value);
+    if (ambient !== this.scene.environmentIntensity) {
+      this.scene.environmentIntensity = ambient;
+      // The renderer refreshes an object's uniforms only when it sees its
+      // material change, and the scene's ambient level is not on its list:
+      // without a nudge most of the city would stay lit as by day. This
+      // property is on the list and otherwise unused (no material has a map
+      // of its own surroundings).
+      this.scene.traverse((o) => {
+        const m = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined;
+        if (m && 'envMapIntensity' in m) m.envMapIntensity = ambient;
+      });
+    }
+    if (this.fill) {
+      this.fill.intensity = THREE.MathUtils.lerp(0.35, 0.5, night.value);
+      this.fill.color.set(0xcfe6ff).lerp(new THREE.Color(0x34509a), night.value);
+      this.fill.groundColor.set(0x5a6a48).lerp(new THREE.Color(0x141a24), night.value);
+    }
+    const fog = this.scene.fog as THREE.Fog | null;
+    if (fog) fog.color.copy(this.haze).lerp(new THREE.Color(0xe0a070), Math.max(0, warm) * 0.7).lerp(new THREE.Color(0x070d18), night.value);
+    if (this.stars) {
+      this.stars.visible = night.value > 0.3;
+      (this.stars.material as THREE.PointsNodeMaterial).opacity = THREE.MathUtils.smoothstep(night.value, 0.3, 1);
+    }
+    this.sun.shadow.needsUpdate = true;
+  }
 
   private setSun(dir: THREE.Vector3): void {
     this.sunDir.copy(dir).normalize();
@@ -646,7 +744,9 @@ export class BaseRenderer {
     const base = this.body === 'earth' ? 760 : 280;
     const reach = THREE.MathUtils.clamp(Math.round((distance * 1.1) / 40) * 40, 120, this.body === 'earth' ? 1400 : 420);
     const centre = this.body === 'earth' ? target : new THREE.Vector3();
-    this.sun.target.position.set(centre.x, 0, centre.z);
+    // In steps, so edges do not crawl while the view glides.
+    const grid = this.body === 'earth' ? reach / 16 : 1;
+    this.sun.target.position.set(Math.round(centre.x / grid) * grid, 0, Math.round(centre.z / grid) * grid);
     this.sun.position.copy(this.sun.target.position).addScaledVector(this.sunDir, 1800);
     const r = this.body === 'earth' ? reach : base;
     if (r !== this.shadowReach) {
@@ -661,8 +761,19 @@ export class BaseRenderer {
       const texel = (2 * r) / this.sun.shadow.mapSize.x;
       this.sun.shadow.normalBias = Math.max(0.2, texel * 1.4);
       this.sun.shadow.bias = -0.0002 - texel * 0.00004;
+      this.sun.shadow.needsUpdate = true;
+    }
+    // From afar only cars and cranes move, a pixel at a time: their shadows
+    // can be a few frames old. It halves the cost of the overview.
+    this.shadowAge += 1;
+    const every = distance > 500 ? 5 : distance > 220 ? 3 : 1;
+    if (this.shadowAge >= every || !this.sun.target.position.equals(this.shadowAt)) {
+      this.shadowAge = 0;
+      this.shadowAt.copy(this.sun.target.position);
+      this.sun.shadow.needsUpdate = true;
     }
   }
+  private readonly shadowAt = new THREE.Vector3();
 
   /** How far along the national works being built are (capital only). */
   setWorkProgress(progress: Record<string, number>): void {
@@ -693,15 +804,20 @@ export class BaseRenderer {
       const sky = await loadEarthSky();
       this.scene.background = sky.background;
       this.scene.environment = sky.environment;
+      this.haze.copy(sky.haze).multiplyScalar(SKY_GAIN);
+      this.scene.backgroundIntensity = SKY_GAIN;
+      (this.scene.fog as THREE.Fog).color.copy(this.haze);
+      this.daySun.copy(sky.sun);
       this.setSun(sky.sun);
+      night.value = 0;
     } else {
       const env = await new RGBELoader().loadAsync('/base/sky/earth.hdr');
       env.mapping = THREE.EquirectangularReflectionMapping;
       this.scene.environment = env;
       this.scene.environmentIntensity = this.body === 'moon' ? 0.18 : 0.4;
       this.colonyMats = colonyMaterials(this.body === 'moon' ? 'moon' : 'mars', this.software);
-      this.roadMaterial = await this.surfaces.get(this.body === 'moon' ? 'moon_track_01' : 'red_sand', {
-        color: this.body === 'moon' ? 0x8a8a8e : 0xa8664a,
+      this.roadMaterial = await this.surfaces.get(this.body === 'moon' ? 'moon_track_01' : 'rough_concrete', {
+        color: this.body === 'moon' ? 0x8a8a8e : 0xb98663,
         normalScale: 1.2,
       });
     }
@@ -717,10 +833,42 @@ export class BaseRenderer {
     this.raf = requestAnimationFrame(this.frame);
   }
 
+  /** Share of the full resolution drawn at, lowered on machines that struggle. */
+  private quality = 1;
+  private paced = { frames: 0, ms: 0, before: 0, settled: false };
+
+  /**
+   * Watch the frame rate and trade sharpness for smoothness. It only ever
+   * steps down, and steps back and leaves it there if drawing fewer pixels
+   * made no difference (a 30 Hz screen, a busy CPU).
+   */
+  private tuneResolution(elapsed: number): void {
+    // Software rendering has its own fixed scale; a stall is not a slow frame.
+    const p = this.paced;
+    if (this.software || p.settled || elapsed > 250) return;
+    p.frames += 1;
+    p.ms += elapsed;
+    if (p.frames < 60) return;
+    const mean = p.ms / p.frames;
+    p.frames = 0;
+    p.ms = 0;
+    if (p.before > 0 && mean > p.before * 0.92) {
+      this.quality = Math.min(1, this.quality + 0.15);
+      p.settled = true;
+    } else if (mean > 26 && this.quality > 0.6) {
+      this.quality -= 0.15;
+      p.before = mean;
+    } else {
+      p.before = 0;
+      return;
+    }
+    this.resize();
+  }
+
   resize(): void {
     const w = this.canvas.clientWidth || 1;
     const h = this.canvas.clientHeight || 1;
-    const scale = this.software ? 0.5 : 1;
+    const scale = this.software ? 0.5 : this.quality;
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5) * scale);
     this.renderer.setSize(w, h, false);
     this.camera.aspect = w / h;
@@ -803,7 +951,7 @@ export class BaseRenderer {
     for (let i = 0; i < pos.count; i += 1) {
       const x = pos.getX(i);
       const z = pos.getZ(i);
-      pos.setY(i, heightAt(x, z, this.craters, world.flat, world.relief) - (this.body === 'earth' ? 0.01 : 0));
+      pos.setY(i, heightAt(x, z, this.craters, world.flat, world.relief) - (this.body === 'earth' ? 0.06 : 0));
       // The photographed surface tiles at its real size; broad patches of
       // lighter and darker ground break up the repetition.
       uv.setXY(i, x / world.tile, -z / world.tile);
@@ -816,6 +964,10 @@ export class BaseRenderer {
     geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
     geo.computeVertexNormals();
     const mat = await this.surfaces.get(world.surface, { normalScale: this.body === 'earth' ? 0.8 : 1.3, vertexColors: true });
+    // Everything laid on the ground must win over it, however far away.
+    mat.polygonOffset = true;
+    mat.polygonOffsetFactor = 1;
+    mat.polygonOffsetUnits = 8;
     const ground = new THREE.Mesh(geo, mat);
     ground.receiveShadow = true;
     this.scene.add(ground);
@@ -891,7 +1043,7 @@ export class BaseRenderer {
   }
 
   private buildSky(): void {
-    if (this.body !== 'moon') return;
+    if (this.body === 'mars') return;
     // Stars over the horizon, and the Earth hanging in the black.
     const n = this.software ? 500 : 1600;
     const positions = new Float32Array(n * 3);
@@ -904,7 +1056,14 @@ export class BaseRenderer {
     }
     const stars = new THREE.BufferGeometry();
     stars.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-    this.scene.add(new THREE.Points(stars, new THREE.PointsNodeMaterial({ color: 0xffffff, sizeAttenuation: false })));
+    const field = new THREE.Points(stars, new THREE.PointsNodeMaterial({ color: 0xffffff, sizeAttenuation: false, transparent: this.body === 'earth', fog: false }));
+    this.scene.add(field);
+    if (this.body === 'earth') {
+      // They come out after dark.
+      field.visible = false;
+      this.stars = field;
+      return;
+    }
 
     const earthMap = new THREE.TextureLoader().load('/textures/earth_day.jpg');
     earthMap.colorSpace = THREE.SRGBColorSpace;
@@ -925,7 +1084,7 @@ export class BaseRenderer {
   private async applyModel(model: BaseModel): Promise<void> {
     const version = (this.version += 1);
     if (model.city) {
-      const city = await buildCityScene(model.city, { software: this.software, seed: 7 });
+      const city = await buildCityScene(model.city, { software: this.software, seed: 7, assets: this.cityAssets });
       if (version !== this.version || this.disposed) return;
       this.clearBase();
       this.city = city;
@@ -945,6 +1104,14 @@ export class BaseRenderer {
       child.traverse((obj) => {
         const mesh = obj as THREE.Mesh;
         mesh.geometry?.dispose();
+        (mesh as Partial<THREE.InstancedMesh>).dispose?.();
+        // Photographed and composed materials live on for the next build;
+        // the rest go, or every new building would leave its textures behind.
+        for (const m of [mesh.material ?? []].flat() as THREE.MeshStandardMaterial[]) {
+          if (m.userData.shared) continue;
+          m.map?.dispose();
+          m.dispose();
+        }
       });
     }
   }
@@ -1012,7 +1179,8 @@ export class BaseRenderer {
       for (const [role, parts] of byRole) {
         const geometry = mergeGeometries(parts, false);
         if (!geometry) continue;
-        geometry.computeVertexNormals();
+        // Keep the parts' own normals: recomputing them on unshared vertices
+        // would turn every dome and tank into flat facets.
         const material = materials[role as keyof typeof materials] ?? materials.body;
         // A kind with a single building is a plain mesh. The renderer builds
         // its instancing data once per (material, geometry layout) for
@@ -1076,11 +1244,11 @@ export class BaseRenderer {
       }
     }
 
-    // Lights: small glowing boxes at windows, doors and mast tops.
+    // Lights: small round fixtures at windows, doors and mast tops.
     if (lightSpots.length > 0) {
       const lamps = new THREE.InstancedMesh(
-        new THREE.BoxGeometry(0.7, 0.7, 0.7),
-        new THREE.MeshBasicNodeMaterial({ color: 0xffd9a0 }),
+        new THREE.SphereGeometry(0.2, 10, 8),
+        new THREE.MeshBasicNodeMaterial({ color: 0xffe2b0 }),
         lightSpots.length,
       );
       lightSpots.forEach((p, i) => {
@@ -1262,7 +1430,7 @@ export class BaseRenderer {
       this.people.instanceMatrix.needsUpdate = true;
     }
     this.clock += step;
-    this.city?.update(step, this.clock);
+    this.city?.update(step, this.clock, this.camera.position.distanceTo(this.controls.target));
     this.cranes.forEach((jib, i) => {
       // Swing slowly back and forth, each crane on its own beat.
       jib.rotation.y = Math.sin(this.clock * 0.35 + i * 1.7) * 1.3 + i;
@@ -1312,15 +1480,46 @@ export class BaseRenderer {
       if (d < s.r + 1.5) floor = Math.max(floor, s.h + 2);
     }
     if (p.y < floor) p.y = floor;
+
+    // Push the near plane out as far as nothing is in front of it. Depth
+    // precision goes with it: at a fixed half metre, roads a few centimetres
+    // above the ground flicker or vanish when seen from high up.
+    let clear = Math.max(0.6, p.y - (this.city ? 18 : 8));
+    for (const s of this.solids) {
+      const side = Math.max(0, Math.hypot(p.x - s.x, p.z - s.z) - s.r);
+      clear = Math.min(clear, Math.max(0.6, Math.hypot(side, Math.max(0, p.y - s.h))));
+    }
+    const near = THREE.MathUtils.clamp(clear * 0.5, 0.3, 60);
+    if (Math.abs(near - this.camera.near) > this.camera.near * 0.08) {
+      this.camera.near = near;
+      this.camera.updateProjectionMatrix();
+    }
   }
+
+  /** How long the last frame kept the machine busy (software rendering only). */
+  private frameCost = 0;
 
   private readonly frame = (time: number): void => {
     if (this.disposed) return;
     this.raf = requestAnimationFrame(this.frame);
     const elapsed = time - this.last;
-    // Software rendering: draw at most ~20 times a second.
-    if (this.software && elapsed < 48) return;
+    if (this.software) {
+      // Without a GPU a frame can take most of a second, and drawing them
+      // back to back leaves no room for clicks. The first callback after a
+      // frame tells what it cost; rest at least as long before the next.
+      if (this.frameCost === 0) this.frameCost = Math.min(elapsed, 1200);
+      if (elapsed < Math.max(48, this.frameCost * 2)) return;
+      this.frameCost = 0;
+    }
     this.last = time;
+    if (this.nightNow !== this.nightGoal) {
+      // By the clock, not by the frame: dusk takes four seconds everywhere.
+      const step = Math.min(1, elapsed / 1000) / 4;
+      this.nightNow = THREE.MathUtils.clamp(this.nightNow + Math.sign(this.nightGoal - this.nightNow) * step, 0, 1);
+      if (Math.abs(this.nightNow - this.nightGoal) < step) this.nightNow = this.nightGoal;
+      this.applyNight();
+    }
+    this.tuneResolution(elapsed);
     this.animate(Math.min(0.1, elapsed / 1000));
     this.controls.update();
     this.keepOutOfBuildings();

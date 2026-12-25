@@ -3,7 +3,7 @@
 // Down on the surface: the colony in 3D. Drag to look around, scroll or
 // pinch to go from the whole base down to the people walking through it.
 
-import { ArrowUp, ChevronDown, ChevronUp, Crosshair, Minus, Plus } from 'lucide-react';
+import { ArrowUp, ChevronDown, ChevronUp, Crosshair, Minus, Moon, Plus, Sun } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
@@ -49,8 +49,13 @@ export default function BaseView({ body, onLeave }: { body: BaseBody; onLeave: (
   // The building last tapped, named next to the pointer for a moment.
   const [picked, setPicked] = useState<{ kind: BuildingKind; x: number; y: number } | null>(null);
   const press = useRef<{ x: number; y: number } | null>(null);
-  // The caption can be folded away to see more of the scene.
-  const [captionOpen, setCaptionOpen] = useState(true);
+  // The caption can be folded away to see more of the scene; a phone has no
+  // room to start with it open.
+  const [captionOpen, setCaptionOpen] = useState(
+    () => typeof window === 'undefined' || window.matchMedia('(min-width: 1024px)').matches,
+  );
+  // Day or night over the capital.
+  const [night, setNight] = useState(false);
 
   const model = useMemo(
     () =>
@@ -189,7 +194,7 @@ export default function BaseView({ body, onLeave }: { body: BaseBody; onLeave: (
       ) : null}
 
       <div
-        className="glass-panel absolute top-[4.25rem] z-10 flex -translate-x-1/2 items-center gap-3 rounded-full py-1.5 pl-2 pr-4 lg:top-[7.25rem]"
+        className="glass-panel absolute top-[9.5rem] z-10 flex -translate-x-1/2 whitespace-nowrap items-center gap-3 rounded-full py-1.5 pl-2 pr-4 lg:top-[7.25rem]"
         style={{ left: 'var(--stage-center, 50%)' }}
       >
         <button
@@ -211,10 +216,7 @@ export default function BaseView({ body, onLeave }: { body: BaseBody; onLeave: (
         </p>
       </div>
 
-      <div
-        className="glass-panel absolute bottom-28 z-10 w-[min(30rem,calc(100%-2rem))] -translate-x-1/2 rounded-2xl px-4 py-3 lg:bottom-20"
-        style={{ left: 'var(--stage-center, 50%)' }}
-      >
+      <div className="glass-panel absolute bottom-[9.25rem] left-4 z-10 w-[min(30rem,calc(100%-5.5rem))] rounded-2xl px-4 py-3 lg:bottom-20 lg:left-[var(--stage-center,50%)] lg:-translate-x-1/2">
         <div className="flex items-center justify-between gap-2">
           <h3 className="text-sm font-semibold text-fg">{t(`label.${body}`)}</h3>
           <button
@@ -288,6 +290,18 @@ export default function BaseView({ body, onLeave }: { body: BaseBody; onLeave: (
         className="absolute bottom-28 right-4 z-10 flex flex-col gap-1 lg:bottom-20"
         data-stage-inset="right"
       >
+        {body === 'earth' ? (
+          <IconButton
+            icon={night ? Sun : Moon}
+            label={t(night ? 'day' : 'night')}
+            aria-pressed={night}
+            data-testid="base-night"
+            onClick={() => {
+              rendererRef.current?.setNight(!night);
+              setNight(!night);
+            }}
+          />
+        ) : null}
         <IconButton
           icon={Plus}
           label={t('zoomIn')}

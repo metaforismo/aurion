@@ -67,6 +67,7 @@ const STEPS: readonly Step[] = [
   { id: 'policy', chapter: 'basics', panel: 'politics', done: (s) => (s.policies?.active.length ?? 0) > 0 },
   { id: 'intel', chapter: 'basics', panel: 'spies', done: (s) => Object.values(me(s)?.intelligence.knownIntel ?? {}).some((l) => l !== 'none') },
   { id: 'treaty', chapter: 'basics', panel: 'diplomacy', done: (s) => playerRelations(s).some((r) => r.treaties.length > 0) },
+  { id: 'work', chapter: 'basics', panel: 'economy', done: (s) => (s.works?.active.length ?? 0) > 0 || Object.keys(s.works?.levels ?? {}).length > 0 },
   { id: 'project', chapter: 'basics', panel: 'cosmos', done: (s) => (s.cosmos?.completed.length ?? 0) + (s.cosmos?.active.length ?? 0) > 0 },
   { id: 'popularity', chapter: 'power', panel: 'politics', done: (s) => (me(s)?.politics.popularity ?? 0) >= 60 },
   { id: 'alliance', chapter: 'power', panel: 'diplomacy', done: (s) => playerRelations(s).some((r) => r.treaties.includes('alliance')) },

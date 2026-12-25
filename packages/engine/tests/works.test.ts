@@ -1,5 +1,21 @@
 import { describe, expect, it } from 'vitest';
-import { WORKS, WORK_SLOTS, applyAction, createGame, getWork, tick, workCost, workDuration, workStatus } from '../src/index.js';
+import {
+  COSMOS_PROJECTS,
+  WORKS,
+  WORKS_EVENTS,
+  WORK_SLOTS,
+  applyAction,
+  createGame,
+  getWork,
+  projectCostBreakdown,
+  tick,
+  weeksLeft,
+  workBonuses,
+  workCost,
+  workDuration,
+  workStatus,
+} from '../src/index.js';
+import { evaluateCondition } from '../src/events/conditions.js';
 import type { GameState, Scenario, WorkId } from '../src/index.js';
 import { makeScenario, sampleTechs } from './fixtures.js';
 
@@ -76,6 +92,53 @@ describe('national works', () => {
     expect(r.errors).toEqual([]);
     expect(r.state.works!.active).toHaveLength(0);
     expect(r.state.countries.aurion!.economy.treasury).toBe(s.countries.aurion!.economy.treasury + Math.round(paid / 2));
+  });
+
+  const withLevels = (levels: Partial<Record<WorkId, number>>): GameState => ({ ...rich, works: { levels, active: [], finished: [] } });
+
+  it('engineers from the university speed up every building site', () => {
+    const def = getWork('nuclear')!;
+    const s = withLevels({ university: 3 });
+    expect(workBonuses(s).buildSpeed).toBeCloseTo(0.24);
+    const promised = workStatus(s, def);
+    if (promised.status !== 'available') throw new Error('should be available');
+    expect(promised.duration).toBe(weeksLeft(s, workDuration(def, 1)));
+    expect(promised.duration).toBeLessThan(workDuration(def, 1));
+    // The site keeps the promise, to the week.
+    const started = build(s, 'nuclear').state;
+    expect(pass(started, promised.duration - 1).works!.levels.nuclear).toBeUndefined();
+    expect(pass(started, promised.duration).works!.levels.nuclear).toBe(1);
+  });
+
+  it('engineers speed megaprojects up too, policies or not', () => {
+    const weeks = (s: GameState) => {
+      let next: GameState = applyAction(s, { type: 'startProject', projectId: 'earth_smart_grid' }, 'aurion', sampleTechs).state;
+      let n = 0;
+      while (!next.cosmos!.completed.includes('earth_smart_grid') && n < 60) {
+        next = tick(next, ctx);
+        n += 1;
+      }
+      return n;
+    };
+    expect(weeks(withLevels({ university: 3 }))).toBeLessThan(weeks(withLevels({})));
+  });
+
+  it('the test reactor makes the real one cheaper, the observatory the sky', () => {
+    const price = (s: GameState, id: string) => projectCostBreakdown(s, COSMOS_PROJECTS.find((p) => p.id === id)!).final;
+    const plain = withLevels({});
+    const learned = withLevels({ fusion_lab: 2, observatory: 3 });
+    expect(price(learned, 'earth_fusion')).toBeCloseTo(price(plain, 'earth_fusion') * 0.8, -1);
+    expect(price(learned, 'moon_base')).toBeCloseTo(price(plain, 'moon_base') * 0.91, -1);
+    expect(price(learned, 'earth_smart_grid')).toBe(price(plain, 'earth_smart_grid'));
+  });
+
+  it('every event of the works waits for a level that can be reached', () => {
+    const maxed = withLevels(Object.fromEntries(WORKS.map((w) => [w.id, w.maxLevel])));
+    for (const e of WORKS_EVENTS) {
+      if (e.trigger.type !== 'condition') throw new Error('condition expected');
+      expect(evaluateCondition(e.trigger.expression, maxed), e.id).toBe(true);
+      expect(evaluateCondition(e.trigger.expression, rich), e.id).toBe(false);
+    }
   });
 
   it('an intelligence headquarters trains spies', () => {

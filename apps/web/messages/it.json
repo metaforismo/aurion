@@ -1438,7 +1438,10 @@
       "title": "Sconti in vigore",
       "allies": "−{pct}% dagli alleati ({n, plural, =1 {# alleanza} other {# alleanze}}): cofinanziano i tuoi cantieri",
       "policy": "−{pct}% dal Piano industriale",
-      "hint": "Ogni alleanza toglie il 4% dal prezzo dei grandi progetti, fino al 20%."
+      "hint": "Ogni alleanza toglie il 4% dal prezzo dei grandi progetti, fino al 20%.",
+      "engineers": "Cantieri più veloci del {pct}%: gli ingegneri della tua università",
+      "prototype": "−{pct}% sul Reattore a fusione: il prototipo ha già insegnato molto",
+      "survey": "−{pct}% sui progetti fuori dalla Terra: il cielo è già mappato"
     },
     "colony": {
       "title": {
@@ -1584,7 +1587,9 @@
       "workSite": "· cantiere liv. {level} {pct}%",
       "workLevel": "· liv. {level}",
       "fold": "Riduci la didascalia",
-      "unfold": "Mostra la didascalia"
+      "unfold": "Mostra la didascalia",
+      "night": "Fai scendere la notte",
+      "day": "Torna al giorno"
     }
   },
   "globe": {
@@ -1901,7 +1906,8 @@
       "typeOne": "Diventa una civiltà di Tipo I",
       "swarm": "Accendi il primo sciame di Dyson",
       "typeTwo": "Diventa una civiltà di Tipo II",
-      "proxima": "Fonda una colonia su Proxima b"
+      "proxima": "Fonda una colonia su Proxima b",
+      "work": "Costruisci un'opera nazionale"
     },
     "feed": {
       "title": "Dispacci",
@@ -3518,11 +3524,14 @@
     "slots": "cantieri {used}/{total}",
     "perLevel": "Per livello:",
     "fx": {
-      "research": "+{n} ricerca/sett.",
-      "gdp": "+{n}% PIL",
-      "popularity": "+{n} popolarità",
+      "research": "+{n, number} ricerca/sett.",
+      "gdp": "+{n, number}% PIL",
+      "popularity": "+{n, number} popolarità",
       "spies": "+{n} spia",
-      "kardashev": "energia (Kardashev)"
+      "kardashev": "energia (Kardashev)",
+      "engineers": "cantieri +{n}% veloci",
+      "prototype": "−{n}% sul Reattore a fusione",
+      "survey": "−{n}% sui progetti spaziali"
     },
     "build": "Costruisci · {price} · {weeks} sett.",
     "upgrade": "Livello {level} · {price} · {weeks} sett.",
@@ -3576,6 +3585,69 @@
         "name": "Quartier generale dei servizi",
         "blurb": "Addestra spie e protegge dai servizi stranieri."
       }
+    },
+    "engineers": "I tuoi ingegneri accelerano ogni cantiere del {pct}%, grandi progetti compresi."
+  },
+  "worksEvent": {
+    "brain_drain": {
+      "name": "Cervelli in fuga",
+      "desc": "I primi laureati della nuova università hanno già in tasca offerte dall'estero: tre volte lo stipendio, laboratori nuovi di zecca. Il rettore ti chiede cosa intendi fare.",
+      "a": "Borse e contratti per farli restare",
+      "b": "Lasciali andare: qualcuno tornerà"
+    },
+    "ward_queues": {
+      "name": "Le corsie si riempiono",
+      "desc": "Il nuovo ospedale funziona così bene che arrivano pazienti da tutto il paese. Le liste d'attesa si allungano e un gruppo privato si offre di gestirne metà.",
+      "a": "Assumi medici e infermieri",
+      "b": "Affida metà dei reparti ai privati"
+    },
+    "blackout": {
+      "name": "Le luci si abbassano",
+      "desc": "Da quando il data center gira a pieno regime, la sera la tensione cala in mezza capitale. I quartieri protestano, i ricercatori non vogliono spegnere niente.",
+      "a": "Una linea elettrica dedicata",
+      "b": "Di notte i server rallentano"
+    },
+    "market_fever": {
+      "name": "Febbre in borsa",
+      "desc": "Tassisti e parrucchieri si scambiano consigli sui titoli. Gli indici salgono ogni giorno, e chi ha i capelli bianchi ricorda come è andata l'ultima volta.",
+      "a": "Raffredda il mercato con nuove regole",
+      "b": "Cavalca l'onda finché dura"
+    },
+    "night_flights": {
+      "name": "Decolli alle tre di notte",
+      "desc": "Le compagnie cargo pagherebbero bene per volare anche di notte. Chi abita sotto la rotta ha già appeso gli striscioni ai balconi.",
+      "a": "Di notte si dorme",
+      "b": "Apri la pista ventiquattr'ore"
+    },
+    "false_alarm": {
+      "name": "Sirene alla centrale",
+      "desc": "Alle quattro del mattino un sensore ha fatto scattare l'allarme. Era guasto lui, non il reattore: ma la città si è svegliata e nessuno si è più riaddormentato.",
+      "a": "Fermo e ispezione completa, a porte aperte",
+      "b": "Un comunicato e si riparte"
+    },
+    "first_plasma": {
+      "name": "Primo plasma",
+      "desc": "Per undici secondi, dentro il tokamak, si è acceso un frammento di Sole. In sala controllo piangevano tutti. Ora tre governi chiedono i dati.",
+      "a": "Pubblica tutto: è di tutti",
+      "b": "I dati restano in casa"
+    },
+    "sky_signal": {
+      "name": "Un segnale regolare",
+      "desc": "L'osservatorio ha registrato un impulso che si ripete ogni 73 secondi. Forse una stella mai vista, forse un satellite che qualcuno preferirebbe non spiegare.",
+      "a": "Condividi le coordinate con tutti",
+      "b": "Classifica tutto e ascolta"
+    },
+    "strange_tracks": {
+      "name": "Tracce che non tornano",
+      "desc": "Nel collisore, una collisione su un miliardo perde energia nel nulla. Potrebbe essere un errore. Potrebbe essere la prima ombra di materia oscura.",
+      "a": "Annuncialo al mondo stasera",
+      "b": "Un altro anno di misure, in silenzio"
+    },
+    "dark_matter": {
+      "name": "Materia oscura",
+      "desc": "L'anello più grande non lascia dubbi: la particella c'è, ha una massa, ha un nome in attesa. Cinque sesti della materia dell'universo hanno appena smesso di essere un mistero, e sei stato tu a pagare il conto.",
+      "a": "Un laboratorio aperto a tutte le nazioni",
+      "b": "Prima capiamo cosa se ne può fare"
     }
   }
 }

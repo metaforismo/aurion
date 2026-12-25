@@ -1438,7 +1438,10 @@
       "title": "Discounts in force",
       "allies": "−{pct}% from allies ({n, plural, =1 {# alliance} other {# alliances}}): they co-fund your builds",
       "policy": "−{pct}% from the Industrial plan",
-      "hint": "Each alliance takes 4% off megaproject prices, up to 20%."
+      "hint": "Each alliance takes 4% off megaproject prices, up to 20%.",
+      "engineers": "Sites {pct}% faster: the engineers from your university",
+      "prototype": "−{pct}% on the Fusion reactor: the prototype has taught a lot",
+      "survey": "−{pct}% on projects beyond Earth: the sky is already mapped"
     },
     "colony": {
       "title": {
@@ -1584,7 +1587,9 @@
       "workSite": "· building lv. {level} {pct}%",
       "workLevel": "· lv. {level}",
       "fold": "Fold the caption",
-      "unfold": "Show the caption"
+      "unfold": "Show the caption",
+      "night": "Let night fall",
+      "day": "Back to daylight"
     }
   },
   "globe": {
@@ -1901,7 +1906,8 @@
       "typeOne": "Become a Type I civilisation",
       "swarm": "Light the first Dyson swarm",
       "typeTwo": "Become a Type II civilisation",
-      "proxima": "Found a colony on Proxima b"
+      "proxima": "Found a colony on Proxima b",
+      "work": "Build a national work"
     },
     "feed": {
       "title": "Dispatches",
@@ -3518,11 +3524,14 @@
     "slots": "sites {used}/{total}",
     "perLevel": "Per level:",
     "fx": {
-      "research": "+{n} research/wk",
-      "gdp": "+{n}% GDP",
-      "popularity": "+{n} popularity",
+      "research": "+{n, number} research/wk",
+      "gdp": "+{n, number}% GDP",
+      "popularity": "+{n, number} popularity",
       "spies": "+{n} spy",
-      "kardashev": "energy (Kardashev)"
+      "kardashev": "energy (Kardashev)",
+      "engineers": "sites {n}% faster",
+      "prototype": "−{n}% on the Fusion reactor",
+      "survey": "−{n}% on space projects"
     },
     "build": "Build · {price} · {weeks} wk",
     "upgrade": "Level {level} · {price} · {weeks} wk",
@@ -3576,6 +3585,69 @@
         "name": "Intelligence headquarters",
         "blurb": "Trains spies and guards against foreign services."
       }
+    },
+    "engineers": "Your engineers speed every building site up by {pct}%, megaprojects included."
+  },
+  "worksEvent": {
+    "brain_drain": {
+      "name": "Brain drain",
+      "desc": "The new university's first graduates already have offers from abroad: three times the pay, brand-new labs. The rector asks what you mean to do.",
+      "a": "Grants and contracts to keep them",
+      "b": "Let them go: some will come back"
+    },
+    "ward_queues": {
+      "name": "The wards fill up",
+      "desc": "The new hospital works so well that patients come from all over the country. Waiting lists grow, and a private group offers to run half of it.",
+      "a": "Hire doctors and nurses",
+      "b": "Hand half the wards to the private group"
+    },
+    "blackout": {
+      "name": "The lights dim",
+      "desc": "Since the data centre has been running flat out, the voltage sags across half the capital every evening. The districts protest; the researchers will not switch anything off.",
+      "a": "A power line of its own",
+      "b": "Servers slow down at night"
+    },
+    "market_fever": {
+      "name": "Fever on the exchange",
+      "desc": "Taxi drivers and hairdressers are swapping stock tips. The indices climb every day, and the grey-haired remember how it went last time.",
+      "a": "Cool the market with new rules",
+      "b": "Ride the wave while it lasts"
+    },
+    "night_flights": {
+      "name": "Take-offs at three in the morning",
+      "desc": "The cargo airlines would pay well to fly at night too. Those who live under the flight path have already hung banners from their balconies.",
+      "a": "People sleep at night",
+      "b": "Open the runway round the clock"
+    },
+    "false_alarm": {
+      "name": "Sirens at the plant",
+      "desc": "At four in the morning a sensor set off the alarm. It was the sensor that was broken, not the reactor: but the city woke up, and nobody went back to sleep.",
+      "a": "Shut down for a full inspection, doors open",
+      "b": "A press release, and carry on"
+    },
+    "first_plasma": {
+      "name": "First plasma",
+      "desc": "For eleven seconds, inside the tokamak, a fragment of the Sun was alight. Everyone in the control room was in tears. Now three governments are asking for the data.",
+      "a": "Publish it all: it belongs to everyone",
+      "b": "The data stays at home"
+    },
+    "sky_signal": {
+      "name": "A regular signal",
+      "desc": "The observatory has recorded a pulse that repeats every 73 seconds. Perhaps a star nobody has seen, perhaps a satellite someone would rather not explain.",
+      "a": "Share the coordinates with everyone",
+      "b": "Classify it, and listen"
+    },
+    "strange_tracks": {
+      "name": "Tracks that do not add up",
+      "desc": "In the collider, one collision in a billion loses energy into nothing. It could be an error. It could be the first shadow of dark matter.",
+      "a": "Tell the world tonight",
+      "b": "Another year of measurements, quietly"
+    },
+    "dark_matter": {
+      "name": "Dark matter",
+      "desc": "The largest ring leaves no doubt: the particle is there, it has a mass, it has a name waiting for it. Five sixths of the matter in the universe have just stopped being a mystery, and you paid the bill.",
+      "a": "A laboratory open to every nation",
+      "b": "First we learn what can be done with it"
     }
   }
 }

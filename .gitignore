@@ -12,3 +12,6 @@ test-results
 .superpowers
 .playwright-mcp
 audit-*.png
+
+# Python
+__pycache__/

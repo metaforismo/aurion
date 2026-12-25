@@ -18,11 +18,13 @@ import { treeGeometry, treeMaterials, type TreeKind } from './trees';
 import { buildWorksLayer, type WorksLayer } from './works-scene';
 import { buildTraffic } from './traffic';
 import { buildCrowd } from './crowd';
+import { buildCountryside } from './countryside';
+import { bulbMaterial, lampPoolMaterial } from './night';
 
 export type CityScene = {
   group: THREE.Group;
-  /** Advance cars, people, cranes and steam. */
-  update(dt: number, time: number): void;
+  /** Advance cars, people, cranes and steam; `distance` is how far the camera stands back. */
+  update(dt: number, time: number, distance: number): void;
   /** What stands at a point on the ground (for tap-to-name). */
   nameAt(x: number, z: number): string | null;
   /** Footprints the camera must stay above. */
@@ -133,25 +135,29 @@ export function solarTexture(): THREE.CanvasTexture {
 // ---------------------------------------------------------------------------
 
 
-export async function buildCityScene(layout: CityLayout, opts: { software: boolean; seed: number }): Promise<CityScene> {
+/** Textured materials that outlive one city: a rebuild reuses them all. */
+export type CityAssets = { surfaces: SurfaceCache; facades: Map<string, Facade> };
+
+export async function buildCityScene(layout: CityLayout, opts: { software: boolean; seed: number; assets: CityAssets }): Promise<CityScene> {
   const group = new THREE.Group();
-  const surfaces = new SurfaceCache();
+  const { surfaces, facades } = opts.assets;
   const solids: CityScene['solids'] = [];
 
   // Facades used by this city.
-  const styles = new Set<string>(['storefront', ...layout.lots.map((l) => l.style).filter((s) => FACADES[s])]);
-  const facades = new Map<string, Facade>();
+  const styles = new Set<string>(['storefront', 'house_plaster', 'warehouse', ...layout.lots.map((l) => l.style).filter((s) => FACADES[s])]);
   await Promise.all(
     [...styles].map(async (s, k) => {
-      facades.set(s, await makeFacade(FACADES[s]!, opts.seed + k * 17, opts.software ? 512 : 1024));
+      if (!facades.has(s)) facades.set(s, await makeFacade(FACADES[s]!, opts.seed + k * 17, opts.software ? 512 : 1024));
     }),
   );
-  const [asphalt, pavement, plaza, grass, roofGravel, roofTiles, concrete, sandstone, gravelYard] = await Promise.all([
+  const [asphalt, pavement, plaza, grass, roofGravel, roofBitumen, roofPale, roofTiles, concrete, sandstone, gravelYard] = await Promise.all([
     surfaces.get('asphalt_02', { normalScale: 0.6 }),
     surfaces.get('concrete_pavement'),
     surfaces.get('herringbone_pavement'),
     surfaces.get('lawn'),
     surfaces.get('tarred_gravel', { color: 0x9a9894 }),
+    surfaces.get('tarred_gravel', { color: 0x5f6166 }),
+    surfaces.get('rough_concrete', { color: 0xb9bab6 }),
     surfaces.get('clay_roof_tiles_02'),
     surfaces.get('rough_concrete', { color: 0xc8c4bc }),
     surfaces.get('white_sandstone_blocks_02'),
@@ -253,10 +259,15 @@ export async function buildCityScene(layout: CityLayout, opts: { software: boole
   const roofs = batch(roofGravel);
   const parapets = batch(concrete);
   const flatRoof = (x: number, z: number, w: number, d: number, y: number) => {
-    roofs.flat(x, z, w, d, y, SURFACE_TILE);
-    // Parapet: a low wall round the roof edge.
-    parapets.walls(x, z, w + 0.5, d + 0.5, y, y + 1, SURFACE_TILE, SURFACE_TILE);
-    parapets.flat(x, z, w + 0.5, d + 0.5, y + 1.0, SURFACE_TILE);
+    // Gravel, bitumen or pale membrane: no two roofs in a row alike.
+    const kind = hash(x * 3.7, z * 1.9);
+    (kind < 0.4 ? roofs : kind < 0.72 ? batch(roofBitumen) : batch(roofPale)).flat(x, z, w, d, y, SURFACE_TILE);
+    // Parapet: a low wall round the edge, open in the middle so the roof shows.
+    const t = 0.35;
+    for (const side of [-1, 1]) {
+      parapets.box(x, z + side * (d / 2 + 0.25 - t / 2), w + 0.5, t, y, y + 1, SURFACE_TILE);
+      parapets.box(x + side * (w / 2 + 0.25 - t / 2), z, t, d + 0.5 - 2 * t, y, y + 1, SURFACE_TILE);
+    }
   };
   const hvac: THREE.Matrix4[] = [];
   const tanks: THREE.Matrix4[] = [];
@@ -645,6 +656,17 @@ export async function buildCityScene(layout: CityLayout, opts: { software: boole
   group.add(works.group);
   solids.push(...works.solids);
 
+  // ---- Farmland out to the hills -------------------------------------------
+  const country = buildCountryside(layout, group, {
+    software: opts.software,
+    batch,
+    house: facades.get('house_plaster')!,
+    barn: facades.get('warehouse')!,
+    roof: roofTiles,
+    yard: gravelYard,
+    metal,
+  });
+
   // Power line: pylons and sagging cables.
   if (layout.pylons.length > 1) {
     const pylons = new THREE.InstancedMesh(pylonGeo, new THREE.MeshStandardNodeMaterial({ vertexColors: true, roughness: 0.5, metalness: 0.6 }), layout.pylons.length);
@@ -777,22 +799,27 @@ export async function buildCityScene(layout: CityLayout, opts: { software: boole
       if (g.core) instanced(g.core, coreMat, some);
     }
   };
+  // Country trees are drawn apart from the town's, so each can be culled.
+  plant('broad', country.hedges, 2);
+  plant('small', country.orchard, 1);
   plant('broad', broad, 3);
   plant('poplar', poplars, 2);
   plant('small', small, 2);
   plant('conifer', conifer, 2);
   const lamp = lampGeometry();
   instanced(lamp.pole, new THREE.MeshStandardNodeMaterial({ vertexColors: true, roughness: 0.45, metalness: 0.6 }), lamps);
-  instanced(lamp.head, new THREE.MeshBasicNodeMaterial({ color: 0xfff1cc }), lamps, false);
+  instanced(lamp.head, bulbMaterial(), lamps, false);
+  const pools = instanced(new THREE.PlaneGeometry(19, 19).rotateX(-Math.PI / 2).translate(2, 0.05, 0), lampPoolMaterial(), lamps, false);
+  if (pools) pools.renderOrder = 2;
 
   // ---- Traffic and people ---------------------------------------------------
   const traffic = buildTraffic(layout, group, { software: opts.software });
   const crowd = buildCrowd(layout, group, { software: opts.software, ground: slabH });
 
-  const update = (dt: number, time: number) => {
+  const update = (dt: number, time: number, distance: number) => {
     works.update(dt, time);
-    traffic.update(dt, time);
-    crowd.update(dt, time);
+    traffic.update(dt, time, distance);
+    crowd.update(dt, time, distance);
 
     cranes.forEach((jib, i) => {
       jib.rotation.y = Math.sin(time * 0.2 + i * 1.7) * 1.4 + i;
@@ -806,7 +833,7 @@ export async function buildCityScene(layout: CityLayout, opts: { software: boole
       (puff.material as THREE.MeshStandardNodeMaterial).opacity = 0.55 * (1 - t);
     }
   };
-  update(0, 0);
+  update(0, 0, 0);
 
   const nameAt = (x: number, z: number): string | null => {
     const work = works.nameAt(x, z);

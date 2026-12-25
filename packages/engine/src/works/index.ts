@@ -50,6 +50,37 @@ export const WORK_LEVEL_TIME = 1.3;
 /** Share of the price returned when a build is cancelled. */
 export const WORK_CANCEL_REFUND = 0.5;
 
+/** Each university level trains engineers: building sites go this much faster. */
+export const ENGINEERS_PER_LEVEL = 0.08;
+/** Each level of the fusion test reactor takes this much off the real one. */
+export const PROTOTYPE_DISCOUNT = 0.1;
+/** Each observatory level takes this much off projects beyond the Earth. */
+export const SKY_SURVEY_DISCOUNT = 0.03;
+
+/** What the finished works lend to everything else the nation builds. */
+export type WorkBonuses = {
+  /** Added construction speed, for works and megaprojects (0.16 = 16% faster). */
+  buildSpeed: number;
+  /** Share off the fusion reactor. */
+  fusionDiscount: number;
+  /** Share off megaprojects that are not on Earth. */
+  offworldDiscount: number;
+};
+
+export function workBonuses(state: GameState): WorkBonuses {
+  const level = (id: WorkId) => state.works?.levels[id] ?? 0;
+  return {
+    buildSpeed: level('university') * ENGINEERS_PER_LEVEL,
+    fusionDiscount: level('fusion_lab') * PROTOTYPE_DISCOUNT,
+    offworldDiscount: level('observatory') * SKY_SURVEY_DISCOUNT,
+  };
+}
+
+/** Weeks a site still needs at the current pace. */
+export function weeksLeft(state: GameState, ticks: number): number {
+  return Math.max(1, Math.ceil(ticks / (1 + workBonuses(state).buildSpeed) - 1e-9));
+}
+
 export function getWork(id: WorkId): WorkDef | undefined {
   return WORKS.find((w) => w.id === id);
 }
@@ -98,7 +129,7 @@ export function workStatus(state: GameState, def: WorkDef): WorkStatus {
     status: 'available',
     level,
     cost,
-    duration: workDuration(def, level + 1),
+    duration: weeksLeft(state, workDuration(def, level + 1)),
     affordable: treasury >= cost,
     slotFree: (state.works?.active.length ?? 0) < WORK_SLOTS,
   };
@@ -135,8 +166,8 @@ export function applyBuildWork(state: GameState, action: BuildWorkAction, countr
             workId: def.id,
             toLevel: status.level + 1,
             startedAtTick: state.tick,
-            totalTicks: status.duration,
-            remainingTicks: status.duration,
+            totalTicks: workDuration(def, status.level + 1),
+            remainingTicks: workDuration(def, status.level + 1),
             paid: status.cost,
           },
         ],
@@ -175,12 +206,15 @@ export function workProgress(build: WorkBuild): number {
 export function tickWorks(state: GameState): GameState {
   const works = state.works;
   if (!works || works.active.length === 0) return state;
+  // Engineers put in more than a week's work a week; fractions carry over.
+  const pace = 1 + workBonuses(state).buildSpeed + (works.speedCarry ?? 0);
+  const done = Math.floor(pace + 1e-9);
   let next = state;
   const active: WorkBuild[] = [];
   const levels = { ...works.levels };
   const finished = [...works.finished];
   for (const build of works.active) {
-    const remaining = build.remainingTicks - 1;
+    const remaining = build.remainingTicks - done;
     if (remaining > 0) {
       active.push({ ...build, remainingTicks: remaining });
       continue;
@@ -189,7 +223,7 @@ export function tickWorks(state: GameState): GameState {
     finished.push({ workId: build.workId, level: build.toLevel, tick: state.tick });
     next = applyWorkEffects(next, build.workId);
   }
-  return { ...next, works: { levels, active, finished: finished.slice(-12) } };
+  return { ...next, works: { levels, active, finished: finished.slice(-12), speedCarry: Math.max(0, pace - done) } };
 }
 
 function applyWorkEffects(state: GameState, id: WorkId): GameState {
