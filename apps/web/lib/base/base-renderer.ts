@@ -640,6 +640,17 @@ export class BaseRenderer {
     this.resize();
     // Build the shaders before the first frame, off the main thread where the
     // browser can: the view opens already smooth instead of freezing once.
+    // The sky and its light are converted by drawing, which compiling does not
+    // do: left to it they would come out black. One small frame settles them.
+    const warm = new THREE.Scene();
+    warm.background = this.scene.background;
+    warm.environment = this.scene.environment;
+    const probe = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshStandardNodeMaterial());
+    probe.frustumCulled = false;
+    warm.add(probe);
+    await this.renderer.renderAsync(warm, this.camera);
+    probe.geometry.dispose();
+    probe.material.dispose();
     await this.renderer.compileAsync(this.scene, this.camera).catch(() => undefined);
     const backend = (this.renderer.backend as { isWebGPUBackend?: boolean }).isWebGPUBackend ? 'webgpu' : 'webgl2';
     return backend;

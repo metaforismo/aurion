@@ -116,6 +116,27 @@ test('the capital can be visited from the globe and left again', async ({ page }
       timeout: 40_000,
     },
   );
+  // There is daylight: look at what is on screen, over the middle of the sky.
+  const box = (await capital.boundingBox())!;
+  const skyLight = async () => {
+    const shot = await page.screenshot({
+      clip: { x: box.x + box.width * 0.35, y: box.y + 190, width: box.width * 0.3, height: 40 },
+      timeout: 40_000,
+    });
+    return page.evaluate(async (b64) => {
+      const img = await createImageBitmap(
+        await (await fetch(`data:image/png;base64,${b64}`)).blob(),
+      );
+      const c = new OffscreenCanvas(img.width, img.height).getContext('2d')!;
+      c.drawImage(img, 0, 0);
+      const d = c.getImageData(0, 0, img.width, img.height).data;
+      let sum = 0;
+      for (let i = 0; i < d.length; i += 4) sum += (d[i]! + d[i + 1]! + d[i + 2]!) / 3;
+      return sum / (d.length / 4);
+    }, shot.toString('base64'));
+  };
+  await expect.poll(skyLight, { timeout: 40_000 }).toBeGreaterThan(110);
+
   // Night falls and the ambient light goes with it; day brings it back.
   const ambient = () =>
     page.evaluate(

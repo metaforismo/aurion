@@ -262,9 +262,12 @@ export async function buildCityScene(layout: CityLayout, opts: { software: boole
     // Gravel, bitumen or pale membrane: no two roofs in a row alike.
     const kind = hash(x * 3.7, z * 1.9);
     (kind < 0.4 ? roofs : kind < 0.72 ? batch(roofBitumen) : batch(roofPale)).flat(x, z, w, d, y, SURFACE_TILE);
-    // Parapet: a low wall round the roof edge.
-    parapets.walls(x, z, w + 0.5, d + 0.5, y, y + 1, SURFACE_TILE, SURFACE_TILE);
-    parapets.flat(x, z, w + 0.5, d + 0.5, y + 1.0, SURFACE_TILE);
+    // Parapet: a low wall round the edge, open in the middle so the roof shows.
+    const t = 0.35;
+    for (const side of [-1, 1]) {
+      parapets.box(x, z + side * (d / 2 + 0.25 - t / 2), w + 0.5, t, y, y + 1, SURFACE_TILE);
+      parapets.box(x + side * (w / 2 + 0.25 - t / 2), z, t, d + 0.5 - 2 * t, y, y + 1, SURFACE_TILE);
+    }
   };
   const hvac: THREE.Matrix4[] = [];
   const tanks: THREE.Matrix4[] = [];
