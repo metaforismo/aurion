@@ -10,11 +10,15 @@ import type { SpaceMilestoneEntry, TechId } from '@aurion/engine';
 
 import { cn } from '../../../lib/cn';
 import { Button, Chip, Meter } from '../../ui';
+import css from '../../ui/deck.module.css';
+import { Emblem } from '../../ui/Emblem';
 
 import { describeEffects, weeksFor, type EffectLine, type TechNode } from './model';
 
 export type TechRowProps = {
   node: TechNode;
+  /** Its object in `public/art/emblems`. */
+  emblem: string;
   name: string;
   description: string;
   open: boolean;
@@ -50,7 +54,7 @@ const SHELL: Record<TechNode['status'], string> = {
 };
 
 export function TechRow(props: TechRowProps) {
-  const { node, name, open, onToggle, recommended, output, accumulated, milestone } = props;
+  const { node, emblem, name, open, onToggle, recommended, output, accumulated, milestone } = props;
   const t = useTranslations('panelResearch');
   const { tech, status } = node;
   const weeks = weeksFor(tech.cost - (status === 'researching' ? accumulated : 0), output);
@@ -88,21 +92,32 @@ export function TechRow(props: TechRowProps) {
         aria-controls={panelId}
         onClick={onToggle}
         className={cn(
-          'flex w-full items-center gap-3 px-3 py-2.5 text-left transition-colors hover:bg-white/[0.05]',
+          'flex w-full items-center gap-3 py-1.5 pl-1.5 pr-3 text-left transition-colors hover:bg-white/[0.05]',
           FOCUS,
         )}
       >
-        <StatusIcon status={status} />
+        <span className={cn(css.stage, 'h-[52px] w-[52px] shrink-0 !overflow-visible rounded-md')}>
+          <Emblem name={emblem} dim={status === 'locked'} className="h-11 w-11" />
+          <StatusIcon status={status} />
+        </span>
         <span className="min-w-0 flex-1">
           <span
             className={cn(
-              'block truncate text-[13px] font-medium',
+              'line-clamp-2 text-[15px] font-bold leading-[1.15]',
               status === 'locked' ? 'text-fg-muted' : 'text-fg',
             )}
           >
             {name}
           </span>
-          <span className="block truncate text-[13px] text-fg-faint">{subtitle}</span>
+          <span className="mt-0.5 block truncate text-[13px] text-fg-muted">{subtitle}</span>
+          {status === 'researching' ? (
+            <span aria-hidden className="mt-1 block h-1 overflow-hidden rounded-full bg-white/15">
+              <span
+                className="block h-full bg-info shadow-[0_0_8px_var(--color-info)]"
+                style={{ width: `${Math.max(3, progress * 100)}%` }}
+              />
+            </span>
+          ) : null}
         </span>
         {milestone ? (
           <Star
@@ -132,30 +147,31 @@ export function TechRow(props: TechRowProps) {
 
 function StatusIcon({ status }: { status: TechNode['status'] }) {
   const t = useTranslations('panelResearch.status');
-  const box = 'grid h-7 w-7 shrink-0 place-items-center rounded-full';
+  const box =
+    'absolute -bottom-1 -right-1 grid h-5 w-5 place-items-center rounded-full border-2 border-[#101830]';
   switch (status) {
     case 'done':
       return (
-        <span className={cn(box, 'bg-success/15 text-success')} title={t('done')}>
-          <Check aria-hidden className="h-3.5 w-3.5" />
+        <span className={cn(box, 'bg-success text-black')} title={t('done')}>
+          <Check aria-hidden className="h-3 w-3" strokeWidth={2.2} />
         </span>
       );
     case 'researching':
       return (
-        <span className={cn(box, 'bg-info/15 text-info')} title={t('researching')}>
-          <FlaskConical aria-hidden className="h-3.5 w-3.5" />
+        <span className={cn(box, 'bg-info text-black')} title={t('researching')}>
+          <FlaskConical aria-hidden className="h-3 w-3" strokeWidth={2.2} />
         </span>
       );
     case 'available':
       return (
-        <span className={cn(box, 'bg-accent/15 text-accent')} title={t('available')}>
-          <CircleDot aria-hidden className="h-3.5 w-3.5" />
+        <span className={cn(box, 'bg-accent text-black')} title={t('available')}>
+          <CircleDot aria-hidden className="h-3 w-3" strokeWidth={2.2} />
         </span>
       );
     case 'locked':
       return (
-        <span className={cn(box, 'bg-white/[0.06] text-fg-faint')} title={t('locked')}>
-          <Lock aria-hidden className="h-3.5 w-3.5" />
+        <span className={cn(box, 'bg-[#39435f] text-fg')} title={t('locked')}>
+          <Lock aria-hidden className="h-3 w-3" strokeWidth={2.2} />
         </span>
       );
   }
@@ -204,14 +220,12 @@ function TechDetail({
   return (
     <div id={panelId} className="flex flex-col gap-3 border-t border-accent/20 px-3 pb-3 pt-2.5">
       {description ? (
-        <p className="text-[12px] leading-relaxed text-fg-muted">{description}</p>
+        <p className="text-[13px] leading-relaxed text-fg-muted">{description}</p>
       ) : null}
 
       {effects.length > 0 ? (
         <div>
-          <p className="mb-1 text-[12px] font-medium uppercase tracking-[0.12em] text-fg-faint">
-            {t('detail.effects')}
-          </p>
+          <p className="mb-1 text-[14px] font-medium text-fg-muted">{t('detail.effects')}</p>
           <ul className="flex flex-wrap gap-1">
             {effects.map((line, i) => (
               <li key={i}>
@@ -224,9 +238,7 @@ function TechDetail({
 
       {tech.prereqs.length > 0 ? (
         <div>
-          <p className="mb-1 text-[12px] font-medium uppercase tracking-[0.12em] text-fg-faint">
-            {t('detail.requires')}
-          </p>
+          <p className="mb-1 text-[14px] font-medium text-fg-muted">{t('detail.requires')}</p>
           <ul className="flex flex-wrap gap-1">
             {tech.prereqs.map((id) => (
               <li key={id}>
@@ -241,9 +253,7 @@ function TechDetail({
 
       {node.unlocks.length > 0 ? (
         <div>
-          <p className="mb-1 text-[12px] font-medium uppercase tracking-[0.12em] text-fg-faint">
-            {t('detail.leadsTo')}
-          </p>
+          <p className="mb-1 text-[14px] font-medium text-fg-muted">{t('detail.leadsTo')}</p>
           <ul className="flex flex-wrap gap-1">
             {node.unlocks.map((id) => (
               <li key={id}>
@@ -327,7 +337,7 @@ function JumpChip({
       type="button"
       onClick={onClick}
       className={cn(
-        'inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[12px] font-semibold leading-4 transition-colors hover:border-accent/60 hover:text-fg',
+        'inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[13px] font-semibold leading-4 transition-colors hover:border-accent/60 hover:text-fg',
         done
           ? 'border-success/30 bg-success/[0.07] text-success'
           : 'border-accent/20 bg-white/[0.04] text-fg-muted',

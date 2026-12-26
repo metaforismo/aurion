@@ -198,7 +198,7 @@ export default function SystemView() {
       className="absolute inset-0 overflow-hidden bg-[radial-gradient(ellipse_at_50%_50%,#0a1226_0%,#02040a_70%)]"
       data-testid="system-view"
     >
-      <div className="absolute inset-x-4 bottom-72 top-36 grid place-items-center lg:bottom-56 lg:left-[30rem] lg:right-[21.5rem] lg:top-28">
+      <div className="absolute inset-x-4 bottom-72 top-36 grid place-items-center lg:bottom-72 lg:left-[30rem] lg:right-[21.5rem] lg:top-28">
         <div className="relative aspect-square h-full max-h-full max-w-full">
           {/* Orbits */}
           {BODIES.filter((b) => b.orbit > 0).map((b) => (
@@ -239,7 +239,7 @@ export default function SystemView() {
                 </span>
                 <span
                   className={cn(
-                    'absolute top-full z-10 mt-1 whitespace-nowrap rounded-full px-1.5 py-0.5 text-[12px] font-medium tracking-wide',
+                    'absolute top-full z-10 mt-1 whitespace-nowrap rounded-full px-1.5 py-0.5 text-[13px] font-medium tracking-wide',
                     selected === b.id
                       ? 'bg-accent text-black'
                       : 'bg-black/50 text-white/75 group-hover:text-white',
@@ -286,14 +286,12 @@ export default function SystemView() {
       {/* Selected world card */}
       <section
         aria-live="polite"
-        className="glass-panel absolute bottom-28 z-10 w-[min(30rem,calc(100%-2rem))] -translate-x-1/2 rounded-2xl p-4 lg:bottom-4"
+        className="glass-panel absolute bottom-[5.75rem] z-10 w-[min(30rem,calc(100%-2rem))] -translate-x-1/2 rounded-2xl p-4 lg:bottom-[7rem]"
         style={{ left: 'var(--stage-center, 50%)' }}
       >
         <div className="flex items-start justify-between gap-3">
           <div>
-            <p className="text-[12px] font-semibold uppercase tracking-[0.16em] text-fg-faint">
-              {t('system.title')}
-            </p>
+            <p className="text-[14px] font-semibold text-fg-muted">{t('system.title')}</p>
             <h3 className="font-display font-normal [font-size-adjust:none] text-[21px] leading-tight text-fg">
               {tCosmos(`bodies.${selectedBody.id}`)}
             </h3>

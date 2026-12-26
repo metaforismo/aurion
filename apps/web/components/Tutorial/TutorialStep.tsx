@@ -244,7 +244,7 @@ export function TutorialStep({
         <h2 className="font-display font-normal [font-size-adjust:none] text-[21px] leading-tight text-fg">
           {title}
         </h2>
-        <span className="text-[13px] uppercase tracking-wider text-fg-faint">{stepLabel}</span>
+        <span className="text-[14px] text-fg-faint">{stepLabel}</span>
       </header>
       <p className="text-sm leading-relaxed text-fg-muted">{body}</p>
       <footer className="mt-1 flex items-center justify-between gap-2">

@@ -132,7 +132,7 @@ export function Fronts({
                 />
                 <span className="h-full flex-1 bg-danger/80" />
               </div>
-              <div className="mt-1 flex justify-between font-mono text-[11px]">
+              <div className="mt-1 flex justify-between font-mono text-[13px]">
                 <span className="text-accent">
                   {t('you', { n: compactNumber(mine, w.locale) })}
                 </span>

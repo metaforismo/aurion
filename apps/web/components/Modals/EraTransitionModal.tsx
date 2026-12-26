@@ -131,9 +131,7 @@ function StatsSnapshotList({
 function StatItem({ label, value }: { label: string; value: string }) {
   return (
     <li className="flex flex-col gap-0.5">
-      <span className="text-[12px] font-semibold uppercase tracking-[0.14em] text-fg-muted">
-        {label}
-      </span>
+      <span className="text-[14px] font-semibold text-fg-muted">{label}</span>
       <span className="font-mono text-base text-fg">{value}</span>
     </li>
   );

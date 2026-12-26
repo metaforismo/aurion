@@ -30,7 +30,7 @@ export function KardashevLadder() {
               <span
                 aria-hidden
                 className={cn(
-                  'grid h-7 w-7 shrink-0 place-items-center rounded-full border font-mono text-[11px] font-semibold',
+                  'grid h-7 w-7 shrink-0 place-items-center rounded-full border font-mono text-[13px] font-semibold',
                   milestone
                     ? 'border-info bg-info/15 text-info'
                     : 'border-white/25 bg-white/[0.04] text-fg-muted',

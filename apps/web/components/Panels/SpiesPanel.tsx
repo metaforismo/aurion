@@ -210,7 +210,7 @@ function Dossier({ w }: { w: World }) {
               key={l}
               aria-current={l === level ? 'step' : undefined}
               className={cn(
-                'rounded-md px-1 py-1 text-center text-[12px] font-medium',
+                'rounded-md px-1 py-1 text-center text-[13px] font-medium',
                 i <= step && step > 0
                   ? 'bg-info/20 text-info'
                   : i === 0 && step === 0
@@ -270,7 +270,7 @@ function ActiveOp({ w, op }: { w: World; op: SpyOperation }) {
           label={t('active.eta', { weeks: left })}
           valueLabel={`${op.progressTicks}/${op.durationTicks}`}
         />
-        <p className="flex gap-3 font-mono text-[11px]">
+        <p className="flex gap-3 font-mono text-[13px]">
           <span className="text-success">
             {t('composer.successShort')} {percent(op.successProbability, w.locale)}
           </span>
@@ -334,7 +334,7 @@ function Report({ w, op }: { w: World; op: SpyOperation }) {
       <Row
         testId="spy-report"
         leading={<Icon aria-hidden className={cn('h-4 w-4', tone)} />}
-        title={<span className="whitespace-normal text-[12px] leading-snug">{verdict}</span>}
+        title={<span className="whitespace-normal text-[13px] leading-snug">{verdict}</span>}
         subtitle={t('reports.when', { weeks: weeksAgo })}
         className="py-1.5"
       />

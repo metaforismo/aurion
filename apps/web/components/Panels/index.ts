@@ -1,5 +1,4 @@
-// Public surface of the Panels package. PanelTabs (dock + drawer) is the
-// entry point used by the play screen.
+// Public surface of the Panels package: the dock at the foot of the play
+// screen and the drawer that holds the chosen panel.
 
-export { PanelTabs as default, PanelTabs } from './PanelTabs';
-export type { PanelTabsProps } from './PanelTabs';
+export { Dock, PanelDrawer } from './PanelTabs';

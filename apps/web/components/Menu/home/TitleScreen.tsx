@@ -173,9 +173,7 @@ export function TitleScreen() {
       <main className="mx-auto flex w-full max-w-[1400px] flex-1 flex-col justify-end px-4 pb-6 pt-[26dvh] sm:px-8 lg:justify-center lg:py-4">
         <div ref={columnRef} className="flex w-full max-w-[460px] flex-col gap-4">
           <div style={{ animation: 'rise-in 520ms cubic-bezier(0, 0, 0.2, 1) both' }}>
-            <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.28em] text-accent">
-              {tApp('tagline')}
-            </p>
+            <p className="font-mono text-[14px] font-semibold text-accent">{tApp('tagline')}</p>
             <h1 className="mt-2 font-display font-normal [font-size-adjust:none] text-6xl leading-none text-fg sm:text-[clamp(3.75rem,9vh,5rem)]">
               {t('title')}
             </h1>
@@ -191,9 +189,7 @@ export function TitleScreen() {
               className="p-4 sm:p-5"
               style={{ animation: 'rise-in 420ms 60ms cubic-bezier(0, 0, 0.2, 1) both' }}
             >
-              <h2 className="text-[13px] font-semibold uppercase tracking-[0.2em] text-accent">
-                {t('firstVisit.eyebrow')}
-              </h2>
+              <h2 className="text-[14px] font-semibold text-accent">{t('firstVisit.eyebrow')}</h2>
               <p
                 id="quick-play-pitch"
                 className="mt-2 text-pretty text-sm leading-relaxed text-fg-muted"
@@ -220,7 +216,7 @@ export function TitleScreen() {
 
           <MainMenu items={items} label={tMenu('mainMenu')} />
 
-          <p className="font-mono text-[11px] text-fg-faint">
+          <p className="font-mono text-[13px] text-fg-faint">
             <span className="numeric-tabular">v{APP_VERSION}</span>
             {GITHUB_URL ? (
               <>

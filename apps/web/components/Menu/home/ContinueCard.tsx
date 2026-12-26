@@ -43,10 +43,8 @@ export function ContinueCard({ save }: { save: SaveSummary }) {
         style={{ backgroundColor: digest?.nationColor ?? save.thumbnailColor }}
       />
       <div className="flex items-baseline justify-between gap-3">
-        <h2 className="text-[13px] font-semibold uppercase tracking-[0.2em] text-accent">
-          {t('continue')}
-        </h2>
-        <span className="truncate font-mono text-[11px] text-fg-faint">
+        <h2 className="text-[14px] font-semibold text-accent">{t('continue')}</h2>
+        <span className="truncate font-mono text-[13px] text-fg-faint">
           {t('savedAgo', { when: format.relativeTime(new Date(save.savedAt), now) })}
         </span>
       </div>

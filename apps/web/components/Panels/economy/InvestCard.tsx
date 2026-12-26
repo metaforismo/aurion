@@ -223,7 +223,7 @@ export function InvestCard({
           <div aria-live="polite" className="border-t border-accent/20 pt-3">
             <p className="mb-1 text-[13px] font-medium text-fg-muted">{t('preview.title')}</p>
             <ul
-              className="flex flex-col gap-1 text-[12px] leading-snug text-fg"
+              className="flex flex-col gap-1 text-[13px] leading-snug text-fg"
               data-testid="invest-preview"
             >
               {lines.map((line) => (

@@ -819,56 +819,48 @@ export default function GlobeMap({ insets }: { insets: StageInsets | undefined }
         onReady={() => setReady(true)}
       />
 
-      <div
-        className="pointer-events-none absolute bottom-3 z-10 -translate-x-1/2"
-        style={{ left: 'var(--stage-center, 50%)' }}
-      >
-        <div className="pointer-events-auto">
-          <OverlaySwitch
-            mode={overlay}
-            onChange={setOverlay}
-            label={t('overlay.label')}
-            labels={overlayLabels}
-            blocsDisabledReason={hasBlocs ? undefined : t('overlay.blocsUnavailable')}
-            blocLabels={{
-              western: t('legend.bloc.western'),
-              eastern: t('legend.bloc.eastern'),
-              'non-aligned': t('legend.bloc.non-aligned'),
-              unaligned: t('legend.bloc.unaligned'),
-            }}
-            blocGroupLabel={t('legend.blocGroup')}
+      {/* The instruments beside the world: what to read on it, and the lens. */}
+      <div className="pointer-events-none absolute bottom-[5.75rem] right-3 z-10 flex flex-col items-end gap-2 lg:bottom-3">
+        <OverlaySwitch
+          mode={overlay}
+          onChange={setOverlay}
+          label={t('overlay.label')}
+          labels={overlayLabels}
+          blocsDisabledReason={hasBlocs ? undefined : t('overlay.blocsUnavailable')}
+          blocLabels={{
+            western: t('legend.bloc.western'),
+            eastern: t('legend.bloc.eastern'),
+            'non-aligned': t('legend.bloc.non-aligned'),
+            unaligned: t('legend.bloc.unaligned'),
+          }}
+          blocGroupLabel={t('legend.blocGroup')}
+        />
+        <div className="glass-panel pointer-events-auto flex flex-col rounded-lg p-0.5 lg:flex-row">
+          <IconButton
+            icon={Plus}
+            label={tGlobe('zoomIn')}
+            onClick={() => viewRef.current?.zoomBy(0.78)}
+            disabled={zoomDistance <= 1.18}
+          />
+          <IconButton
+            icon={Minus}
+            label={tGlobe('zoomOut')}
+            onClick={() => viewRef.current?.zoomBy(1.28)}
+            disabled={zoomDistance >= 4.2}
+          />
+          <IconButton icon={LocateFixed} label={tGlobe('home')} onClick={goHome} />
+          <IconButton
+            icon={Building2}
+            label={tGlobe('capital')}
+            onClick={() => setCapital(true)}
+            data-testid="capital-visit"
           />
         </div>
       </div>
 
-      <div
-        className="glass-panel pointer-events-auto absolute bottom-[7.25rem] z-10 flex flex-col rounded-lg p-0.5 lg:bottom-3"
-        style={{ right: wide && insets ? insets.right + 4 : 12 }}
-      >
-        <IconButton
-          icon={Plus}
-          label={tGlobe('zoomIn')}
-          onClick={() => viewRef.current?.zoomBy(0.78)}
-          disabled={zoomDistance <= 1.18}
-        />
-        <IconButton
-          icon={Minus}
-          label={tGlobe('zoomOut')}
-          onClick={() => viewRef.current?.zoomBy(1.28)}
-          disabled={zoomDistance >= 4.2}
-        />
-        <IconButton icon={LocateFixed} label={tGlobe('home')} onClick={goHome} />
-        <IconButton
-          icon={Building2}
-          label={tGlobe('capital')}
-          onClick={() => setCapital(true)}
-          data-testid="capital-visit"
-        />
-      </div>
-
       {state && scenario && selectedTerritory ? (
         <div
-          className="pointer-events-none absolute bottom-[6.75rem] z-10 -translate-x-1/2 lg:bottom-[4.75rem]"
+          className="pointer-events-none absolute bottom-[5.75rem] z-10 -translate-x-1/2 lg:bottom-[7rem]"
           style={{ left: 'var(--stage-center, 50%)' }}
         >
           <TerritoryCard

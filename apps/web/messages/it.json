@@ -2597,6 +2597,12 @@
       "country": {
         "notFound": "Il tuo paese non è più in gioco."
       }
+    },
+    "board": {
+      "title": "Ricerca",
+      "close": "Chiudi la ricerca",
+      "count": "{done} di {total}",
+      "hide": "Nascondi le scoperte fatte"
     }
   },
   "panelPolitics": {
@@ -4462,5 +4468,18 @@
         "what": "+900 energia. Una civiltà di Tipo I."
       }
     }
+  },
+  "build": {
+    "title": "Costruisci",
+    "where": "Dove costruire",
+    "works": "Opere",
+    "close": "Chiudi il cantiere",
+    "slots": "Cantieri {used}/{total}",
+    "underWay": "In costruzione",
+    "weeks": "{weeks, plural, =1 {1 settimana} other {# settimane}}",
+    "done": "Completato",
+    "locked": "Bloccato",
+    "start": "Costruisci · {price} · {weeks} sett.",
+    "upgrade": "Amplia · {price} · {weeks} sett."
   }
 }

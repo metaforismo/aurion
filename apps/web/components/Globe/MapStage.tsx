@@ -54,7 +54,8 @@ export default function MapStage() {
         role="radiogroup"
         aria-label={t('views.label')}
         data-testid="view-switch"
-        className="glass-panel absolute bottom-14 z-10 flex -translate-x-1/2 gap-0.5 rounded-full p-1 lg:bottom-auto lg:top-[4.5rem]"
+        // Over the world and under the clock: words and a lit line, no box.
+        className="absolute top-[4.6rem] z-10 flex -translate-x-1/2 rounded-full bg-[rgba(8,12,26,0.5)] px-2 pt-0.5 shadow-[0_0_18px_8px_rgba(8,12,26,0.5)] lg:top-[5.1rem]"
         style={{ left: 'var(--stage-center, 50%)' }}
       >
         {VIEWS.map(({ id, icon: Icon }) => {
@@ -69,11 +70,13 @@ export default function MapStage() {
               data-testid={`view-${id}`}
               onClick={() => setMapView(id)}
               className={cn(
-                'relative flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent',
-                active ? 'bg-accent text-black' : 'text-fg-muted hover:bg-white/10 hover:text-fg',
+                'relative flex items-center gap-1.5 px-3 pb-2 pt-1 text-[14px] font-bold transition-colors [text-shadow:0_1px_4px_rgba(0,0,0,0.95)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent',
+                active
+                  ? 'text-accent-strong after:absolute after:inset-x-3 after:bottom-0 after:h-[3px] after:rounded-full after:bg-accent after:shadow-[0_0_10px_var(--color-accent)]'
+                  : 'text-[#ddd5c3] hover:text-white',
               )}
             >
-              <Icon className="h-3.5 w-3.5" aria-hidden />
+              <Icon className="h-[18px] w-[18px]" aria-hidden />
               <span>{t(`views.${id}`)}</span>
               {present ? (
                 <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-success" />
@@ -85,7 +88,7 @@ export default function MapStage() {
 
       {view === 'earth' ? (
         <div
-          className="pointer-events-none absolute bottom-[6.75rem] z-10 -translate-x-1/2 lg:bottom-[4.75rem]"
+          className="pointer-events-none absolute bottom-[5.75rem] z-10 -translate-x-1/2 lg:bottom-[7rem]"
           style={{ left: 'var(--stage-center, 50%)' }}
         >
           <CountryCard />

@@ -6,7 +6,7 @@
 import { Eye, Flame, Handshake, Layers, Shapes } from '../icons';
 import type { ActiveBlocId, CountryId, GameState, IntelLevel } from '@aurion/engine';
 
-import { Segmented, type SegmentedOption } from '../ui';
+import { cn } from '../../lib/cn';
 
 export type OverlayMode = 'none' | 'tension' | 'alliances' | 'intel' | 'blocs';
 export type BlocColorKey = ActiveBlocId | 'unaligned';
@@ -57,25 +57,18 @@ export function OverlaySwitch({
   blocLabels: Record<BlocColorKey, string>;
   blocGroupLabel: string;
 }) {
-  const options: SegmentedOption<OverlayMode>[] = ORDER.map((m) => ({
-    value: m,
-    label: <span className="hidden sm:inline">{labels[m]}</span>,
-    icon: ICONS[m],
-    disabled: m === 'blocs' && blocsDisabledReason !== undefined,
-    title: m === 'blocs' && blocsDisabledReason ? blocsDisabledReason : labels[m],
-  }));
   return (
-    <div className="flex flex-col items-center gap-2">
+    <div className="pointer-events-auto flex flex-col items-end gap-2">
       {mode === 'blocs' ? (
         <ul
           aria-label={blocGroupLabel}
-          className="glass-panel flex flex-wrap items-center gap-3 rounded-full px-3 py-1.5 text-[13px] text-fg-muted"
+          className="glass-panel flex flex-col gap-1 rounded-lg px-3 py-2 text-[14px] text-fg-muted"
         >
           {(Object.keys(BLOC_HEX) as BlocColorKey[]).map((key) => (
-            <li key={key} className="flex items-center gap-1.5">
+            <li key={key} className="flex items-center gap-2">
               <span
                 aria-hidden
-                className="h-2 w-2 rounded-full"
+                className="h-2.5 w-2.5 rounded-full"
                 style={{ background: BLOC_HEX[key] }}
               />
               {blocLabels[key]}
@@ -83,15 +76,37 @@ export function OverlaySwitch({
           ))}
         </ul>
       ) : null}
-      <div className="glass-panel rounded-lg p-0.5" data-testid="map-overlay-switch">
-        <Segmented
-          label={label}
-          value={mode}
-          onChange={onChange}
-          options={options}
-          size="sm"
-          className="border-0 bg-transparent"
-        />
+      <div
+        role="radiogroup"
+        aria-label={label}
+        className="glass-panel flex flex-col rounded-lg p-0.5 lg:flex-row"
+        data-testid="map-overlay-switch"
+      >
+        {ORDER.map((m) => {
+          const Icon = ICONS[m];
+          const disabled = m === 'blocs' && blocsDisabledReason !== undefined;
+          const active = m === mode;
+          return (
+            <button
+              key={m}
+              type="button"
+              role="radio"
+              aria-checked={active}
+              disabled={disabled}
+              title={disabled ? blocsDisabledReason : labels[m]}
+              onClick={() => onChange(m)}
+              className={cn(
+                'flex h-9 min-w-9 items-center justify-center gap-1.5 rounded-sm px-2 text-[14px] font-bold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-35',
+                active
+                  ? 'bg-[linear-gradient(180deg,#ffe3a6,#dba650)] text-[#211603]'
+                  : 'text-[#ddd5c3] hover:bg-accent/15 hover:text-accent-strong',
+              )}
+            >
+              <Icon aria-hidden className="h-[18px] w-[18px]" />
+              <span className={active ? 'hidden xl:inline' : 'sr-only'}>{labels[m]}</span>
+            </button>
+          );
+        })}
       </div>
     </div>
   );

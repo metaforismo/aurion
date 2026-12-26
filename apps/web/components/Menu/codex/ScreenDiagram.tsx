@@ -15,7 +15,7 @@ function Badge({ n, className }: { n: number; className?: string }) {
   return (
     <span
       className={cn(
-        'grid h-5 w-5 place-items-center rounded-full bg-accent font-mono text-[11px] font-bold text-black',
+        'grid h-5 w-5 place-items-center rounded-full bg-accent font-mono text-[13px] font-bold text-black',
         className,
       )}
     >

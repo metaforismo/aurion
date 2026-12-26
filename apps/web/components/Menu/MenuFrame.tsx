@@ -83,9 +83,7 @@ export function MenuTopBar({
   return (
     <header className="mx-auto flex w-full max-w-[1400px] items-center gap-4 px-4 pt-4 sm:px-8 sm:pt-6">
       {backHref === null ? (
-        <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.34em] text-fg-muted">
-          {tApp('name')}
-        </span>
+        <span className="font-mono text-[14px] font-semibold text-fg-muted">{tApp('name')}</span>
       ) : (
         <Link
           href={backHref}
@@ -163,7 +161,7 @@ export function LocaleSwitch({ className }: { className?: string }) {
               router.replace(pathname, { locale: loc as AppLocale });
             }}
             className={cn(
-              'rounded-md px-2.5 py-1 text-[13px] font-bold uppercase tracking-wider transition-colors',
+              'rounded-md px-2.5 py-1 text-[14px] font-bold transition-colors',
               active
                 ? 'bg-[linear-gradient(180deg,#ffe3a6,#dba650)] text-[#211603]'
                 : 'text-fg-muted hover:bg-accent/10 hover:text-fg',
@@ -197,9 +195,7 @@ export function PageHeading({
     <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
       <div className="min-w-0 max-w-2xl">
         {eyebrow ? (
-          <p className="mb-2 font-mono text-[11px] font-semibold uppercase tracking-[0.28em] text-accent">
-            {eyebrow}
-          </p>
+          <p className="mb-2 font-mono text-[14px] font-semibold text-accent">{eyebrow}</p>
         ) : null}
         <h1 className="font-display font-normal [font-size-adjust:none] text-balance text-4xl leading-tight text-fg sm:text-5xl">
           {title}

@@ -113,10 +113,7 @@ export function MilestoneOverlay() {
             <Orbit aria-hidden className="h-6 w-6" />
           )}
         </span>
-        <p
-          className="mt-4 text-[13px] font-semibold uppercase tracking-[0.3em]"
-          style={{ color: tone }}
-        >
+        <p className="mt-4 text-[14px] font-semibold" style={{ color: tone }}>
           {t(isType ? 'kicker.type' : 'kicker.body')}
         </p>
         <h2 className="mt-1 text-4xl font-semibold tracking-tight text-fg drop-shadow-[0_2px_18px_rgba(0,0,0,0.8)] sm:text-6xl">

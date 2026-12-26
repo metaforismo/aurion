@@ -15,14 +15,6 @@ import '../globals.css';
 // Fonts are bundled with the app (variable woff2, latin subset) rather than
 // fetched from Google at build time: the build works offline and the game
 // never calls a font CDN.
-//
-
-const jetBrainsMono = localFont({
-  src: '../fonts/jetbrains-mono-latin.woff2',
-  weight: '100 800',
-  display: 'swap',
-  variable: '--font-jetbrains-mono',
-});
 
 // Marcellus: the inscriptional face of titles, place names and chapters.
 const marcellus = localFont({
@@ -85,7 +77,7 @@ export default async function LocaleLayout({
     <html
       lang={locale}
       data-scroll-behavior="smooth"
-      className={`${jetBrainsMono.variable} ${marcellus.variable} ${alegreyaSans.variable} h-full`}
+      className={`${marcellus.variable} ${alegreyaSans.variable} h-full`}
     >
       <body className="min-h-full bg-bg font-sans text-fg antialiased">
         <NextIntlClientProvider locale={locale} messages={messages}>

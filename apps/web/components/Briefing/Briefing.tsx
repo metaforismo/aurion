@@ -18,7 +18,6 @@ import {
   Landmark,
   Newspaper,
   PanelRightClose,
-  PanelRightOpen,
   Rocket,
   ShieldAlert,
   ShoppingBag,
@@ -34,12 +33,14 @@ import { territoryName } from '../../lib/geo/iso';
 import { useMemo, useState } from 'react';
 import { territoryDef, type GameState } from '@aurion/engine';
 
+import { PANEL_ART } from '../../lib/art';
 import { cn } from '../../lib/cn';
 import type { ScenarioId } from '../../lib/scenarios';
 import { useGameStore, type PanelId } from '../../lib/store';
 import { useWorldNews, type WorldNewsKind } from '../../lib/world-news';
 import { useScenarioMessages } from '../Panels/shared/useScenarioMessages';
 import { IconButton, SectionTitle, type Tone } from '../ui';
+import { Emblem } from '../ui/Emblem';
 
 const COLLAPSED_KEY = 'aurion.briefing.collapsed';
 const FEED_LIMIT = 24;
@@ -162,6 +163,25 @@ type FeedItem = {
   pending?: boolean;
 };
 
+/** Steps whose object is not their panel's. */
+const STEP_EMBLEM: Readonly<Record<string, string>> = {
+  policy: 'scales',
+  treaty: 'handshake',
+  work: 'crane',
+  project: 'rocket',
+  popularity: 'heart',
+  alliance: 'handshake',
+  fusion: 'tokamak',
+  spaceport: 'rocket',
+  station: 'station',
+  moon: 'moonbase',
+  mars: 'marsbase',
+  typeOne: 'globe',
+  swarm: 'constellation',
+  typeTwo: 'sphere',
+  proxima: 'starship',
+};
+
 const NEWS_STYLE: Record<WorldNewsKind, { icon: Glyph; tone: Tone }> = {
   warStart: { icon: Swords, tone: 'danger' },
   peace: { icon: HeartHandshake, tone: 'success' },
@@ -192,6 +212,7 @@ export function Briefing() {
   const scenario = useGameStore((s) => s.scenario);
   const saveId = useGameStore((s) => s.saveId);
   const setSelectedPanel = useGameStore((s) => s.setSelectedPanel);
+  const setBuildOpen = useGameStore((s) => s.setBuildOpen);
   const { t: tScenario } = useScenarioMessages((scenario?.id as ScenarioId | undefined) ?? null);
 
   // Read once on mount. The rail only renders after the save has loaded
@@ -402,7 +423,8 @@ export function Briefing() {
         data-testid="briefing"
         data-collapsed="true"
         data-stage-inset="right"
-        className="pointer-events-auto self-start"
+        // On a phone it sits under the views, clear of the cards at the foot.
+        className="pointer-events-auto self-start max-lg:fixed max-lg:right-2 max-lg:top-[7.6rem]"
       >
         <button
           type="button"
@@ -410,12 +432,12 @@ export function Briefing() {
           aria-expanded={false}
           aria-label={t('expand')}
           title={t('expand')}
-          className="glass-panel flex items-center gap-2 rounded-full px-3 py-2 text-xs font-medium text-fg-muted transition-colors hover:text-fg focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+          className="glass-panel flex items-center gap-2 rounded-full py-1.5 pl-2 pr-4 text-[15px] font-bold text-fg transition-colors hover:text-fg focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
         >
-          <PanelRightOpen aria-hidden className="h-4 w-4" />
+          <Emblem name="command" className="h-8 w-8" />
           {t('title')}
           {attention > 0 ? (
-            <span className="grid h-4 min-w-4 place-items-center rounded-full bg-warning px-1 font-mono text-[11px] font-bold text-black">
+            <span className="grid h-4 min-w-4 place-items-center rounded-full bg-warning px-1 font-mono text-[13px] font-bold text-black">
               {attention}
             </span>
           ) : null}
@@ -449,7 +471,7 @@ export function Briefing() {
             aria-valuemax={applicable.length}
             aria-valuenow={doneCount}
             aria-label={t('next.title')}
-            className="mt-2 h-1 overflow-hidden rounded-full bg-white/10"
+            className="mt-2 h-[5px] overflow-hidden rounded-full bg-white/10"
           >
             <div
               className="h-full rounded-full bg-success transition-[width] duration-500"
@@ -467,26 +489,25 @@ export function Briefing() {
                 <li key={step.id}>
                   <button
                     type="button"
-                    onClick={() => setSelectedPanel(step.panel)}
+                    onClick={() =>
+                      step.id === 'work' ? setBuildOpen(true) : setSelectedPanel(step.panel)
+                    }
                     data-testid={`step-${step.id}`}
                     className={cn(
-                      'group flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left text-[13px] transition-colors hover:bg-white/[0.07] focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent',
-                      i === 0 ? 'text-fg' : 'text-fg-muted',
+                      'group flex w-full items-center text-left transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent',
+                      i === 0
+                        ? 'mb-1 gap-3 rounded-md border border-accent/55 bg-[linear-gradient(100deg,rgba(230,189,114,0.24),rgba(230,189,114,0.05))] py-1.5 pl-1.5 pr-2 text-[16px] font-bold leading-tight text-fg hover:border-accent-strong'
+                        : 'gap-2.5 rounded-md px-1.5 py-1 text-[15px] text-fg-muted hover:bg-white/[0.07] hover:text-fg',
                     )}
                   >
-                    <span
-                      aria-hidden
-                      className={cn(
-                        'grid h-4 w-4 shrink-0 place-items-center rounded-full border',
-                        i === 0 ? 'border-accent' : 'border-white/25',
-                      )}
-                    >
-                      {i === 0 ? <span className="h-1.5 w-1.5 rounded-full bg-accent" /> : null}
-                    </span>
+                    <Emblem
+                      name={STEP_EMBLEM[step.id] ?? PANEL_ART[step.panel].emblem}
+                      className={cn('shrink-0', i === 0 ? 'h-12 w-12' : 'h-8 w-8')}
+                    />
                     <span className="min-w-0 flex-1">{t(`step.${step.id}`)}</span>
                     <ChevronRight
                       aria-hidden
-                      className="h-3.5 w-3.5 shrink-0 text-fg-faint transition-transform group-hover:translate-x-0.5 group-hover:text-fg"
+                      className="h-4 w-4 shrink-0 text-fg-faint transition-transform group-hover:translate-x-0.5 group-hover:text-fg"
                     />
                   </button>
                 </li>
@@ -506,23 +527,23 @@ export function Briefing() {
                   <>
                     <span
                       className={cn(
-                        'mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full',
+                        'mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-full',
                         TONE_ICON[item.tone],
                       )}
                     >
-                      <item.icon aria-hidden className="h-3 w-3" />
+                      <item.icon aria-hidden className="h-[18px] w-[18px]" />
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="flex items-baseline justify-between gap-2">
                         <span
                           className={cn(
-                            'truncate text-[13px] font-medium',
+                            'line-clamp-2 text-[15px] font-bold leading-tight',
                             item.pending ? 'text-fg' : 'text-fg-muted',
                           )}
                         >
                           {item.title}
                         </span>
-                        <span className="shrink-0 font-mono text-[11px] text-fg-faint">
+                        <span className="shrink-0 font-mono text-[13px] text-fg-faint">
                           {age(item.tick)}
                         </span>
                       </span>

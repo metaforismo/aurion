@@ -140,7 +140,7 @@ export function ModeBrief({ mode, note }: { mode: ModeMeta; note?: string | null
         <span key={id} className="flex gap-3">
           <Icon aria-hidden className={cn('mt-0.5 h-4 w-4 shrink-0', tone)} />
           <span className="min-w-0">
-            <span className="block text-[12px] font-semibold uppercase tracking-[0.14em] text-fg-faint">
+            <span className="block text-[14px] font-semibold text-fg-muted">
               {t(`modeField.${id}`)}
             </span>
             <span className="block text-pretty text-[13px] leading-relaxed text-fg">

@@ -91,9 +91,7 @@ export function TrophyCase() {
         aria-busy={unlocked === null}
       >
         <div>
-          <p className="text-[12px] font-medium uppercase tracking-[0.12em] text-fg-faint">
-            {t('progress')}
-          </p>
+          <p className="text-[14px] font-medium text-fg-muted">{t('progress')}</p>
           <p className="numeric-tabular mt-1 font-mono text-5xl font-semibold leading-none text-fg">
             {unlocked === null ? '–' : done}
             <span className="text-2xl text-fg-faint"> / {total}</span>
@@ -123,7 +121,7 @@ export function TrophyCase() {
                       <p className="truncate text-xs font-medium text-fg">
                         {tAch(`list.tier.${tr}`)}
                       </p>
-                      <p className="numeric-tabular font-mono text-[11px] text-fg-faint">
+                      <p className="numeric-tabular font-mono text-[13px] text-fg-faint">
                         {unlocked === null ? '–' : got}/{inTier.length}
                       </p>
                     </div>
@@ -145,9 +143,7 @@ export function TrophyCase() {
             <div className="flex items-center gap-3 rounded-xl border border-accent/30 bg-accent/[0.07] p-3">
               <Medal tier={latest.def.tier} size={34} />
               <div className="min-w-0">
-                <p className="text-[12px] font-medium uppercase tracking-[0.12em] text-accent">
-                  {t('latest')}
-                </p>
+                <p className="text-[14px] font-medium text-accent">{t('latest')}</p>
                 <p className="truncate text-sm font-semibold text-fg">{tAll(latest.def.nameKey)}</p>
                 <p className="truncate text-[13px] text-fg-faint">{whenWhere(latest.row)}</p>
               </div>

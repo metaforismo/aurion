@@ -179,21 +179,65 @@ function plan(kind: DistrictKind, level: number, cell: number): { places: Place[
   }
 
   const reach = 2.4 + level * 0.42;
-  // Workers' houses gather on one side, along a lane.
-  const homes = kind === 'grove' ? 3 : kind === 'wind' || kind === 'solar' ? 5 : 14 + level * 7;
   const side = next() * Math.PI * 2;
-  for (let i = 0; i < homes; i += 1) {
-    const a = side + (next() - 0.5) * 1.5;
-    const r = reach * (0.62 + next() * 0.36);
-    put(
-      next() < 0.35 ? 'house' : 'cottage',
-      Math.cos(a) * r,
-      Math.sin(a) * r,
-      next() * 6.28,
-      0.95 + next() * 0.15,
-      0.08 + next() * 0.6,
-    );
-  }
+  /**
+   * Fill the blocks between the lanes, slot by slot: workshops round the
+   * landmark, the workers' streets together on one side.
+   */
+  const blocks = (what: readonly Fabric[], clear: number, density: number, homes: number) => {
+    const wide = 1.72;
+    const deep = 2.15;
+    for (let i = -3; i < 3; i += 1)
+      for (let j = -2; j < 2; j += 1)
+        for (let a = 0; a < 2; a += 1)
+          for (let b = 0; b < 4; b += 1) {
+            const u = i * wide + 0.53 + a * 0.66;
+            const v = j * deep + 0.44 + b * 0.425;
+            const r = Math.hypot(u, v);
+            const edge = reach * (0.84 + next() * 0.22);
+            const chance = next();
+            const pick = next();
+            const jitter = next() - 0.5;
+            if (r < clear + 0.3 || r > edge) continue;
+            const order = Math.min(0.97, ((r / reach) * 0.8 + next() * 0.18) ** 1.4);
+            const from = Math.abs(((Math.atan2(v, u) - side + 9.42) % 6.28) - 3.14);
+            if (from < homes && r > reach * 0.46) {
+              const back = b % 2 ? Math.PI : 0;
+              if (pick < 0.12) put('garden', u, v, pick * 40, 0.95, order);
+              else if (pick < 0.5) put('row', u, v, back, 1.05, order);
+              else
+                for (const s of [-1, 1])
+                  put(
+                    pick < 0.78 ? 'house' : 'cottage',
+                    u + s * 0.16,
+                    v + jitter * 0.05,
+                    back,
+                    1.05,
+                    order,
+                  );
+              continue;
+            }
+            if (chance > density) {
+              if (chance > 0.93) put('garden', u, v, pick * 6, 0.9 + pick * 0.2, order);
+              continue;
+            }
+            const kindOf = what[Math.floor(pick * what.length)]!;
+            const small = kindOf === 'silo' || kindOf === 'tank' || kindOf === 'garden';
+            if (small)
+              for (const s of [-1, 1])
+                put(kindOf, u + s * 0.17, v, pick * 6, kindOf === 'tank' ? 0.92 : 1, order);
+            else
+              put(
+                kindOf,
+                u,
+                v + jitter * 0.03,
+                b % 2 ? Math.PI : 0,
+                1.02,
+                order,
+                kindOf === 'block' ? 0.8 + jitter * 0.6 : 1,
+              );
+          }
+  };
   const ring = (n: number, what: readonly Fabric[], r0: number, r1: number, size = 1.1) => {
     for (let i = 0; i < n; i += 1) {
       const a = side + 1 + ((i + next() * 0.5) / n) * 4.4;
@@ -209,21 +253,31 @@ function plan(kind: DistrictKind, level: number, cell: number): { places: Place[
       );
     }
   };
+  const more = level * 0.05;
   if (kind === 'farm')
-    ring(5 + level * 3, ['silo', 'glasshouse', 'hall', 'cottage'], 1.5, reach, 1.05);
+    ring(7 + level * 5, ['silo', 'glasshouse', 'hall', 'house', 'cottage'], 1.5, reach, 1.05);
   else if (kind === 'forge')
-    ring(13 + level * 7, ['shed', 'tank', 'hall', 'shed', 'silo'], 1.45, reach);
-  else if (kind === 'works') ring(13 + level * 7, ['shed', 'hall', 'shed', 'block'], 1.55, reach);
-  else if (kind === 'mine') ring(5 + level * 3, ['shed', 'silo', 'hall'], 1.7, reach);
+    blocks(['shed', 'depot', 'pipes', 'stack', 'tank', 'crates', 'shed'], 0.98, 0.76 + more, 0.75);
+  else if (kind === 'works')
+    blocks(['depot', 'shed', 'crates', 'labs', 'depot', 'block', 'pipes'], 1.02, 0.76 + more, 0.8);
+  else if (kind === 'mine')
+    blocks(['shed', 'depot', 'crates', 'pipes', 'silo'], 1.2, 0.34 + more, 0.6);
   else if (kind === 'campus')
-    ring(17 + level * 8, ['court', 'row', 'hall', 'block'], 1.4, reach, 1);
+    blocks(['court', 'labs', 'row', 'labs', 'garden', 'block', 'court'], 0.95, 0.8 + more, 0.6);
   else if (kind === 'clinic')
-    ring(15 + level * 7, ['row', 'court', 'house', 'house'], 1.3, reach, 1);
-  else if (kind === 'spring') ring(3 + level * 2, ['tank', 'shed', 'tank'], 1.5, reach);
-  else if (kind === 'reactor') ring(7 + level * 2, ['hall', 'tank', 'shed', 'block'], 1.6, reach);
-  else if (kind === 'harbor') ring(12 + level * 6, ['hall', 'shed', 'row', 'silo'], 1.35, reach);
-  else if (kind === 'spaceport') ring(8 + level * 4, ['hall', 'tank', 'block', 'shed'], 1.9, reach);
-  else if (kind === 'bastion') ring(6 + level * 3, ['row', 'hall', 'block'], 1.75, reach, 0.95);
+    blocks(['court', 'row', 'garden', 'labs', 'court'], 1.05, 0.66 + more, 1.1);
+  else if (kind === 'spring') blocks(['tank', 'pipes', 'garden', 'shed'], 1.3, 0.24 + more, 0.3);
+  else if (kind === 'reactor')
+    blocks(['pipes', 'tank', 'hall', 'depot', 'block'], 1.2, 0.52 + more, 0.45);
+  else if (kind === 'harbor')
+    blocks(['crates', 'depot', 'crates', 'hall', 'silo', 'depot'], 1.0, 0.82 + more, 0.6);
+  else if (kind === 'spaceport')
+    blocks(['hall', 'depot', 'tank', 'labs', 'block', 'pipes'], 1.35, 0.62 + more, 0.45);
+  else if (kind === 'bastion')
+    blocks(['row', 'hall', 'block', 'depot', 'crates'], 1.2, 0.6 + more, 0.5);
+  else if (kind === 'grove') blocks(['garden', 'garden', 'garden', 'house'], 0.9, 0.3, 0.12);
+  else if (kind === 'solar' || kind === 'wind')
+    ring(5, ['house', 'depot', 'cottage'], reach * 0.8, reach, 1);
   return { places, reach };
 }
 

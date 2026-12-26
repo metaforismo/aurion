@@ -144,7 +144,7 @@ export function Dossier({
             <AttitudeValue attitude={rel.attitude} className="text-sm font-semibold" />
           </div>
           <AttitudeBar attitude={rel.attitude} marks={[-25]} />
-          <div className="mt-1 flex justify-between font-mono text-[11px] text-fg-faint">
+          <div className="mt-1 flex justify-between font-mono text-[13px] text-fg-faint">
             <span>−100</span>
             <span>{t('dossier.scaleHint')}</span>
             <span>+100</span>
@@ -195,7 +195,7 @@ export function Dossier({
       <p
         role="status"
         aria-live="polite"
-        className="flex items-center gap-1.5 text-[12px] font-medium text-success empty:hidden"
+        className="flex items-center gap-1.5 text-[13px] font-medium text-success empty:hidden"
       >
         {outcome && outcome.id === target.id ? (
           <>
@@ -231,7 +231,7 @@ export function Dossier({
               onAct={() => act(kind)}
             >
               {next !== undefined ? (
-                <p className="mt-2 font-mono text-[11px] text-fg-faint">
+                <p className="mt-2 font-mono text-[13px] text-fg-faint">
                   {t('dossier.attitudeShift', {
                     from: formatAttitude(rel.attitude),
                     to: formatAttitude(next),

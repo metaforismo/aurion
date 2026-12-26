@@ -83,9 +83,7 @@ export function VictoryToast() {
           {'\u{1F3C6}'}
         </span>
         <div className="flex-1 min-w-0">
-          <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-accent">
-            {t('unlocked')}
-          </p>
+          <p className="text-[14px] font-semibold text-accent">{t('unlocked')}</p>
           <p className="text-sm font-semibold text-fg">{conditionName}</p>
         </div>
         <button

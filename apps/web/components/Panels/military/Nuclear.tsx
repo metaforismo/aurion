@@ -118,7 +118,7 @@ export function NuclearArsenalSection({
       className="flex flex-col gap-3 rounded-xl border border-danger/40 bg-danger/[0.06] p-3"
     >
       <header className="flex items-center justify-between gap-2">
-        <h3 className="flex items-center gap-2 text-[13px] font-semibold uppercase tracking-[0.16em] text-danger">
+        <h3 className="flex items-center gap-2 text-[14px] font-semibold text-danger">
           <Radiation aria-hidden className="h-4 w-4" />
           {t('section.title')}
         </h3>
@@ -129,9 +129,7 @@ export function NuclearArsenalSection({
 
       <div className="flex items-end justify-between gap-3">
         <div>
-          <div className="text-[12px] font-medium uppercase tracking-[0.12em] text-fg-faint">
-            {t('arsenal.count')}
-          </div>
+          <div className="text-[14px] font-medium text-fg-muted">{t('arsenal.count')}</div>
           <div
             className="numeric-tabular font-mono text-3xl font-semibold leading-tight text-fg"
             data-testid="nuclear-warheads"

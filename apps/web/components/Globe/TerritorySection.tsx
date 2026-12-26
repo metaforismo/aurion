@@ -102,7 +102,7 @@ export default function TerritorySection({
 
   return (
     <div data-testid={`territory-${body}`} className="flex flex-col gap-2">
-      <p className="numeric-tabular font-mono text-[11px] text-fg-muted">
+      <p className="numeric-tabular font-mono text-[13px] text-fg-muted">
         {t('summary', { mine, rivals, free: sectors.length - mine - rivals })}
       </p>
 
@@ -186,13 +186,13 @@ export default function TerritorySection({
                       >
                         <Icon aria-hidden className="mt-0.5 h-3.5 w-3.5 shrink-0 text-fg-muted" />
                         <span className="min-w-0">
-                          <span className="block text-[12px] font-medium text-fg">
+                          <span className="block text-[13px] font-medium text-fg">
                             {t(`structure.${kind}`)}
                           </span>
                           <span className="block text-[13px] leading-snug text-fg-muted">
                             {gain(kind)}
                           </span>
-                          <span className="numeric-tabular block font-mono text-[11px] text-fg-faint">
+                          <span className="numeric-tabular block font-mono text-[13px] text-fg-faint">
                             {t('price', { cost: money(cost, locale), weeks: buildDuration(body) })}
                           </span>
                         </span>

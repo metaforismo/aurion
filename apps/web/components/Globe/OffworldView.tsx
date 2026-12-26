@@ -250,7 +250,7 @@ export default function OffworldView({ body }: { body: SurfaceBody }) {
       />
       {!hasPresence && nextStep ? (
         <div
-          className="glass-panel absolute bottom-28 z-10 w-[min(26rem,calc(100%-2rem))] -translate-x-1/2 rounded-2xl p-4 text-center lg:bottom-20"
+          className="glass-panel absolute bottom-[5.75rem] z-10 w-[min(26rem,calc(100%-2rem))] -translate-x-1/2 rounded-2xl p-4 text-center lg:bottom-[7rem]"
           style={{
             left: 'var(--stage-center, 50%)',
             animation: 'rise-in 320ms cubic-bezier(0.2, 0.8, 0.2, 1) both',

@@ -4,7 +4,7 @@
 // on the Kardashev scale, what is under construction, and the full ladder
 // of megaprojects from Earth to the stars, grouped by destination.
 
-import { Check, ChevronDown, Lock, Rocket, Star, Trophy, X, Zap } from '../icons';
+import { Check, ChevronDown, Lock, Star, Trophy, X } from '../icons';
 import { useFormatter, useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
 import {
@@ -21,9 +21,15 @@ import {
   type CosmosProjectStatus,
 } from '@aurion/engine';
 
+import { STAGE_EMBLEM, projectEmblem } from '../../lib/art';
 import { cn } from '../../lib/cn';
 import type { ScenarioId } from '../../lib/scenarios';
 import { selectPlayerCountry, useGameStore, type MapView } from '../../lib/store';
+
+import { useProjectWords } from '../Build/describe';
+import { SectionTitle } from '../ui';
+import css from '../ui/deck.module.css';
+import { Emblem } from '../ui/Emblem';
 
 import { useScenarioMessages } from './shared/useScenarioMessages';
 
@@ -134,10 +140,8 @@ export function CosmosPanel({ onErrors }: { onErrors?: (errors: string[]) => voi
         className="rounded-xl border border-accent/25 bg-gradient-to-br from-accent/[0.09] via-transparent to-info/[0.06] p-4"
       >
         <div className="flex items-baseline justify-between gap-2">
-          <h3 className="text-[13px] font-semibold uppercase tracking-[0.16em] text-fg-muted">
-            {t('kardashev.title')}
-          </h3>
-          <span className="rounded-full border border-accent/40 px-2 py-0.5 text-[12px] font-semibold uppercase tracking-wider text-accent">
+          <h3 className="text-[14px] font-semibold text-fg-muted">{t('kardashev.title')}</h3>
+          <span className="rounded-full border border-accent/40 px-2 py-0.5 text-[14px] font-semibold text-accent">
             {t(`kardashev.type.${type}`)}
           </span>
         </div>
@@ -145,7 +149,7 @@ export function CosmosPanel({ onErrors }: { onErrors?: (errors: string[]) => voi
           <span className="numeric-tabular font-mono text-4xl font-semibold leading-none text-fg">
             {rating.toFixed(2)}
           </span>
-          <span className="pb-1 font-mono text-[11px] text-fg-faint">
+          <span className="pb-1 font-mono text-[13px] text-fg-faint">
             {wattsLabel(kardashevToWatts(rating))}
           </span>
         </div>
@@ -167,23 +171,17 @@ export function CosmosPanel({ onErrors }: { onErrors?: (errors: string[]) => voi
         </p>
         <dl className="mt-3 grid grid-cols-3 gap-2 border-t border-accent/20 pt-3 text-center">
           <div>
-            <dt className="text-[12px] uppercase tracking-wider text-fg-faint">
-              {t('stats.projects')}
-            </dt>
+            <dt className="text-[14px] text-fg-muted">{t('stats.projects')}</dt>
             <dd className="numeric-tabular font-mono text-sm text-fg">
               {cosmos.completed.length}/{COSMOS_PROJECTS.length}
             </dd>
           </div>
           <div>
-            <dt className="text-[12px] uppercase tracking-wider text-fg-faint">
-              {t('stats.colonists')}
-            </dt>
+            <dt className="text-[14px] text-fg-muted">{t('stats.colonists')}</dt>
             <dd className="numeric-tabular font-mono text-sm text-fg">{money(colonists)}</dd>
           </div>
           <div>
-            <dt className="text-[12px] uppercase tracking-wider text-fg-faint">
-              {t('stats.firsts')}
-            </dt>
+            <dt className="text-[14px] text-fg-muted">{t('stats.firsts')}</dt>
             <dd className="numeric-tabular font-mono text-sm text-accent">{playerFirsts}</dd>
           </div>
         </dl>
@@ -227,14 +225,12 @@ export function CosmosPanel({ onErrors }: { onErrors?: (errors: string[]) => voi
 
       {/* ---- Under construction ---------------------------------------- */}
       <section aria-label={t('building.title')}>
-        <div className="mb-2 flex items-baseline justify-between">
-          <h3 className="text-[13px] font-semibold uppercase tracking-[0.16em] text-fg-muted">
-            {t('building.title')}
-          </h3>
-          <span className="font-mono text-[11px] text-fg-faint">
-            {t('building.slots', { used: cosmos.active.length, total: slots })}
-          </span>
-        </div>
+        <SectionTitle
+          className="mb-2"
+          aside={t('building.slots', { used: cosmos.active.length, total: slots })}
+        >
+          {t('building.title')}
+        </SectionTitle>
         {cosmos.active.length === 0 ? (
           <p className="rounded-lg border border-dashed border-accent/20 px-3 py-3 text-xs text-fg-faint">
             {t('building.empty')}
@@ -251,7 +247,8 @@ export function CosmosPanel({ onErrors }: { onErrors?: (errors: string[]) => voi
                   className="rounded-lg border border-info/30 bg-info/[0.06] p-3"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-sm font-medium text-fg">
+                    <Emblem name={projectEmblem(def.id)} className="-my-1 h-9 w-9" />
+                    <span className="flex-1 text-[15px] font-bold text-fg">
                       {t(`projects.${def.id}.name`)}
                     </span>
                     <button
@@ -270,7 +267,7 @@ export function CosmosPanel({ onErrors }: { onErrors?: (errors: string[]) => voi
                       style={{ width: `${Math.round(progress * 100)}%` }}
                     />
                   </div>
-                  <p className="mt-1 font-mono text-[11px] text-fg-faint">
+                  <p className="mt-1 font-mono text-[13px] text-fg-faint">
                     {t('building.remaining', { weeks: a.remainingTicks })}
                   </p>
                 </li>
@@ -282,9 +279,7 @@ export function CosmosPanel({ onErrors }: { onErrors?: (errors: string[]) => voi
 
       {/* ---- The ladder ------------------------------------------------- */}
       <section aria-label={t('ladder.title')} className="flex flex-col gap-2">
-        <h3 className="text-[13px] font-semibold uppercase tracking-[0.16em] text-fg-muted">
-          {t('ladder.title')}
-        </h3>
+        <SectionTitle>{t('ladder.title')}</SectionTitle>
         {STAGES.map((stage) => {
           const projects = COSMOS_PROJECTS.filter((p) => p.stage === stage);
           const done = projects.filter((p) => statuses.get(p.id)?.status === 'done').length;
@@ -299,33 +294,22 @@ export function CosmosPanel({ onErrors }: { onErrors?: (errors: string[]) => voi
                 type="button"
                 aria-expanded={open}
                 onClick={() => setOpenStage(open ? -1 : stage)}
-                className="flex w-full items-center gap-3 px-3 py-2.5 text-left transition-colors hover:bg-white/[0.04] focus-visible:outline focus-visible:outline-1 focus-visible:outline-accent"
+                className="flex w-full items-center gap-3 px-2.5 py-1.5 text-left transition-colors hover:bg-white/[0.04] focus-visible:outline focus-visible:outline-1 focus-visible:outline-accent"
               >
-                <span
-                  className={cn(
-                    'grid h-6 w-6 shrink-0 place-items-center rounded-full font-mono text-[11px] font-semibold',
-                    done === projects.length
-                      ? 'bg-success/20 text-success'
-                      : done > 0
-                        ? 'bg-accent/20 text-accent'
-                        : 'bg-white/10 text-fg-faint',
-                  )}
-                >
-                  {done === projects.length ? (
-                    <Check aria-hidden className="h-3.5 w-3.5" />
-                  ) : (
-                    stage + 1
-                  )}
-                </span>
+                <Emblem
+                  name={STAGE_EMBLEM[stage] ?? 'orbit'}
+                  dim={!open && done === 0 && stage > activeStage}
+                  className="h-11 w-11 shrink-0"
+                />
                 <span className="flex-1">
-                  <span className="block text-sm font-medium text-fg">
+                  <span className="block text-[16px] font-bold text-fg">
                     {t(`stages.${stage}.name`)}
                   </span>
                   <span className="block text-[13px] text-fg-faint">
                     {t(`stages.${stage}.hint`)}
                   </span>
                 </span>
-                <span className="font-mono text-[11px] text-fg-faint">
+                <span className="font-mono text-[13px] text-fg-faint">
                   {done}/{projects.length}
                 </span>
                 <ChevronDown
@@ -367,9 +351,7 @@ export function CosmosPanel({ onErrors }: { onErrors?: (errors: string[]) => voi
 
       {/* ---- Space race -------------------------------------------------- */}
       <section aria-label={t('race.title')}>
-        <h3 className="mb-2 text-[13px] font-semibold uppercase tracking-[0.16em] text-fg-muted">
-          {t('race.title')}
-        </h3>
+        <SectionTitle className="mb-2">{t('race.title')}</SectionTitle>
         <ol className="flex flex-col gap-1">
           {race.map((r, i) => (
             <li
@@ -413,35 +395,15 @@ function ProjectCard({
   onStart: () => void;
 }) {
   const t = useTranslations('cosmos');
-  const fx = def.effects;
-  const chips: string[] = [];
-  if (fx.kardashevFloor !== undefined) chips.push(t('fx.type', { type: fx.kardashevFloor }));
-  if (fx.kardashev)
-    chips.push(t('fx.kardashev', { v: fx.kardashev.toFixed(fx.kardashev < 0.01 ? 3 : 2) }));
-  if (fx.gdpMul) chips.push(t('fx.gdp', { v: Math.round((fx.gdpMul - 1) * 100) }));
-  if (fx.research) chips.push(t('fx.research', { v: fx.research }));
-  if (fx.popularity) chips.push(t('fx.popularity', { v: fx.popularity }));
-  if (fx.slots) chips.push(t('fx.slots', { v: fx.slots }));
-  if (fx.prestige) chips.push(t('fx.prestige', { v: fx.prestige }));
+  const words = useProjectWords();
+  const chips = words.effects(def);
 
   const done = status.status === 'done';
   const building = status.status === 'building';
   const locked = status.status === 'locked';
   const available = status.status === 'available';
 
-  let lockReason: string | null = null;
-  if (status.status === 'locked') {
-    lockReason =
-      status.missingProjects.length > 0
-        ? t('lock.requires', {
-            list: status.missingProjects.map((id) => t(`projects.${id}.name`)).join(', '),
-          })
-        : t('lock.spaceTech', { pct: Math.round(status.missingTechShare * 100) });
-  } else if (status.status === 'available' && !status.slotFree) {
-    lockReason = t('lock.noSlot');
-  } else if (status.status === 'available' && !status.affordable) {
-    lockReason = t('lock.funds');
-  }
+  const lockReason = words.obstacle(status);
 
   return (
     <li
@@ -454,29 +416,30 @@ function ProjectCard({
           : building
             ? 'border-info/30 bg-info/[0.05]'
             : locked
-              ? 'border-accent/20 opacity-60'
+              ? 'border-accent/20 opacity-80'
               : 'border-accent/20 bg-white/[0.03]',
       )}
     >
-      <div className="flex items-start gap-2">
-        <span className="mt-0.5 text-fg-faint">
-          {done ? (
-            <Check aria-hidden className="h-4 w-4 text-success" />
-          ) : locked ? (
-            <Lock aria-hidden className="h-4 w-4" />
-          ) : building ? (
-            <Zap aria-hidden className="h-4 w-4 text-info" />
-          ) : (
-            <Rocket aria-hidden className="h-4 w-4 text-accent" />
-          )}
+      <div className="flex items-start gap-3">
+        <span className={cn(css.stage, 'h-16 w-16 shrink-0 rounded-md')}>
+          <Emblem name={projectEmblem(def.id)} dim={locked} className="h-14 w-14" />
+          {done || locked ? (
+            <span className="absolute right-0.5 top-0.5">
+              {done ? (
+                <Check aria-hidden className="h-4 w-4 text-success" />
+              ) : (
+                <Lock aria-hidden className="h-3.5 w-3.5 text-fg-muted" />
+              )}
+            </span>
+          ) : null}
         </span>
         <div className="min-w-0 flex-1">
           <div className="flex items-baseline justify-between gap-2">
-            <h4 className="text-[13px] font-semibold leading-tight text-fg">
+            <h4 className="text-[15px] font-bold leading-tight text-fg">
               {t(`projects.${def.id}.name`)}
             </h4>
             {!done ? (
-              <span className="numeric-tabular shrink-0 font-mono text-[11px] text-fg-muted">
+              <span className="numeric-tabular shrink-0 font-mono text-[13px] text-fg-muted">
                 {price}
               </span>
             ) : null}
@@ -488,19 +451,19 @@ function ProjectCard({
             {chips.map((c) => (
               <span
                 key={c}
-                className="rounded bg-white/[0.07] px-1.5 py-0.5 font-mono text-[11px] text-fg-muted"
+                className="rounded bg-white/[0.07] px-1.5 py-0.5 font-mono text-[13px] text-fg-muted"
               >
                 {c}
               </span>
             ))}
             {!done ? (
-              <span className="rounded bg-white/[0.07] px-1.5 py-0.5 font-mono text-[11px] text-fg-faint">
+              <span className="rounded bg-white/[0.07] px-1.5 py-0.5 font-mono text-[13px] text-fg-faint">
                 {t('fx.duration', { weeks: def.durationTicks })}
               </span>
             ) : null}
           </div>
           {firstBy ? (
-            <p className="mt-1.5 flex items-center gap-1 text-[12px] text-fg-faint">
+            <p className="mt-1.5 flex items-center gap-1 text-[13px] text-fg-faint">
               <Star
                 aria-hidden
                 className={cn('h-3 w-3', firstBy === playerId ? 'text-accent' : 'text-fg-faint')}

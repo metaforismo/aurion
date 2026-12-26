@@ -329,14 +329,14 @@ export function MenuButton({ onNotify }: MenuButtonProps) {
                   >
                     <BookOpen aria-hidden className="h-4 w-4 text-fg-faint" />
                     <span className="flex-1">{tMenu('guide')}</span>
-                    <span className="text-[12px] text-fg-faint">{tMenu('guideHint')}</span>
+                    <span className="text-[13px] text-fg-faint">{tMenu('guideHint')}</span>
                   </a>
 
                   <section
                     aria-label={tMenu('shortcuts')}
                     className="mx-1 my-1 rounded-xl border border-accent/20 bg-white/[0.03] p-3"
                   >
-                    <h3 className="text-[12px] font-semibold uppercase tracking-[0.16em] text-fg-faint">
+                    <h3 className="text-[14px] font-semibold text-fg-muted">
                       {tMenu('shortcuts')}
                     </h3>
                     <dl className="mt-2 grid grid-cols-[auto_1fr] items-center gap-x-3 gap-y-1.5 text-xs text-fg-muted">

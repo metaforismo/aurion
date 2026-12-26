@@ -198,7 +198,7 @@ export function SectionTitle({
         {children}
       </h3>
       <span aria-hidden className={cn(css.rule, 'min-w-4 flex-1')} />
-      {aside ? <span className="font-mono text-[11px] text-fg-faint">{aside}</span> : null}
+      {aside ? <span className="font-mono text-[13px] text-fg-faint">{aside}</span> : null}
     </div>
   );
 }
@@ -252,9 +252,7 @@ export function Stat({
 }) {
   return (
     <div className={cn('min-w-0', className)}>
-      <div className="truncate text-[12px] font-medium uppercase tracking-[0.12em] text-fg-faint">
-        {label}
-      </div>
+      <div className="truncate text-[14px] font-medium text-fg-muted">{label}</div>
       <div
         className={cn(
           'numeric-tabular truncate font-mono font-semibold leading-tight',
@@ -337,7 +335,7 @@ export function EmptyState({
 
 export function Kbd({ children }: { children: ReactNode }) {
   return (
-    <kbd className="rounded border border-white/15 bg-white/[0.06] px-1.5 py-0.5 font-mono text-[11px] text-fg-muted">
+    <kbd className="rounded border border-white/15 bg-white/[0.06] px-1.5 py-0.5 font-mono text-[13px] text-fg-muted">
       {children}
     </kbd>
   );

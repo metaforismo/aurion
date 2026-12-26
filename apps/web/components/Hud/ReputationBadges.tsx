@@ -108,7 +108,7 @@ export function ReputationBadges() {
           <button
             type="button"
             onClick={() => setOpen(true)}
-            className="text-[12px] font-semibold uppercase tracking-wider text-fg-faint transition-colors hover:text-accent"
+            className="text-[14px] font-semibold text-fg-muted transition-colors hover:text-accent"
           >
             {t('details')}
           </button>
@@ -165,24 +165,22 @@ function BlocChip({ blocId, value, short, tooltip, onOpen }: BlocChipProps) {
       type="button"
       onClick={onOpen}
       data-testid={BLOC_TESTID[blocId]}
-      className="group flex flex-col items-stretch gap-0.5 text-left transition-colors hover:text-accent"
+      className="group flex min-w-10 flex-col items-center gap-1.5 leading-none transition-colors [text-shadow:0_1px_3px_rgba(0,0,0,0.8)] hover:text-accent"
       title={tooltip}
       data-bloc={blocId}
     >
-      <span className="flex items-baseline gap-1.5">
-        <span className="text-[12px] font-semibold uppercase tracking-wider text-fg-faint">
-          {short}
-        </span>
-        <span className={cn('numeric-tabular font-mono text-sm', valueClass)}>
+      <span className="flex flex-col-reverse items-center gap-1">
+        <span className="text-[13px] font-medium text-[#c9c2b2]">{short}</span>
+        <span className={cn('numeric-tabular text-[18px] font-extrabold', valueClass)}>
           {formatSigned(value)}
         </span>
       </span>
-      {/* Magnitude track: 1px tall hairline rule under the value. Width
+      {/* Magnitude track: a thin track under the value. Width
           fixed at the natural chip width via min-w; the inner fill scales
           horizontally. */}
       <span
         aria-hidden="true"
-        className="block h-px w-full overflow-hidden rounded-full bg-border/40"
+        className="block h-[3px] w-full overflow-hidden rounded-full bg-white/20"
       >
         <span className={cn('block h-full', barColorClass)} style={{ width: `${barWidthPct}%` }} />
       </span>

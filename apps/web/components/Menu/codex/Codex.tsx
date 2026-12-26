@@ -111,7 +111,7 @@ export function Codex() {
                 >
                   <span
                     className={cn(
-                      'hidden font-mono text-[11px] lg:inline',
+                      'hidden font-mono text-[13px] lg:inline',
                       active === id ? 'text-accent' : 'text-fg-faint',
                     )}
                   >

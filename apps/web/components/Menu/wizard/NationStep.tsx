@@ -164,9 +164,7 @@ function GdpStrip({ scenario, countryId }: { scenario: Scenario; countryId: stri
   const span = max - min || 1;
   return (
     <span className="block w-full" aria-hidden>
-      <span className="mb-1 block text-[12px] uppercase tracking-[0.12em] text-fg-faint">
-        {t('nation.stripLabel')}
-      </span>
+      <span className="mb-1 block text-[14px] text-fg-muted">{t('nation.stripLabel')}</span>
       <span className="flex h-7 items-end gap-[2px]">
         {ladder.map((n, i) => (
           <span

@@ -1,0 +1,318 @@
+/* The command deck: what floats at the edges of the world without a frame
+ * (gauges above, the dock below), and the illustrated cards that open from it. */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  /* ---- Shades that let light lettering sit on a bright world ---- */
+  .above {
+    position: relative;
+  }
+  .above::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: -8px -8px auto;
+    height: 118px;
+    pointer-events: none;
+    background: linear-gradient(
+      180deg,
+      rgba(5, 9, 22, 0.88),
+      rgba(5, 9, 22, 0.62) 42%,
+      rgba(5, 9, 22, 0.2) 76%,
+      transparent
+    );
+  }
+  .below {
+    position: relative;
+  }
+  .below::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: auto -8px -8px;
+    height: 126px;
+    pointer-events: none;
+    background:
+      radial-gradient(60% 100% at 50% 100%, rgba(5, 9, 22, 0.9), transparent),
+      linear-gradient(0deg, rgba(5, 9, 22, 0.78), transparent);
+  }
+
+  /* ---- Gauge: object, figure, name, and a lit line under them ---- */
+  .gauge {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 3px 10px 9px 6px;
+    text-align: left;
+    line-height: 1;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+    --glow: var(--color-accent);
+  }
+  .gauge img {
+    transition: transform 260ms cubic-bezier(0.2, 0.9, 0.3, 1.5);
+  }
+  button.gauge:hover img {
+    transform: translateY(-2px) scale(1.1);
+  }
+  .track {
+    position: absolute;
+    left: 6px;
+    right: 10px;
+    bottom: 1px;
+    height: 3px;
+    border-radius: 2px;
+    background: rgba(255, 255, 255, 0.17);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+  }
+  .track > span {
+    display: block;
+    height: 100%;
+    border-radius: 2px;
+    background: linear-gradient(
+      90deg,
+      color-mix(in oklab, var(--glow) 55%, transparent),
+      var(--glow)
+    );
+    box-shadow: 0 0 9px color-mix(in oklab, var(--glow) 65%, transparent);
+    transition: width 700ms;
+  }
+  .figure {
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: 0.005em;
+    white-space: nowrap;
+  }
+  .caption {
+    margin-top: 4px;
+    font-size: 12.5px;
+    font-weight: 500;
+    white-space: nowrap;
+    color: #c9c2b2;
+  }
+
+  /* ---- The clock that hangs from the top edge ---- */
+  .clock {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-top: -8px;
+    padding: 9px 26px 11px;
+    filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.45));
+  }
+  .clock::before,
+  .clock::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    clip-path: polygon(0 0, 100% 0, calc(100% - 18px) 100%, 18px 100%);
+    background: linear-gradient(180deg, #7d6335, #e6bd72);
+  }
+  .clock::after {
+    inset: 0 1.5px 1.5px;
+    background: linear-gradient(180deg, rgba(24, 34, 64, 0.98), rgba(10, 15, 30, 0.98));
+  }
+
+  /* ---- Dock ---- */
+  .key {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 3px;
+    width: 82px;
+    height: 76px;
+    flex-shrink: 0;
+    padding-bottom: 9px;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1;
+    color: #ddd5c3;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+    transition: color 160ms;
+  }
+  .key img {
+    transition:
+      transform 260ms cubic-bezier(0.2, 0.9, 0.3, 1.5),
+      filter 200ms;
+  }
+  .key:hover,
+  .key[data-on='true'] {
+    color: #fff3d6;
+  }
+  .key:hover img {
+    transform: translateY(-5px) scale(1.1);
+  }
+  .key[data-on='true'] img {
+    transform: translateY(-6px) scale(1.14);
+    filter: drop-shadow(0 0 13px rgba(255, 206, 120, 0.6));
+  }
+  .key::after {
+    content: '';
+    position: absolute;
+    left: 14px;
+    right: 14px;
+    bottom: 1px;
+    height: 3px;
+    border-radius: 2px;
+    background: #ffd98f;
+    box-shadow: 0 0 10px rgba(255, 206, 120, 0.8);
+    transform: scaleX(0);
+    transition: transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .key[data-on='true']::after {
+    transform: scaleX(1);
+  }
+
+  /* The builder's medallion, at the middle of the dock. */
+  .medallion {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 82px;
+    height: 82px;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 50% 34%, #2c4173, #10182f 72%) padding-box,
+      conic-gradient(from 210deg, #7d5f2c, #ffe7b0, #b98a3d, #ffe7b0, #7d5f2c, #ffe7b0, #7d5f2c)
+        border-box;
+    border: 4px solid transparent;
+    box-shadow:
+      0 10px 24px rgba(0, 0, 0, 0.6),
+      inset 0 0 0 1px rgba(255, 226, 166, 0.35),
+      inset 0 3px 12px rgba(0, 0, 0, 0.6);
+    transition:
+      transform 200ms,
+      box-shadow 200ms;
+  }
+  .medallion:hover,
+  .medallion[aria-expanded='true'] {
+    transform: translateY(-3px);
+    box-shadow:
+      0 14px 28px rgba(0, 0, 0, 0.6),
+      0 0 26px rgba(255, 206, 120, 0.45),
+      inset 0 0 0 1px rgba(255, 226, 166, 0.6),
+      inset 0 3px 12px rgba(0, 0, 0, 0.6);
+  }
+
+  /* ---- Pictures ---- */
+  /* The head of a panel: a view of the world that melts into the plate. */
+  .banner {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    border-radius: 8px 8px 0 0;
+  }
+  .banner > img:first-child {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    mask: linear-gradient(180deg, #000 45%, transparent);
+  }
+  .banner::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(9, 14, 30, 0.1), rgba(9, 14, 30, 0.82));
+  }
+
+  .tile {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: 7px;
+    border: 1px solid rgba(230, 189, 114, 0.26);
+    background: linear-gradient(180deg, rgba(38, 53, 96, 0.55), rgba(12, 18, 36, 0.75));
+    text-align: left;
+    transition:
+      transform 200ms cubic-bezier(0.2, 0.8, 0.2, 1),
+      border-color 160ms,
+      box-shadow 200ms;
+  }
+  .tile:hover {
+    transform: translateY(-3px);
+    border-color: rgba(255, 217, 143, 0.7);
+  }
+  .tile[aria-pressed='true'] {
+    border-color: #ffd98f;
+    box-shadow:
+      0 0 0 1px #ffd98f,
+      0 8px 26px rgba(255, 196, 96, 0.22);
+  }
+  .stage {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    background: radial-gradient(circle at 50% 38%, #3b5796, #16203f 78%);
+  }
+  .stage > img:first-child {
+    transition: transform 500ms;
+  }
+  .tile:hover .stage > img:first-child {
+    transform: scale(1.06);
+  }
+
+  /* A plate whose first corner is cut, like a tab in an index. */
+  .column {
+    position: relative;
+    display: flex;
+    min-height: 0;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid rgba(230, 189, 114, 0.25);
+    border-radius: 8px;
+    background: linear-gradient(180deg, rgba(26, 37, 70, 0.72), rgba(9, 13, 27, 0.8));
+  }
+}
+
+/* Narrow desktops: the dock leaves room for the instruments at its right. */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .key {
+    width: 66px;
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 1023px) {
+  .key {
+    width: 66px;
+    height: 62px;
+    font-size: 12.5px;
+    padding-bottom: 7px;
+  }
+  .medallion {
+    width: 58px;
+    height: 58px;
+    border-width: 3px;
+  }
+  .gauge {
+    gap: 6px;
+    padding: 3px 5px 8px 3px;
+  }
+  .track {
+    left: 3px;
+    right: 5px;
+  }
+  .figure {
+    font-size: 16px;
+  }
+  .caption {
+    font-size: 11.5px;
+  }
+  .clock {
+    gap: 8px;
+    padding: 9px 16px 9px;
+  }
+}

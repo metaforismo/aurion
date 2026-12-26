@@ -250,7 +250,7 @@ function Matchup({ w }: { w: World }) {
           />
           <span className="h-full flex-1 bg-white/40" />
         </div>
-        <div className="mt-1 flex justify-between font-mono text-[11px]">
+        <div className="mt-1 flex justify-between font-mono text-[13px]">
           <span className="text-accent">
             {t('matchup.you', { n: compactNumber(mine, w.locale) })}
           </span>

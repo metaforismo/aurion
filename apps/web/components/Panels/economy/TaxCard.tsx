@@ -71,7 +71,7 @@ export function TaxCard({
         }}
         data-testid="economy-tax-slider"
       />
-      <div className="mt-1 flex justify-between font-mono text-[11px] text-fg-faint" aria-hidden>
+      <div className="mt-1 flex justify-between font-mono text-[13px] text-fg-faint" aria-hidden>
         <span>0%</span>
         <span>{t('inForce', { rate: Math.round(rate) })}</span>
         <span>100%</span>

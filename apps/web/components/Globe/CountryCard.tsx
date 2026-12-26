@@ -4,13 +4,14 @@
 // are, how they stand toward you, and one-tap routes into the systems that
 // act on them.
 
-import { Coins, Flag, Landmark, Shield, UserSearch, X } from '../icons';
+import { X } from '../icons';
 import { useFormatter, useTranslations } from 'next-intl';
 
 import { cn } from '../../lib/cn';
 import type { ScenarioId } from '../../lib/scenarios';
 import { useGameStore, type PanelId } from '../../lib/store';
 import { useScenarioMessages } from '../Panels/shared/useScenarioMessages';
+import { Emblem } from '../ui/Emblem';
 
 export default function CountryCard() {
   const t = useTranslations('globe.country');
@@ -56,16 +57,16 @@ export default function CountryCard() {
               }
             : { label: t('status.neutral'), cls: 'border-accent/20 bg-white/5 text-fg-muted' };
 
-  const actions: { panel: PanelId; label: string; icon: typeof Flag }[] = isPlayer
+  const actions: { panel: PanelId; label: string; emblem: string }[] = isPlayer
     ? [
-        { panel: 'economy', label: t('actions.economy'), icon: Coins },
-        { panel: 'politics', label: t('actions.politics'), icon: Landmark },
-        { panel: 'military', label: t('actions.military'), icon: Shield },
+        { panel: 'economy', label: t('actions.economy'), emblem: 'coins' },
+        { panel: 'politics', label: t('actions.politics'), emblem: 'temple' },
+        { panel: 'military', label: t('actions.military'), emblem: 'shield' },
       ]
     : [
-        { panel: 'diplomacy', label: t('actions.diplomacy'), icon: Flag },
-        { panel: 'spies', label: t('actions.spies'), icon: UserSearch },
-        { panel: 'military', label: t('actions.military'), icon: Shield },
+        { panel: 'diplomacy', label: t('actions.diplomacy'), emblem: 'flags' },
+        { panel: 'spies', label: t('actions.spies'), emblem: 'spyglass' },
+        { panel: 'military', label: t('actions.military'), emblem: 'shield' },
       ];
 
   const name = tScenario(country.nameKey);
@@ -87,12 +88,12 @@ export default function CountryCard() {
         />
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
-            <h3 className="truncate font-display font-normal [font-size-adjust:none] text-[21px] leading-tight text-fg">
+            <h3 className="truncate font-display font-normal [font-size-adjust:none] text-[25px] leading-tight text-fg">
               {name}
             </h3>
             <span
               className={cn(
-                'shrink-0 rounded-full border px-2 py-0.5 text-[12px] font-semibold',
+                'shrink-0 rounded-full border px-2 py-0.5 text-[13px] font-semibold',
                 status.cls,
               )}
             >
@@ -127,10 +128,10 @@ export default function CountryCard() {
           { label: t('space'), value: String(spaceDone) },
         ].map((s) => (
           <div key={s.label} className="rounded-lg bg-white/[0.05] px-1 py-1.5">
-            <dt className="truncate text-[12px] uppercase tracking-wider text-fg-faint">
-              {s.label}
-            </dt>
-            <dd className="numeric-tabular font-mono text-sm text-fg">{s.value}</dd>
+            <dt className="truncate text-[14px] text-fg-muted">{s.label}</dt>
+            <dd className="numeric-tabular text-[18px] font-extrabold leading-tight text-fg">
+              {s.value}
+            </dd>
           </div>
         ))}
       </dl>
@@ -141,9 +142,9 @@ export default function CountryCard() {
             key={a.panel}
             type="button"
             onClick={() => setSelectedPanel(a.panel)}
-            className="flex items-center justify-center gap-1.5 rounded-lg border border-accent/20 px-2 py-1.5 text-xs font-medium text-fg-muted transition-colors hover:border-accent/50 hover:bg-accent/10 hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+            className="flex items-center justify-center gap-1.5 rounded-md border border-accent/30 bg-white/[0.04] py-1 pl-1 pr-2 text-[15px] font-bold text-fg transition-colors hover:border-accent/50 hover:bg-accent/10 hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
           >
-            <a.icon aria-hidden className="h-3.5 w-3.5" />
+            <Emblem name={a.emblem} className="h-8 w-8" />
             {a.label}
           </button>
         ))}

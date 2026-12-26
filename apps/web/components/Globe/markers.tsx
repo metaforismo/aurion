@@ -86,7 +86,7 @@ export function CapitalMarker({
       >
         {name}
         {badge ? (
-          <span className="rounded-sm bg-accent px-1 py-px font-mono text-[11px] font-bold text-black">
+          <span className="rounded-sm bg-accent px-1 py-px font-mono text-[13px] font-bold text-black">
             {badge}
           </span>
         ) : null}
@@ -114,7 +114,7 @@ export function NewsPill({
     <Tag
       {...(onClick ? { type: 'button' as const, onClick } : {})}
       className={cn(
-        'pointer-events-auto absolute -left-[6px] -top-[40px] flex h-[30px] items-center gap-2 whitespace-nowrap rounded-full border border-accent/20 bg-[#0b0e14]/80 pl-1 pr-3 text-[12px] font-medium text-white/90 shadow-[0_6px_24px_rgba(0,0,0,0.55)] backdrop-blur-md',
+        'pointer-events-auto absolute -left-[6px] -top-[40px] flex h-[30px] items-center gap-2 whitespace-nowrap rounded-full border border-accent/20 bg-[#0b0e14]/80 pl-1 pr-3 text-[13px] font-medium text-white/90 shadow-[0_6px_24px_rgba(0,0,0,0.55)] backdrop-blur-md',
         onClick &&
           'transition-colors hover:border-white/35 hover:bg-[#141922]/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent',
       )}
@@ -128,7 +128,7 @@ export function NewsPill({
         <IconCmp aria-hidden className="h-3 w-3" />
       </span>
       <span>{title}</span>
-      {age ? <span className="font-mono text-[11px] text-white/45">{age}</span> : null}
+      {age ? <span className="font-mono text-[13px] text-white/45">{age}</span> : null}
       {/* Tether from the pill down to the surface point. */}
       <span
         aria-hidden

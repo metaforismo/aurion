@@ -100,9 +100,7 @@ export function EconomyPanel({ onErrors }: { onErrors?: (errors: string[]) => vo
         className="rounded-xl border border-accent/25 bg-gradient-to-br from-accent/[0.09] via-transparent to-transparent p-4"
       >
         <div className="flex items-center justify-between gap-2">
-          <h3 className="text-[13px] font-semibold uppercase tracking-[0.16em] text-fg-muted">
-            {t('hero.treasury')}
-          </h3>
+          <h3 className="text-[14px] font-semibold text-fg-muted">{t('hero.treasury')}</h3>
           <Chip tone={net < 0 ? 'danger' : 'success'} icon={net < 0 ? TrendingDown : TrendingUp}>
             <span className="numeric-tabular font-mono" data-testid="economy-net-income">
               {signedMoney(net, locale)}
@@ -124,11 +122,11 @@ export function EconomyPanel({ onErrors }: { onErrors?: (errors: string[]) => vo
         </div>
         <dl className="mt-3 grid grid-cols-3 gap-2 border-t border-accent/20 pt-3 text-center">
           <div>
-            <dt className="text-[12px] uppercase tracking-wider text-fg-faint">{t('hero.gdp')}</dt>
+            <dt className="text-[14px] text-fg-muted">{t('hero.gdp')}</dt>
             <dd className="numeric-tabular font-mono text-sm text-fg">{money(gdp, locale)}</dd>
           </div>
           <div>
-            <dt className="text-[12px] uppercase tracking-wider text-fg-faint">{t('hero.rank')}</dt>
+            <dt className="text-[14px] text-fg-muted">{t('hero.rank')}</dt>
             <dd
               className={cn(
                 'numeric-tabular font-mono text-sm',
@@ -139,9 +137,7 @@ export function EconomyPanel({ onErrors }: { onErrors?: (errors: string[]) => vo
             </dd>
           </div>
           <div>
-            <dt className="text-[12px] uppercase tracking-wider text-fg-faint">
-              {t('hero.taxRate')}
-            </dt>
+            <dt className="text-[14px] text-fg-muted">{t('hero.taxRate')}</dt>
             <dd className="numeric-tabular font-mono text-sm text-fg">{Math.round(taxRate)}%</dd>
           </div>
         </dl>
@@ -224,10 +220,10 @@ export function EconomyPanel({ onErrors }: { onErrors?: (errors: string[]) => vo
                   aria-hidden
                   className={cn('h-2 w-2 shrink-0 rounded-full', SECTOR_FILL[id])}
                 />
-                <dt className="min-w-0 flex-1 truncate text-[12px] text-fg-muted">
+                <dt className="min-w-0 flex-1 truncate text-[13px] text-fg-muted">
                   {t(`sectors.${id}`)}
                 </dt>
-                <dd className="numeric-tabular font-mono text-[12px] text-fg">
+                <dd className="numeric-tabular font-mono text-[13px] text-fg">
                   {percent(sectors[id], locale)}
                 </dd>
               </div>

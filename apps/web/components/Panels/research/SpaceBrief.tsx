@@ -73,7 +73,7 @@ export function SpaceBrief({
       {gates.length > 0 ? (
         <ul className="flex flex-col gap-1.5 border-t border-accent/20 pt-3">
           {gates.map((gate) => (
-            <li key={gate.projectId} className="flex items-center gap-2 text-[12px]">
+            <li key={gate.projectId} className="flex items-center gap-2 text-[13px]">
               {gate.reached ? (
                 <Check aria-hidden className="h-3.5 w-3.5 shrink-0 text-success" />
               ) : (
@@ -87,7 +87,7 @@ export function SpaceBrief({
               >
                 {tCosmos(`projects.${gate.projectId}.name`)}
               </span>
-              <span className="numeric-tabular shrink-0 font-mono text-[11px] text-fg-faint">
+              <span className="numeric-tabular shrink-0 font-mono text-[13px] text-fg-faint">
                 {gate.reached
                   ? t('gateReached')
                   : t('gateMissing', { n: gate.needed - done, needed: gate.needed })}
@@ -120,7 +120,7 @@ export function SpaceBrief({
                   <button
                     type="button"
                     onClick={() => onJump(tech.id)}
-                    className="flex w-full items-center gap-2 rounded-lg px-1.5 py-1 text-left text-[12px] transition-colors hover:bg-white/[0.06] focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+                    className="flex w-full items-center gap-2 rounded-lg px-1.5 py-1 text-left text-[13px] transition-colors hover:bg-white/[0.06] focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
                   >
                     <Star
                       aria-hidden

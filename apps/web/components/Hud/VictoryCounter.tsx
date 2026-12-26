@@ -29,7 +29,6 @@
 
 'use client';
 
-import { Trophy } from '../icons';
 import { useTranslations } from 'next-intl';
 import { useEffect, useId, useRef, useState } from 'react';
 import type { VictoryConditionDef, VictoryConditionId } from '@aurion/engine';
@@ -38,6 +37,7 @@ import { cn } from '../../lib/cn';
 import type { ScenarioId } from '../../lib/scenarios';
 import { useGameStore } from '../../lib/store';
 import { useScenarioMessages } from '../Panels/shared/useScenarioMessages';
+import { Emblem } from '../ui/Emblem';
 // Note: a `selectVictoryProgress` selector is exported from the store for
 // callers (and tests) that want both numbers as one object. We deliberately
 // don't subscribe through it here because it would allocate a fresh object
@@ -114,7 +114,7 @@ export function VictoryCounter() {
         title={t('counter', { unlocked: count, total })}
         disabled={popoverDisabled}
         className={cn(
-          'flex items-baseline gap-1.5 text-sm transition-colors',
+          'flex items-center gap-1.5 text-sm transition-colors [text-shadow:0_1px_3px_rgba(0,0,0,0.8)]',
           popoverDisabled
             ? 'cursor-default text-fg-muted opacity-70'
             : open
@@ -124,8 +124,8 @@ export function VictoryCounter() {
                 : 'text-fg-muted hover:text-accent',
         )}
       >
-        <Trophy aria-hidden className="h-4 w-4" />
-        <span className="numeric-tabular font-mono">
+        <Emblem name="trophy" className="h-8 w-8 self-center" />
+        <span className="numeric-tabular text-[18px] font-extrabold">
           {count}/{total}
         </span>
         <span className="hidden text-xs xl:inline">{t('unlocked')}</span>
@@ -137,7 +137,7 @@ export function VictoryCounter() {
           aria-valuenow={count}
           aria-valuemin={0}
           aria-valuemax={total}
-          className="block h-[3px] w-[60px] overflow-hidden rounded-lg bg-accent-soft"
+          className="block h-[3px] w-[60px] overflow-hidden rounded-lg bg-white/20"
         >
           <span
             aria-hidden="true"
@@ -180,12 +180,9 @@ function VictoryPopover({ conditions, unlocked, tScenario }: VictoryPopoverProps
       role="dialog"
       aria-modal={false}
       aria-labelledby={titleId}
-      className="glass-surface absolute right-0 z-30 mt-2 w-64 rounded-lg glass-panel p-3 "
+      className="glass-surface absolute right-0 top-full z-30 mt-2 w-64 rounded-lg glass-panel p-3 "
     >
-      <h3
-        id={titleId}
-        className="mb-2 text-[13px] font-semibold uppercase tracking-wider text-fg-muted"
-      >
+      <h3 id={titleId} className="mb-2 text-[14px] font-semibold text-fg-muted">
         {t('popoverTitle')}
       </h3>
       <ul className="flex flex-col gap-1.5">

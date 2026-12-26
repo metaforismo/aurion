@@ -88,7 +88,7 @@ export default function ColonyCard({
     <section
       aria-label={t(`title.${body}`)}
       data-testid={`colony-${body}`}
-      className="glass-panel absolute bottom-28 z-10 w-[min(27rem,calc(100%-2rem))] -translate-x-1/2 rounded-2xl p-3.5 lg:bottom-20"
+      className="glass-panel absolute bottom-[5.75rem] z-10 w-[min(27rem,calc(100%-2rem))] -translate-x-1/2 rounded-2xl p-3.5 lg:bottom-[7rem]"
       style={{
         left: 'var(--stage-center, 50%)',
         animation: 'rise-in 320ms cubic-bezier(0.2, 0.8, 0.2, 1) both',
@@ -110,7 +110,7 @@ export default function ColonyCard({
           </button>
         </div>
         <p
-          className="numeric-tabular font-mono text-[11px] text-fg-muted"
+          className="numeric-tabular font-mono text-[13px] text-fg-muted"
           data-testid={`colony-${body}-population`}
         >
           {t('people', {
@@ -187,7 +187,7 @@ export default function ColonyCard({
                     )}
                   />
                   <span className="min-w-0">
-                    <span className="block text-[12px] font-medium text-fg">
+                    <span className="block text-[13px] font-medium text-fg">
                       {t(`focus.${focus}`)}
                     </span>
                     <span className="numeric-tabular block text-[13px] leading-snug text-fg-muted">

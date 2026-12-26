@@ -305,7 +305,7 @@ function Step2({
         <div className="flex flex-col gap-1.5">
           <label
             htmlFor="nuclear-confirm-input"
-            className="text-[12px] font-semibold uppercase tracking-[0.14em] text-fg-muted"
+            className="text-[14px] font-semibold text-fg-muted"
           >
             {t('step2.prompt', { word: CONFIRMATION_WORD })}
           </label>

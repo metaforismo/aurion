@@ -370,7 +370,7 @@ function CenteredCard({
         >
           {title}
         </h2>
-        <span className="text-[13px] uppercase tracking-wider text-fg-faint">{stepLabel}</span>
+        <span className="text-[14px] text-fg-faint">{stepLabel}</span>
       </header>
       <p id={descId} className="text-sm leading-relaxed text-fg-muted">
         {body}

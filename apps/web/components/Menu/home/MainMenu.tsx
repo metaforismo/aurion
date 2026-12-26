@@ -96,7 +96,7 @@ function RowBody({ item }: { item: MenuItem }) {
         </span>
       </span>
       {item.aside ? (
-        <span className="shrink-0 font-mono text-[11px] text-fg-muted numeric-tabular">
+        <span className="shrink-0 font-mono text-[13px] text-fg-muted numeric-tabular">
           {item.aside}
         </span>
       ) : null}

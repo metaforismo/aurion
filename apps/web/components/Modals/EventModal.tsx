@@ -145,9 +145,7 @@ export function EventModal({ event, scenario }: EventModalProps) {
         {tScenario(definition.descriptionKey)}
       </p>
 
-      <p className="mt-5 text-[13px] font-semibold uppercase tracking-[0.16em] text-fg-faint">
-        {tFx('choose')}
-      </p>
+      <p className="mt-5 text-[14px] font-semibold text-fg-faint">{tFx('choose')}</p>
       <ul className="mt-2 flex flex-col gap-2">
         {definition.choices.map((choice, idx) => {
           const chips = state

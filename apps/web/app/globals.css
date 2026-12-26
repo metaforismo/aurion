@@ -56,8 +56,8 @@
   /* Slight warm tint (h ~ 85) so white-text feels "lit" rather than clinical.
    * Top step lowered 0.97 → 0.95 so long-form reading feels less harsh. */
   --color-fg: oklch(0.95 0.01 85);
-  --color-fg-muted: oklch(0.76 0.01 85);
-  --color-fg-faint: oklch(0.56 0.01 85);
+  --color-fg-muted: oklch(0.82 0.014 85);
+  --color-fg-faint: oklch(0.69 0.016 85);
 
   /* --- Brand accent (warm amber-gold, desaturated) -------------------- */
   --color-accent: oklch(0.78 0.1 75);
@@ -117,16 +117,15 @@
   --shadow-glow-accent: 0 0 0 1px oklch(0.78 0.1 75 / 0.55);
 
   /* --- Type ------------------------------------------------------------ *
-   * Marcellus letters names and titles, Alegreya Sans is what one reads, and
-   * JetBrains Mono keeps the Atlas's consoles in columns. The sans is drawn
+   * Marcellus letters names and titles; Alegreya Sans is what one reads, words
+   * and figures alike. The sans is drawn
    * small on its body: `font-size-adjust` below brings it up to the size the
    * dense Atlas panels were laid out for. */
   --font-sans:
     var(--font-alegreya-sans), 'Gill Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI',
     Roboto, Helvetica, Arial, sans-serif;
-  --font-mono:
-    var(--font-jetbrains-mono), ui-monospace, 'JetBrains Mono', 'SF Mono', Consolas,
-    'Liberation Mono', monospace;
+  /* Figures share the text's face, set in columns (see `.font-mono`). */
+  --font-mono: var(--font-sans);
   --font-display: var(--font-marcellus), Georgia, 'Times New Roman', serif;
   --font-body: var(--font-sans);
 
@@ -232,8 +231,7 @@ samp,
 pre,
 .font-mono {
   font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
-  font-size-adjust: none;
+  font-variant-numeric: lining-nums tabular-nums;
 }
 
 /* WebKit / Blink scrollbar (slim, themed, only visible on hover of the

@@ -62,7 +62,7 @@ export function IncomeTrend({ samples }: { samples: readonly IncomeSample[] }) {
         />
         <circle cx={end.x} cy={end.y} r={2.5} fill={stroke} />
       </svg>
-      <figcaption className="mt-0.5 flex justify-between gap-2 whitespace-nowrap font-mono text-[11px] text-fg-faint">
+      <figcaption className="mt-0.5 flex justify-between gap-2 whitespace-nowrap font-mono text-[13px] text-fg-faint">
         <span>{t('span', { weeks: samples.length })}</span>
         <span>
           {flat ? t('flat') : t('range', { min: money(min, locale), max: money(max, locale) })}

@@ -91,9 +91,7 @@ export function Manifest({
 
   return (
     <Glass className="p-4" data-testid="wizard-manifest">
-      <h2 className="text-[13px] font-semibold uppercase tracking-[0.16em] text-fg-muted">
-        {t('manifest.title')}
-      </h2>
+      <h2 className="text-[14px] font-semibold text-fg-muted">{t('manifest.title')}</h2>
       <ul className="mt-3 flex flex-col gap-1">
         {rows.map((step) => (
           <li key={step}>
@@ -108,13 +106,13 @@ export function Manifest({
               )}
             >
               <span className="min-w-0 flex-1">
-                <span className="block text-[12px] font-medium uppercase tracking-[0.12em] text-fg-faint">
+                <span className="block text-[14px] font-medium text-fg-muted">
                   {t(`steps.${step}.label`)}
                 </span>
                 <span className="block truncate text-sm font-medium text-fg">{value[step]}</span>
               </span>
               {touched.has(step) ? null : (
-                <span className="shrink-0 text-[12px] text-fg-faint">{t('manifest.default')}</span>
+                <span className="shrink-0 text-[13px] text-fg-faint">{t('manifest.default')}</span>
               )}
             </button>
           </li>
@@ -122,9 +120,7 @@ export function Manifest({
       </ul>
 
       <div className="mt-3 rounded-xl border border-accent/20 bg-white/[0.03] p-3">
-        <p className="text-[12px] font-medium uppercase tracking-[0.12em] text-fg-faint">
-          {t('manifest.goal')}
-        </p>
+        <p className="text-[14px] font-medium text-fg-muted">{t('manifest.goal')}</p>
         <p className="mt-1 text-pretty text-xs leading-relaxed text-fg-muted">
           {tModes(`${resolved.mode.key}.goal`)}
         </p>

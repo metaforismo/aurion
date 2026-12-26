@@ -2597,6 +2597,12 @@
       "country": {
         "notFound": "Your country is no longer in play."
       }
+    },
+    "board": {
+      "title": "Research",
+      "close": "Close research",
+      "count": "{done} of {total}",
+      "hide": "Hide what is discovered"
     }
   },
   "panelPolitics": {
@@ -4462,5 +4468,18 @@
         "what": "+900 power. A Type I civilisation."
       }
     }
+  },
+  "build": {
+    "title": "Build",
+    "where": "Where to build",
+    "works": "Works",
+    "close": "Close the builder",
+    "slots": "Sites {used}/{total}",
+    "underWay": "Under way",
+    "weeks": "{weeks, plural, =1 {1 week} other {# weeks}}",
+    "done": "Complete",
+    "locked": "Locked",
+    "start": "Build · {price} · {weeks} wk",
+    "upgrade": "Expand · {price} · {weeks} wk"
   }
 }

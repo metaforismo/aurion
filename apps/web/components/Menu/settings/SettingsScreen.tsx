@@ -88,10 +88,7 @@ function Section({
   const id = useId();
   return (
     <Glass role="region" aria-labelledby={id} className="p-4 sm:p-5">
-      <h2
-        id={id}
-        className="mb-4 flex items-center gap-2 text-[13px] font-semibold uppercase tracking-[0.16em] text-fg-muted"
-      >
+      <h2 id={id} className="mb-4 flex items-center gap-2 text-[14px] font-semibold text-fg-muted">
         <Icon aria-hidden className="h-3.5 w-3.5 text-accent" />
         {title}
       </h2>
@@ -170,10 +167,7 @@ function AudioSection() {
           onKeyUp={category === 'sfx' ? () => audio.play('sfx.click') : undefined}
         />
         <div className="flex flex-col items-center gap-1 pb-0.5">
-          <span
-            id={`${labelId}-on`}
-            className="text-[12px] uppercase tracking-[0.12em] text-fg-faint"
-          >
+          <span id={`${labelId}-on`} className="text-[14px] text-fg-muted">
             {t('on')}
           </span>
           <Switch
@@ -251,7 +245,7 @@ function LanguageSection() {
             >
               <span
                 className={cn(
-                  'font-mono text-[11px] font-semibold uppercase',
+                  'font-mono text-[13px] font-semibold uppercase',
                   active ? 'text-accent' : 'text-fg-faint',
                 )}
               >

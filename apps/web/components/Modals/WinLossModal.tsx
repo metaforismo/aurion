@@ -141,10 +141,7 @@ export function WinLossModal() {
           >
             <Icon aria-hidden className="h-6 w-6" />
           </span>
-          <p
-            className="mt-4 text-[13px] font-semibold uppercase tracking-[0.28em]"
-            style={{ color: tone }}
-          >
+          <p className="mt-4 text-[14px] font-semibold" style={{ color: tone }}>
             {tEnd(isWin ? 'won.kicker' : 'lost.kicker')}
           </p>
           <h2
@@ -161,9 +158,7 @@ export function WinLossModal() {
           ) : null}
         </div>
 
-        <h3 className="mt-7 text-[13px] font-semibold uppercase tracking-[0.16em] text-fg-faint">
-          {tEnd('stats.title')}
-        </h3>
+        <h3 className="mt-7 text-[14px] font-semibold text-fg-faint">{tEnd('stats.title')}</h3>
         <dl className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
           {stats.map((s) => (
             <div key={s.label} className="rounded-xl border border-accent/20 bg-white/[0.03] p-3">
@@ -174,7 +169,7 @@ export function WinLossModal() {
 
         {(state.history?.length ?? 0) >= 2 ? (
           <details className="mt-5 rounded-xl border border-accent/20 bg-white/[0.02] p-3">
-            <summary className="cursor-pointer text-[13px] font-semibold uppercase tracking-[0.16em] text-fg-muted hover:text-fg focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent">
+            <summary className="cursor-pointer text-[14px] font-semibold text-fg-muted hover:text-fg focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent">
               {tStats('title')}
             </summary>
             <div className="mt-3">

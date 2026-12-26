@@ -56,7 +56,7 @@ export function ReputationDetailModal({ onClose }: ReputationDetailModalProps) {
     <Modal onClose={onClose} size="lg" title={tModal('title')}>
       <div className="flex flex-col gap-5">
         <section className="flex flex-col gap-3">
-          <h3 className="border-b border-accent/20 pb-2 text-[13px] font-semibold uppercase tracking-[0.14em] text-fg-muted">
+          <h3 className="border-b border-accent/20 pb-2 text-[14px] font-semibold text-fg-muted">
             {tModal('currentLabel')}
           </h3>
           {reputation ? (
@@ -76,7 +76,7 @@ export function ReputationDetailModal({ onClose }: ReputationDetailModalProps) {
         </section>
 
         <section className="flex flex-col gap-2">
-          <h3 className="border-b border-accent/20 pb-2 text-[13px] font-semibold uppercase tracking-[0.14em] text-fg-muted">
+          <h3 className="border-b border-accent/20 pb-2 text-[14px] font-semibold text-fg-muted">
             {tModal('historyLabel')}
           </h3>
           {deltas.length === 0 ? (
@@ -102,9 +102,7 @@ export function ReputationDetailModal({ onClose }: ReputationDetailModalProps) {
                     className="flex items-center gap-2 py-2 text-xs"
                   >
                     <span className="flex-1 truncate text-fg">{reason}</span>
-                    <span className="text-[12px] uppercase tracking-wider text-fg-faint">
-                      {blocLabel}
-                    </span>
+                    <span className="text-[14px] text-fg-muted">{blocLabel}</span>
                     <span
                       className={cn(
                         'numeric-tabular w-12 text-right font-mono',
@@ -117,7 +115,7 @@ export function ReputationDetailModal({ onClose }: ReputationDetailModalProps) {
                     >
                       {formatSigned(d.delta)}
                     </span>
-                    <span className="numeric-tabular w-12 text-right font-mono text-[11px] text-fg-faint">
+                    <span className="numeric-tabular w-12 text-right font-mono text-[13px] text-fg-faint">
                       t{d.queuedAtTick}
                     </span>
                   </li>

@@ -186,7 +186,7 @@ function SaveListRow({
         <span className="block truncate text-sm font-medium text-fg">{save.name}</span>
         <span className="block truncate text-[13px] text-fg-faint">{world}</span>
       </span>
-      <span className="shrink-0 font-mono text-[11px] text-fg-faint">
+      <span className="shrink-0 font-mono text-[13px] text-fg-faint">
         {format.relativeTime(new Date(save.savedAt), now)}
       </span>
     </button>

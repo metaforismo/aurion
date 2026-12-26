@@ -130,10 +130,7 @@ export function LaunchStep({
         <Brief icon={Clock} tone="text-fg-muted" title={t('modeField.length')}>
           {tModes(`${mode.key}.length`)}
           <span className="mt-3 block">
-            <label
-              htmlFor={nameId}
-              className="mb-1 block text-[12px] font-semibold uppercase tracking-[0.14em] text-fg-faint"
-            >
+            <label htmlFor={nameId} className="mb-1 block text-[14px] font-semibold text-fg-muted">
               {t('launch.saveName')}
             </label>
             <TextInput
@@ -174,9 +171,7 @@ function Brief({
     <Card className="p-4">
       <div className="mb-2 flex items-center gap-2">
         <Icon aria-hidden className={`h-4 w-4 ${tone}`} />
-        <h3 className="flex-1 text-[13px] font-semibold uppercase tracking-[0.16em] text-fg-muted">
-          {title}
-        </h3>
+        <h3 className="flex-1 text-[14px] font-semibold text-fg-muted">{title}</h3>
         {edit ? (
           <button
             type="button"

@@ -194,9 +194,7 @@ function Floor({
         />
       </dl>
       <div className="mt-3 border-t border-accent/20 pt-3">
-        <div className="mb-1.5 text-[12px] font-medium uppercase tracking-[0.12em] text-fg-faint">
-          {t('hero.council')}
-        </div>
+        <div className="mb-1.5 text-[14px] font-medium text-fg-muted">{t('hero.council')}</div>
         <ul className="flex flex-wrap gap-1.5">
           {council.map((id) => {
             const c = w.state.countries[id];

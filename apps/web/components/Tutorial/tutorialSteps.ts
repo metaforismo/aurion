@@ -13,7 +13,7 @@
 //   - MAP     → the wrapper `div[role="region"][aria-label*="Aurion"]` produced
 //                by WorldMap (the i18n label is locale-dependent so we match
 //                only the role attribute and tag).
-//   - PANELS  → the left rail `<aside aria-label="…">` rendered by PanelTabs.
+//   - PANELS  → the dock's `role="tablist"` rendered by PanelTabs.
 //   - SPEED   → the speed control `div[role="group"]` inside the HUD.
 //
 // If any of these selectors stops resolving (e.g. someone restructures the
@@ -53,10 +53,7 @@ export type TutorialAnchoredStep = TutorialStepBase & {
   position: 'top' | 'bottom' | 'left' | 'right';
 };
 
-export type TutorialStep =
-  | TutorialIntroStep
-  | TutorialAnchoredStep
-  | TutorialOutroStep;
+export type TutorialStep = TutorialIntroStep | TutorialAnchoredStep | TutorialOutroStep;
 
 /**
  * Six-step happy path. Order matters: TutorialOverlay walks them with the
@@ -86,8 +83,8 @@ export const TUTORIAL_STEPS: readonly TutorialStep[] = [
     kind: 'anchored',
     titleKey: 'tutorial.steps.panels.title',
     bodyKey: 'tutorial.steps.panels.body',
-    anchorSelector: 'nav[role="tablist"]',
-    position: 'right',
+    anchorSelector: '[role="tablist"]',
+    position: 'top',
   },
   {
     id: 'cosmos',
@@ -95,7 +92,7 @@ export const TUTORIAL_STEPS: readonly TutorialStep[] = [
     titleKey: 'tutorial.steps.cosmos.title',
     bodyKey: 'tutorial.steps.cosmos.body',
     anchorSelector: '#tab-cosmos',
-    position: 'right',
+    position: 'top',
   },
   {
     id: 'views',
@@ -122,7 +119,12 @@ export const TUTORIAL_STEPS: readonly TutorialStep[] = [
     anchorSelector: 'header div[role="group"]',
     position: 'bottom',
   },
-  { id: 'outro', kind: 'outro', titleKey: 'tutorial.steps.outro.title', bodyKey: 'tutorial.steps.outro.body' },
+  {
+    id: 'outro',
+    kind: 'outro',
+    titleKey: 'tutorial.steps.outro.title',
+    bodyKey: 'tutorial.steps.outro.body',
+  },
 ];
 
 export const TUTORIAL_STEP_COUNT = TUTORIAL_STEPS.length;

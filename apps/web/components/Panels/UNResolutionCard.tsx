@@ -100,7 +100,7 @@ export function UNResolutionCard({
         <div className="min-w-0 flex-1">
           <h4 className="text-[13px] font-semibold leading-tight text-fg">{text.title}</h4>
           {text.title !== t(`kind.${resolution.kind}`) ? (
-            <p className="mt-0.5 text-[12px] font-medium uppercase tracking-[0.12em] text-fg-faint">
+            <p className="mt-0.5 text-[14px] font-medium text-fg-muted">
               {t(`kind.${resolution.kind}`)}
             </p>
           ) : null}
@@ -152,7 +152,7 @@ export function UNResolutionCard({
             ) : null,
           )}
         </div>
-        <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[11px] text-fg-muted">
+        <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[13px] text-fg-muted">
           {VOTES.filter((v) => v !== 'veto' || tally.veto > 0).map((v) => (
             <span key={v} className="inline-flex items-center gap-1">
               <span aria-hidden className={cn('h-2 w-2 rounded-full', VOTE_FILL[v])} />

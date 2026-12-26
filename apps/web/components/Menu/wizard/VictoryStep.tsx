@@ -114,7 +114,7 @@ export function VictoryStep({ plan, resolved, update }: StepProps) {
             {target ? (
               <span className="flex w-full items-start gap-2 border-t border-white/[0.07] pt-2.5">
                 <Target aria-hidden className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent" />
-                <span className="text-[12px] leading-relaxed text-fg">{target}</span>
+                <span className="text-[13px] leading-relaxed text-fg">{target}</span>
               </span>
             ) : null}
           </OptionCard>

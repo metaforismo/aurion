@@ -159,9 +159,7 @@ export function Wizard() {
   return (
     <main className="mx-auto grid w-full max-w-[1400px] flex-1 gap-6 px-4 pb-32 pt-6 sm:px-8 lg:grid-cols-[minmax(0,1fr)_340px] lg:pb-10">
       <section className="min-w-0">
-        <h1 className="font-mono text-[11px] font-semibold uppercase tracking-[0.28em] text-accent">
-          {t('title')}
-        </h1>
+        <h1 className="font-mono text-[14px] font-semibold text-accent">{t('title')}</h1>
 
         <StepRail steps={steps} current={step} onJump={goTo} />
 
@@ -171,7 +169,7 @@ export function Wizard() {
           style={{ animation: 'rise-in 260ms cubic-bezier(0, 0, 0.2, 1) both' }}
         >
           <header className="mb-5 mt-6" aria-live="polite">
-            <p className="font-mono text-[11px] text-fg-faint">
+            <p className="font-mono text-[13px] text-fg-faint">
               {t('stepOf', { current: index + 1, total: steps.length })}
             </p>
             <h2
@@ -342,7 +340,7 @@ function StepRail({
                 <span
                   aria-hidden
                   className={cn(
-                    'grid h-5 w-5 place-items-center rounded-full font-mono text-[11px] font-semibold',
+                    'grid h-5 w-5 place-items-center rounded-full font-mono text-[13px] font-semibold',
                     isCurrent
                       ? 'bg-accent text-black'
                       : done

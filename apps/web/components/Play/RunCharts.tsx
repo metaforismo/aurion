@@ -159,10 +159,7 @@ function Chart({
   return (
     <figure className="rounded-xl border border-accent/20 bg-white/[0.03] p-3">
       <figcaption className="flex items-baseline justify-between gap-2">
-        <span
-          id={titleId}
-          className="text-[13px] font-semibold uppercase tracking-[0.14em] text-fg-muted"
-        >
+        <span id={titleId} className="text-[14px] font-semibold text-fg-muted">
           {name}
         </span>
         {/* The readout: the latest value, or the one under the crosshair. */}
@@ -170,7 +167,7 @@ function Chart({
           <span className="numeric-tabular block font-mono text-sm font-semibold text-fg">
             {series.format(series.value(sample))}
           </span>
-          <span className="block text-[12px] text-fg-faint">{when(sample.tick)}</span>
+          <span className="block text-[13px] text-fg-faint">{when(sample.tick)}</span>
         </span>
       </figcaption>
       <svg
@@ -227,7 +224,7 @@ function Chart({
           strokeWidth="2"
         />
       </svg>
-      <div className="mt-1 flex justify-between text-[12px] text-fg-faint">
+      <div className="mt-1 flex justify-between text-[13px] text-fg-faint">
         <span>{t('year', { n: Math.floor(history[0]!.tick / 52) + 1 })}</span>
         <span>{t('year', { n: Math.floor(history[last]!.tick / 52) + 1 })}</span>
       </div>

@@ -14,10 +14,11 @@ import MapStage from '../../../../components/Globe/MapStage';
 import Hud from '../../../../components/Hud';
 import ModalRoot from '../../../../components/Modals';
 import { ActionToastStack, VictoryToast } from '../../../../components/Notifications';
-import PanelTabs from '../../../../components/Panels';
+import { Dock, PanelDrawer } from '../../../../components/Panels';
 import { MilestoneOverlay } from '../../../../components/Play/MilestoneOverlay';
 import { PlayAudio } from '../../../../components/Play/PlayAudio';
 import TutorialOverlay from '../../../../components/Tutorial';
+import { cn } from '../../../../lib/cn';
 import { useGameStore } from '../../../../lib/store';
 import { useTicker } from '../../../../lib/ticker';
 
@@ -34,6 +35,7 @@ export default function PlayPage({
   const storeSaveId = useGameStore((s) => s.saveId);
   const isLoading = useGameStore((s) => s.isLoading);
   const loadGame = useGameStore((s) => s.loadGame);
+  const panelOpen = useGameStore((s) => s.panelOpen);
 
   // Hydrate the store from IndexedDB when the player lands here directly
   // (refresh, deep link).
@@ -69,16 +71,22 @@ export default function PlayPage({
       <PlayAudio />
       <main className="relative h-[100dvh] overflow-hidden bg-[#010206] text-fg">
         <MapStage />
-        <div className="pointer-events-none absolute inset-0 z-10 flex flex-col gap-2 p-2">
+        <div className="pointer-events-none absolute inset-0 z-10 flex flex-col gap-1.5 p-2">
           <Hud />
-          <div className="flex min-h-0 flex-1 flex-col justify-between gap-2 lg:flex-row">
-            <PanelTabs className="max-h-[55%] lg:max-h-none" />
-            {/* Desktop: a rail on the right. Phone: a pill at the bottom that
+          <div className="relative flex min-h-0 flex-1 flex-col justify-end gap-2 lg:flex-row lg:items-start lg:justify-between lg:px-1 lg:pt-1">
+            <PanelDrawer />
+            {/* Desktop: a rail on the right. Phone: a pill above the dock that
                 opens as a sheet over the lower half of the planet. */}
-            <div className="flex max-h-[55%] min-h-0 items-end pb-24 lg:max-h-none lg:items-start lg:pb-0">
+            <div
+              className={cn(
+                'ml-auto max-h-[60%] min-h-0 items-end lg:flex lg:max-h-full lg:items-start',
+                panelOpen ? 'hidden' : 'flex',
+              )}
+            >
               <Briefing />
             </div>
           </div>
+          <Dock />
         </div>
         <MilestoneOverlay />
         <ModalRoot />

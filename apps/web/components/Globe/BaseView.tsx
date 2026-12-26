@@ -194,7 +194,7 @@ export default function BaseView({ body, onLeave }: { body: BaseBody; onLeave: (
       ) : null}
 
       <div
-        className="glass-panel absolute top-[9.5rem] z-10 flex -translate-x-1/2 whitespace-nowrap items-center gap-3 rounded-full py-1.5 pl-2 pr-4 lg:top-[7.25rem]"
+        className="glass-panel absolute top-[7.6rem] z-10 flex -translate-x-1/2 whitespace-nowrap items-center gap-3 rounded-full py-1.5 pl-2 pr-4 lg:top-[8rem]"
         style={{ left: 'var(--stage-center, 50%)' }}
       >
         <button
@@ -206,7 +206,7 @@ export default function BaseView({ body, onLeave }: { body: BaseBody; onLeave: (
           <ArrowUp aria-hidden className="h-3.5 w-3.5" />
           {t(body === 'earth' ? 'leaveEarth' : 'leave')}
         </button>
-        <p className="numeric-tabular font-mono text-[11px] text-fg-muted">
+        <p className="numeric-tabular font-mono text-[13px] text-fg-muted">
           {body === 'earth'
             ? t('citizens', { n: compactNumber(model.population, locale) })
             : tColony('people', {
@@ -216,7 +216,7 @@ export default function BaseView({ body, onLeave }: { body: BaseBody; onLeave: (
         </p>
       </div>
 
-      <div className="glass-panel absolute bottom-[9.25rem] left-4 z-10 w-[min(30rem,calc(100%-5.5rem))] rounded-2xl px-4 py-3 lg:bottom-20 lg:left-[var(--stage-center,50%)] lg:-translate-x-1/2">
+      <div className="glass-panel absolute bottom-[5.75rem] left-4 z-10 w-[min(30rem,calc(100%-5.5rem))] rounded-2xl px-4 py-3 lg:bottom-[7rem] lg:left-[var(--stage-center,50%)] lg:-translate-x-1/2">
         <div className="flex items-center justify-between gap-2">
           <h3 className="font-display font-normal [font-size-adjust:none] text-[19px] leading-tight text-fg">
             {t(`label.${body}`)}
@@ -289,7 +289,7 @@ export default function BaseView({ body, onLeave }: { body: BaseBody; onLeave: (
       </div>
 
       <div
-        className="absolute bottom-28 right-4 z-10 flex flex-col gap-1 lg:bottom-20"
+        className="absolute bottom-[5.75rem] right-4 z-10 flex flex-col gap-1 lg:bottom-[7rem]"
         data-stage-inset="right"
       >
         {body === 'earth' ? (

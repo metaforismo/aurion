@@ -200,7 +200,7 @@ export function Composer({
                   </span>
                 </span>
                 {locked ? null : (
-                  <span className="numeric-tabular shrink-0 text-right font-mono text-[11px] leading-tight">
+                  <span className="numeric-tabular shrink-0 text-right font-mono text-[13px] leading-tight">
                     <span className="block text-success">{percent(odds[k].success, w.locale)}</span>
                     <span className="block text-danger">
                       {percent(odds[k].detection, w.locale)}
@@ -212,7 +212,7 @@ export function Composer({
           );
         })}
       </ul>
-      <p className="flex justify-end gap-3 font-mono text-[11px] text-fg-faint">
+      <p className="flex justify-end gap-3 font-mono text-[13px] text-fg-faint">
         <span className="text-success">■ {t('composer.successShort')}</span>
         <span className="text-danger">■ {t('composer.detectionShort')}</span>
       </p>

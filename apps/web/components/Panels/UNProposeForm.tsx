@@ -21,7 +21,7 @@ function Step({ n, title, children }: { n: number; title: string; children: Reac
   return (
     <div className="flex flex-col gap-2">
       <h4 className="flex items-center gap-2 text-[13px] font-semibold text-fg">
-        <span className="grid h-5 w-5 place-items-center rounded-full bg-accent/20 font-mono text-[11px] text-accent">
+        <span className="grid h-5 w-5 place-items-center rounded-full bg-accent/20 font-mono text-[13px] text-accent">
           {n}
         </span>
         {title}

@@ -131,9 +131,7 @@ export function PoliticsPanel({ onErrors }: { onErrors?: (errors: string[]) => v
         )}
       >
         <div className="flex items-center justify-between gap-2">
-          <h3 className="text-[13px] font-semibold uppercase tracking-[0.16em] text-fg-muted">
-            {t('hero.popularity')}
-          </h3>
+          <h3 className="text-[14px] font-semibold text-fg-muted">{t('hero.popularity')}</h3>
           <Chip tone={standing.tone}>{t(`standing.${standing.key}`)}</Chip>
         </div>
         <div className="mt-2 flex items-end gap-3">
@@ -148,7 +146,7 @@ export function PoliticsPanel({ onErrors }: { onErrors?: (errors: string[]) => v
           </span>
           <span
             className={cn(
-              'flex items-center gap-1 pb-1 font-mono text-[11px]',
+              'flex items-center gap-1 pb-1 font-mono text-[13px]',
               rising ? 'text-success' : falling ? 'text-danger' : 'text-fg-faint',
             )}
           >
@@ -186,7 +184,7 @@ export function PoliticsPanel({ onErrors }: { onErrors?: (errors: string[]) => v
             style={{ left: `${Math.max(0, Math.min(100, outlook.settlesAt))}%` }}
           />
         </div>
-        <div className="mt-1 flex justify-between font-mono text-[11px] text-fg-faint" aria-hidden>
+        <div className="mt-1 flex justify-between font-mono text-[13px] text-fg-faint" aria-hidden>
           <span className="text-danger">
             {t('hero.crisisMark', { pct: LOW_POPULARITY_THRESHOLD })}
           </span>
@@ -198,19 +196,15 @@ export function PoliticsPanel({ onErrors }: { onErrors?: (errors: string[]) => v
 
         <dl className="mt-3 grid grid-cols-3 gap-2 border-t border-accent/20 pt-3 text-center">
           <div>
-            <dt className="text-[12px] uppercase tracking-wider text-fg-faint">
-              {t('hero.government')}
-            </dt>
+            <dt className="text-[14px] text-fg-muted">{t('hero.government')}</dt>
             <dd className="truncate text-sm text-fg">{t(`government.${governmentType}.name`)}</dd>
           </div>
           <div>
-            <dt className="text-[12px] uppercase tracking-wider text-fg-faint">{t('hero.mood')}</dt>
+            <dt className="text-[14px] text-fg-muted">{t('hero.mood')}</dt>
             <dd className="numeric-tabular font-mono text-sm text-fg">{pct(mood)}</dd>
           </div>
           <div>
-            <dt className="text-[12px] uppercase tracking-wider text-fg-faint">
-              {t('hero.hostile')}
-            </dt>
+            <dt className="text-[14px] text-fg-muted">{t('hero.hostile')}</dt>
             <dd
               className={cn(
                 'numeric-tabular font-mono text-sm',
@@ -236,11 +230,11 @@ export function PoliticsPanel({ onErrors }: { onErrors?: (errors: string[]) => v
         role={inCrisis || allHostile ? 'alert' : undefined}
         data-testid="politics-danger"
       >
-        <p className="flex items-center gap-1.5 text-[13px] font-semibold uppercase tracking-[0.14em] text-fg-muted">
+        <p className="flex items-center gap-1.5 text-[14px] font-semibold text-fg-muted">
           <AlertTriangle aria-hidden className="h-3.5 w-3.5" />
           {t('danger.title')}
         </p>
-        <ul className="mt-2 flex flex-col gap-2 text-[12px] leading-snug">
+        <ul className="mt-2 flex flex-col gap-2 text-[13px] leading-snug">
           <li className={inCrisis ? 'text-fg' : 'text-fg-muted'}>
             {inCrisis
               ? t('danger.popularityActive', {
@@ -286,7 +280,7 @@ export function PoliticsPanel({ onErrors }: { onErrors?: (errors: string[]) => v
                 </li>
               ))}
             </ul>
-            <p className="mt-1.5 text-[12px] text-fg-faint">{t('government.nudgeNote')}</p>
+            <p className="mt-1.5 text-[13px] text-fg-faint">{t('government.nudgeNote')}</p>
           </div>
         </Card>
       </section>
@@ -353,7 +347,7 @@ export function PoliticsPanel({ onErrors }: { onErrors?: (errors: string[]) => v
                 <span className="min-w-0 truncate text-[13px] text-fg">
                   {tScenario(def?.nameKey)}
                 </span>
-                <span className="numeric-tabular shrink-0 font-mono text-[11px] text-fg-faint">
+                <span className="numeric-tabular shrink-0 font-mono text-[13px] text-fg-faint">
                   {t('news.week', { week: event.firedAtTick })}
                 </span>
               </li>

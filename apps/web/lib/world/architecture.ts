@@ -34,6 +34,7 @@ const C = {
   wood: '#8a6646',
 };
 type Tone = keyof typeof C;
+const TAU = Math.PI * 2;
 
 export class Kit {
   private readonly parts: THREE.BufferGeometry[] = [];
@@ -222,6 +223,11 @@ export const FABRIC = [
   'terrace',
   'slab',
   'garden',
+  'depot',
+  'crates',
+  'pipes',
+  'stack',
+  'labs',
 ] as const;
 export type Fabric = (typeof FABRIC)[number];
 
@@ -477,6 +483,98 @@ export function fabric(kind: Fabric): THREE.BufferGeometry {
         );
       return k.build();
     }
+    case 'depot': {
+      // A long store with loading doors, lights in the roof and a lorry at the dock.
+      k.box(0.6, 0.2, 0.3, 0, 0, -0.03, 'fixed', 'stone')
+        .box(0.62, 0.05, 0.32, 0, 0.15, -0.03, 'roof')
+        .gable(0.63, 0.33, 0.055, 0, 0.2, -0.03)
+        .box(0.6, 0.02, 0.07, 0, 0, 0.155, 'fixed', 'steel');
+      for (let i = 0; i < 4; i += 1)
+        k.box(0.085, 0.11, 0.012, -0.21 + i * 0.14, 0.02, 0.122, 'fixed', i === 2 ? 'gold' : 'dark')
+          .box(0.1, 0.012, 0.05, -0.21 + i * 0.14, 0.135, 0.145, 'roof')
+          .box(0.05, 0.03, 0.05, -0.21 + i * 0.14, 0.232, -0.1, 'fixed', 'metal');
+      return k
+        .box(0.055, 0.06, 0.1, 0.07, 0.022, 0.2, 'fixed', 'white')
+        .box(0.05, 0.05, 0.04, 0.07, 0.014, 0.272, 'fixed', 'red')
+        .build();
+    }
+    case 'crates': {
+      // Freight: containers in rows, stacked as they came.
+      const tones: readonly Tone[] = ['red', 'panel', 'gold', 'white', 'ember', 'water', 'steel'];
+      let n = 3;
+      for (let row = 0; row < 3; row += 1)
+        for (let bay = 0; bay < 3; bay += 1) {
+          const tall = 1 + ((row * 5 + bay * 3 + 1) % 3);
+          for (let i = 0; i < tall; i += 1) {
+            n = (n * 5 + 3) % 37;
+            const x = -0.2 + bay * 0.2;
+            const z = -0.12 + row * 0.12;
+            k.box(0.185, 0.066, 0.076, x, i * 0.068, z, 'fixed', tones[n % 7]!)
+              .box(0.012, 0.062, 0.078, x + 0.088, i * 0.068, z, 'fixed', 'dark')
+              .box(0.012, 0.062, 0.078, x - 0.088, i * 0.068, z, 'fixed', 'dark');
+          }
+        }
+      return k.build();
+    }
+    case 'pipes': {
+      // Pipework on a rack between two drums, with a walkway above.
+      for (const x of [-0.26, -0.09, 0.09, 0.26])
+        for (const z of [-0.05, 0.07]) k.box(0.014, 0.17, 0.014, x, 0, z, 'fixed', 'steel');
+      ['metal', 'gold', 'white', 'red'].forEach((tone, i) =>
+        k.geo(
+          new THREE.CylinderGeometry(0.014, 0.014, 0.6, 6)
+            .rotateZ(Math.PI / 2)
+            .translate(0, 0.12 + (i % 2) * 0.05, -0.04 + i * 0.03),
+          'fixed',
+          tone as Tone,
+        ),
+      );
+      k.box(0.58, 0.008, 0.05, 0, 0.2, 0.01, 'fixed', 'steel');
+      for (const [x, r, h] of [
+        [-0.2, 0.062, 0.2],
+        [-0.05, 0.05, 0.28],
+        [0.1, 0.062, 0.2],
+        [0.23, 0.045, 0.34],
+      ] as const)
+        k.cyl(r, r, h, x, 0, -0.14, 'fixed', 'white', 12)
+          .dome(r, x, h, -0.14, 'roof', 'white', 0.5, 12)
+          .cyl(r + 0.004, r + 0.004, 0.012, x, h * 0.55, -0.14, 'fixed', 'steel', 12);
+      return k.build();
+    }
+    case 'stack':
+      // Boiler house: two flues and a ribbed drum.
+      return k
+        .box(0.4, 0.26, 0.26, -0.06, 0, 0)
+        .box(0.42, 0.03, 0.28, -0.06, 0.26, 0, 'roof')
+        .box(0.12, 0.08, 0.14, -0.14, 0.29, 0, 'fixed', 'metal')
+        .cyl(0.045, 0.032, 0.72, 0.06, 0.2, -0.06, 'fixed', 'stone', 12)
+        .cyl(0.037, 0.036, 0.05, 0.06, 0.78, -0.06, 'fixed', 'red', 12)
+        .cyl(0.045, 0.032, 0.62, 0.06, 0.2, 0.07, 'fixed', 'stone', 12)
+        .cyl(0.038, 0.037, 0.05, 0.06, 0.68, 0.07, 'fixed', 'red', 12)
+        .cyl(0.085, 0.085, 0.24, 0.24, 0, 0, 'fixed', 'metal', 14)
+        .cyl(0.089, 0.089, 0.014, 0.24, 0.08, 0, 'fixed', 'dark', 14)
+        .cyl(0.089, 0.089, 0.014, 0.24, 0.16, 0, 'fixed', 'dark', 14)
+        .dome(0.085, 0.24, 0.24, 0, 'roof', 'white', 0.5, 14)
+        .build();
+    case 'labs':
+      // Glass and white decks, a garden on the roof and a dish.
+      return k
+        .box(0.56, 0.035, 0.32, 0, 0, 0, 'fixed', 'stone')
+        .box(0.5, 0.13, 0.26, 0, 0.035, 0, 'glass', 'glass')
+        .box(0.54, 0.02, 0.3, 0, 0.165, 0, 'fixed', 'white')
+        .box(0.32, 0.12, 0.24, -0.07, 0.185, 0, 'glass', 'glass')
+        .box(0.36, 0.02, 0.28, -0.07, 0.305, 0, 'fixed', 'white')
+        .box(0.28, 0.008, 0.2, -0.07, 0.325, 0, 'fixed', 'leaf')
+        .box(0.12, 0.008, 0.2, 0.18, 0.185, 0, 'fixed', 'leaf')
+        .cyl(0.012, 0.012, 0.05, 0.02, 0.325, 0.03, 'fixed', 'steel', 6)
+        .geo(
+          new THREE.SphereGeometry(0.06, 12, 5, 0, TAU, 0, 1.1)
+            .rotateX(Math.PI - 0.7)
+            .translate(0.02, 0.43, 0.0),
+          'fixed',
+          'white',
+        )
+        .build();
     case 'glasshouse':
       return k
         .box(0.5, 0.05, 0.2, 0, 0, 0, 'fixed', 'stone')
@@ -492,7 +590,6 @@ export function fabric(kind: Fabric): THREE.BufferGeometry {
   }
 }
 
-const TAU = Math.PI * 2;
 const around = (
   n: number,
   r: number,

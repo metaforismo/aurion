@@ -100,10 +100,7 @@ function VolumePopover() {
       aria-labelledby={titleId}
       className="glass-surface absolute right-0 z-30 mt-2 w-64 rounded-lg glass-panel p-3 "
     >
-      <h3
-        id={titleId}
-        className="mb-2 text-[13px] font-semibold uppercase tracking-wider text-fg-muted"
-      >
+      <h3 id={titleId} className="mb-2 text-[14px] font-semibold text-fg-muted">
         {t('popoverTitle')}
       </h3>
       <div className="flex flex-col gap-3">
@@ -165,7 +162,7 @@ function VolumeRow({ category, label, muteOnLabel, muteOffLabel }: VolumeRowProp
         <label htmlFor={sliderId} className="text-xs font-semibold text-fg">
           {label}
         </label>
-        <span className="numeric-tabular font-mono text-[11px] text-fg-faint">
+        <span className="numeric-tabular font-mono text-[13px] text-fg-faint">
           {muted ? '—' : `${percent}%`}
         </span>
       </div>
