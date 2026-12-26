@@ -11,11 +11,11 @@
 import * as THREE from 'three/webgpu';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
-import { FACADES, makeFacade, SurfaceCache, type Facade } from './assets';
+import type { SurfaceCache } from './assets';
 import { raise, type Site } from './capital';
 import { BLOCK, PITCH, ROAD, SIDEWALK, lotAt, rand, type CityLayout, type Lot } from './city';
 import { Batch, hash, tint } from './geometry';
-import { Masonry, lookOf, masonryMaterial } from './masonry';
+import { Masonry, facadesOf, lookOf, masonryMaterial, type Facades } from './masonry';
 import { treeGeometry, treeMaterials, type TreeKind } from './trees';
 import { buildWorksLayer, type WorksLayer } from './works-scene';
 import { buildTraffic } from './traffic';
@@ -138,30 +138,26 @@ export function solarTexture(): THREE.CanvasTexture {
 
 
 /** Textured materials that outlive one city: a rebuild reuses them all. */
-export type CityAssets = { surfaces: SurfaceCache; facades: Map<string, Facade>; town: THREE.Material | null };
+export type CityAssets = { surfaces: SurfaceCache; town: { walls: THREE.Material; tiles: THREE.Material; stone: THREE.Material; deck: THREE.Material; facades: Facades } | null };
 
 export async function buildCityScene(layout: CityLayout, opts: { software: boolean; seed: number; assets: CityAssets }): Promise<CityScene> {
   const group = new THREE.Group();
-  const { surfaces, facades } = opts.assets;
+  const { surfaces } = opts.assets;
   const look = lookOf(layout.seed);
-  opts.assets.town ??= masonryMaterial(look);
+  const { walls, tiles, stone: concrete, deck: roofGravel, facades } = (opts.assets.town ??= {
+    walls: masonryMaterial(look),
+    tiles: masonryMaterial(look, { color: look.roofs[0]!, finish: 'tiles' }),
+    stone: masonryMaterial(look, { color: '#b8ad98', finish: 'stone' }),
+    deck: masonryMaterial(look, { color: '#9c927e', finish: 'stone' }),
+    facades: facadesOf(look),
+  });
   const solids: CityScene['solids'] = [];
 
-  // Photographed facades, for the farms and the national works.
-  const styles = new Set<string>(['house_plaster', 'warehouse']);
-  await Promise.all(
-    [...styles].map(async (s, k) => {
-      if (!facades.has(s)) facades.set(s, await makeFacade(FACADES[s]!, opts.seed + k * 17, opts.software ? 512 : 1024));
-    }),
-  );
-  const [asphalt, pavement, plaza, grass, roofGravel, roofTiles, concrete, sandstone, gravelYard] = await Promise.all([
+  const [asphalt, pavement, plaza, grass, sandstone, gravelYard] = await Promise.all([
     surfaces.get('asphalt_02', { normalScale: 0.6 }),
-    surfaces.get('concrete_pavement'),
+    surfaces.get('concrete_pavement', { color: 0xf0e4cf }),
     surfaces.get('herringbone_pavement'),
     surfaces.get('lawn', { color: 0xbcc49a }),
-    surfaces.get('tarred_gravel', { color: 0x9a9894 }),
-    surfaces.get('clay_roof_tiles_02'),
-    surfaces.get('rough_concrete', { color: 0xc8c4bc }),
     surfaces.get('white_sandstone_blocks_02'),
     surfaces.get('rough_concrete', { color: 0x8f8b84 }),
   ]);
@@ -178,11 +174,12 @@ export async function buildCityScene(layout: CityLayout, opts: { software: boole
   };
   const paint = new THREE.MeshStandardNodeMaterial({ color: 0xeeeeea, roughness: 0.7 });
   const metal = new THREE.MeshStandardNodeMaterial({ color: 0x9aa0a6, roughness: 0.45, metalness: 0.7 });
+  const brass = new THREE.MeshStandardNodeMaterial({ color: 0xc9974a, roughness: 0.35, metalness: 0.85 });
   const darkMetal = new THREE.MeshStandardNodeMaterial({ color: 0x3a3e44, roughness: 0.5, metalness: 0.6 });
-  const water = new THREE.MeshStandardNodeMaterial({ color: 0x3f6f86, roughness: 0.05, metalness: 0.2 });
-  const copper = new THREE.MeshStandardNodeMaterial({ color: 0x6aa594, roughness: 0.5, metalness: 0.55 });
-  const whitePanel = new THREE.MeshStandardNodeMaterial({ color: 0xeef0f2, roughness: 0.5, metalness: 0.05 });
-  const redSteel = new THREE.MeshStandardNodeMaterial({ color: 0xb23a2c, roughness: 0.55, metalness: 0.5 });
+  const water = new THREE.MeshStandardNodeMaterial({ color: 0x2c6f7d, roughness: 0.08, metalness: 0.25 });
+  const copper = new THREE.MeshStandardNodeMaterial({ color: look.roofs[0]!, roughness: 0.45, metalness: 0.4 });
+  const whitePanel = new THREE.MeshStandardNodeMaterial({ color: 0xefe9dc, roughness: 0.5, metalness: 0.05 });
+  const redSteel = new THREE.MeshStandardNodeMaterial({ color: 0xb8694a, roughness: 0.5, metalness: 0.5 });
   const solar = new THREE.MeshStandardNodeMaterial({ map: solarTexture(), roughness: 0.22, metalness: 0.55 });
   const glassDome = new THREE.MeshStandardNodeMaterial({ color: 0xa9cad6, roughness: 0.05, metalness: 0.6, transparent: true, opacity: 0.55 });
 
@@ -286,7 +283,7 @@ export async function buildCityScene(layout: CityLayout, opts: { software: boole
     const h = raise(site, lot);
     if (h > 0) solids.push({ x: lot.x, z: lot.z, r: Math.max(lot.w, lot.d) / 2 + 2, h });
   }
-  const town = new THREE.Mesh(masonry.build(), opts.assets.town);
+  const town = new THREE.Mesh(masonry.build(), walls);
   town.castShadow = true;
   town.receiveShadow = true;
   group.add(town);
@@ -350,7 +347,7 @@ export async function buildCityScene(layout: CityLayout, opts: { software: boole
       batch(concrete).flat(s.x, s.z, 240, 150, 0.05, SURFACE_TILE);
       batch(whitePanel).add(new THREE.CylinderGeometry(22, 22, 26, 36).translate(s.x - 30, 13, s.z));
       batch(whitePanel).add(new THREE.SphereGeometry(22, 36, 14, 0, Math.PI * 2, 0, Math.PI / 2).translate(s.x - 30, 26, s.z));
-      const hall = facades.get('lab') ?? (await makeFacade(FACADES.lab!, 3));
+      const hall = facades.lab;
       batch(hall.material).walls(s.x + 20, s.z, 44, 30, 0, 22, hall.tileW, hall.tileH);
       flatRoof(s.x + 20, s.z, 44, 30, 22);
       for (const tz of [-1, 1]) {
@@ -387,10 +384,10 @@ export async function buildCityScene(layout: CityLayout, opts: { software: boole
         batch(whitePanel).add(new THREE.ConeGeometry(2.4, 6, 18).translate(s.x - 60, 3 + 43, s.z + sz * 7));
       }
       // Hangar with a curved roof, and the control tower.
-      const hangar = facades.get('warehouse') ?? (await makeFacade(FACADES.warehouse!, 5));
+      const hangar = facades.shed;
       batch(hangar.material).walls(s.x + 70, s.z - 40, 80, 50, 0, 14, hangar.tileW, hangar.tileH);
       batch(metal).add(new THREE.CylinderGeometry(25, 25, 80, 32, 1, true, 0, Math.PI).rotateZ(Math.PI / 2).rotateX(Math.PI / 2).scale(1, 0.4, 1).translate(s.x + 70, 14, s.z - 40));
-      const ctrl = facades.get('glass_dark') ?? (await makeFacade(FACADES.glass_dark!, 6));
+      const ctrl = facades.glass;
       batch(concrete).cylinder(s.x + 60, s.z + 60, 4, 0, 34, SURFACE_TILE, SURFACE_TILE, 18);
       batch(ctrl.material).cylinder(s.x + 60, s.z + 60, 7, 34, 41, ctrl.tileW, ctrl.tileH, 20);
       batch(concrete).disc(s.x + 60, s.z + 60, 7.6, 41, SURFACE_TILE, 20);
@@ -442,6 +439,8 @@ export async function buildCityScene(layout: CityLayout, opts: { software: boole
     grass,
     gravel: roofGravel,
     sandstone,
+    tiles,
+    brass,
     paint,
     metal,
     darkMetal,
@@ -464,9 +463,9 @@ export async function buildCityScene(layout: CityLayout, opts: { software: boole
     software: opts.software,
     batch,
     water,
-    house: facades.get('house_plaster')!,
-    barn: facades.get('warehouse')!,
-    roof: roofTiles,
+    house: facades.home,
+    barn: facades.shed,
+    roof: tiles,
     yard: gravelYard,
     metal,
   });

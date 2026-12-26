@@ -11,7 +11,7 @@
 
 Aurion is a single-player browser game with the pacing of *Plague Inc.* — one glance at the whole world, a handful of powerful levers — and a long game borrowed from the Kardashev scale. You start as one country among many. You research, trade, spy, ally and fight your way up. Then you leave: orbit, the Moon, Mars, the belt, a Dyson swarm around the Sun, and a generation ship to Proxima.
 
-There are two games in one front door. **The living world** (Story, Open world, Creative) hands you the last lit lamp on a dark planet of its own. **The Atlas** is the geopolitical game on the real Earth described in the paragraph above.
+There are two games in one front door. **The living world** (Story, Open world, Creative) hands you the last lit lamp on a dark planet of its own. **The Atlas** is the geopolitical game described in the paragraph above. It is played on a planet invented afresh for every new game — its coasts, mountains, cities and borders included — or on the real Earth in the two historical scenarios.
 
 It runs entirely in the browser. No backend, no account, no tracking.
 
@@ -63,7 +63,7 @@ One night every light on the planet went out. A century later one city is still 
 
 ## The Atlas: what you do
 
-**The world is the interface.** The play screen is a satellite globe rendered with Three.js: day and night with city lights, clouds, atmosphere, and a political layer drawn on top. Your country glows gold. Wars, covert operations, UN votes and your rivals' space launches appear as pins where they happen. Click any country for its card and one-tap routes into the systems that act on it.
+**The world is the interface.** The play screen is a planet rendered with Three.js: relief, forests, cities that thicken, roads, ships, clouds, day and night with lit windows, and borders drawn on the land itself. Your country glows gold. Wars, covert operations, UN votes and your rivals' space launches appear as pins where they happen. Click any country for its card and one-tap routes into the systems that act on it.
 
 **Eight systems, one dock.**
 
@@ -76,7 +76,7 @@ One night every light on the planet went out. A century later one city is still 
 | Diplomacy | Treaties, alliances, sanctions, war and peace; blocs and reputation. Unaligned countries next to your land can become protectorates, and rivals compete for them |
 | Internal politics | Popularity, five factions, and twelve national policies with weekly trade-offs. Each faction pulls one lever: win it over for a bonus, lose it and it works against you |
 | United Nations | Propose and vote on resolutions that bind everyone |
-| Cosmos | Megaprojects, the space race and your Kardashev rating. Bases on the Moon and Mars grow into colonies you give a mandate (science, industry or trade), expand sector by sector and fill with structures; go down to the surface to see the base in 3D, people included. On Earth, visit your capital the same way: a city that grows with the nation and shows every megaproject you build |
+| Cosmos | Megaprojects, the space race and your Kardashev rating. Bases on the Moon and Mars grow into colonies you give a mandate (science, industry or trade), expand sector by sector and fill with structures; go down to the surface to see the base in 3D, people included. On Earth, visit your capital the same way: a city that grows with the nation, by day and by night, with its towers, villas, works and every megaproject you build |
 
 **Decisions with consequences you can read.** Events stop the clock and show exactly what each choice will do before you pick — from a border skirmish to the day your colonists on Mars ask for a parliament of their own. Every action in every panel states its price and its effect first, and says why when it is unavailable.
 
@@ -138,7 +138,7 @@ Open [http://localhost:3000](http://localhost:3000) and press **Story**. The geo
 
 A pnpm + Turborepo monorepo with a hard line between game logic and interface.
 
-- **`packages/engine`** — the game, in pure TypeScript. No React, no DOM. `tick()` and `applyAction()` are pure functions over an immutable `GameState`, driven by a seedable PRNG, so the same seed and the same actions always give the same game. That makes it fast to test (420+ unit and property tests), easy to simulate headlessly, and portable.
+- **`packages/engine`** — the game, in pure TypeScript. No React, no DOM. `tick()` and `applyAction()` are pure functions over an immutable `GameState`, driven by a seedable PRNG, so the same seed and the same actions always give the same game. That makes it fast to test (500+ unit and property tests), easy to simulate headlessly, and portable.
 - **`apps/web`** — the interface: Next.js 16 (App Router), React 19, Tailwind 4, a Zustand store around the engine, Three.js for the planet, IndexedDB saves (Dexie), `next-intl` for Italian and English.
 
 The engine owns every rule, including how event and technology effects are interpreted, and exposes the same interpretation to the UI (`describeEventEffect`, `getProjectStatus`, `getPolicyStatus`), so what a button promises and what the game does cannot drift apart.
@@ -214,10 +214,11 @@ All 28 sound effects and 5 music beds were rendered offline with [earshot](https
 
 ## Credits and licences
 
-- Typeface of the living world: Marcellus, under the SIL Open Font License (licence next to the file in `apps/web/app/fonts`).
 - Code: [MIT](./LICENSE) — © 2026 Francesco Giannicola and Aurion contributors.
 - Planet textures: [Solar System Scope](https://www.solarsystemscope.com/textures/) (CC BY 4.0), derived from NASA imagery; the ocean mask comes from [three-globe](https://github.com/vasturiano/three-globe) (MIT). See [`apps/web/public/textures/LICENSES.md`](./apps/web/public/textures/LICENSES.md).
-- Fonts: Space Grotesk and JetBrains Mono, bundled under the SIL Open Font License (`apps/web/app/fonts/`).
+- Typefaces: Marcellus and Alegreya Sans, bundled under the SIL Open Font License (`apps/web/app/fonts/`).
+- Buildings, trees, emblems and skies are modelled in code; the ground of the close-up views uses a few CC0 surfaces from [Poly Haven](https://polyhaven.com) (`apps/web/public/base/LICENSES.md`).
+- The real Earth of the historical scenarios: coasts and borders from Natural Earth (public domain), climate read off the planet textures above (`scripts/earth/bake.py`).
 - Country borders: [Natural Earth](https://www.naturalearthdata.com/) via `world-atlas` (public domain).
 - Audio: rendered with earshot; free for any use.
 

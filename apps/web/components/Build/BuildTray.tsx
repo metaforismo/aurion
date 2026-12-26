@@ -58,8 +58,8 @@ type Shelf = (typeof SHELVES)[number];
 const SHELF_SCENE: Record<number, SceneName> = {
   0: 'city-far',
   1: 'spaceport',
-  2: 'spaceport',
-  3: 'spaceport',
+  2: 'moon',
+  3: 'mars',
   4: 'spaceport',
   5: 'solar',
   6: 'spaceport',

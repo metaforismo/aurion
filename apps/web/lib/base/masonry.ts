@@ -327,12 +327,17 @@ export class Masonry {
 // Material
 // ---------------------------------------------------------------------------
 
-/** The one material of the town. `look` sets the glass and the shutters. */
-export function masonryMaterial(look: Look): THREE.MeshStandardNodeMaterial {
+/**
+ * The one material of the town. `look` sets the glass and the shutters. With
+ * `plain`, colour and finish are the same all over, for geometry that does
+ * not carry its own.
+ */
+export function masonryMaterial(look: Look, plain?: { color: string; finish: Finish }): THREE.MeshStandardNodeMaterial {
   const mat = new THREE.MeshStandardNodeMaterial();
-  const finish = attribute('finish', 'float') as unknown as N;
+  mat.userData.shared = true;
+  const finish = (plain ? float(FINISH[plain.finish]) : attribute('finish', 'float')) as unknown as N;
   const m = uv() as unknown as N;
-  const base = (vertexColor(0) as unknown as { rgb: N }).rgb;
+  const base = (plain ? uniform(new THREE.Color(plain.color)) : (vertexColor(0) as unknown as { rgb: N }).rgb) as unknown as N;
   const is = (f: Finish) => step(finish.sub(FINISH[f]).abs(), 0.5) as unknown as N;
   const windowed = step(FINISH.home - 0.5, finish) as unknown as N;
   const glassy = uniform(new THREE.Color(look.glass));
@@ -424,4 +429,32 @@ export function masonryMaterial(look: Look): THREE.MeshStandardNodeMaterial {
     .mul(1.2)
     .add(base.mul(is('lamp')).mul(mix(float(0.5), float(2.2), night)));
   return mat;
+}
+
+// ---------------------------------------------------------------------------
+// Facades for the national works
+// ---------------------------------------------------------------------------
+
+/** A wall material and how many metres one unit of its uv is worth. */
+export type Facade = { material: THREE.Material; tileW: number; tileH: number };
+
+const FACADES = {
+  glass: ['curtain', () => '#e4ebe8'],
+  lab: ['office', () => '#f5f0e4'],
+  office: ['office', (l: Look) => l.walls[1]!],
+  hall: ['office', (l: Look) => l.walls[0]!],
+  college: ['home', (l: Look) => l.walls[3]!],
+  shed: ['works', (l: Look) => l.walls[1]!],
+  shop: ['shop', (l: Look) => l.walls[0]!],
+  home: ['home', (l: Look) => l.walls[2]!],
+} as const satisfies Record<string, readonly [keyof typeof CELL, (l: Look) => string]>;
+export type Facades = Record<keyof typeof FACADES, Facade>;
+
+export function facadesOf(look: Look): Facades {
+  return Object.fromEntries(
+    Object.entries(FACADES).map(([name, [finish, color]]) => [
+      name,
+      { material: masonryMaterial(look, { color: color(look), finish }), tileW: CELL[finish][0], tileH: CELL[finish][1] },
+    ]),
+  ) as unknown as Facades;
 }

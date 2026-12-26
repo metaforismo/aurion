@@ -65,8 +65,6 @@ export type Lot = {
   d: number;
   /** Height of the main volume. */
   h: number;
-  /** Facade style key (see assets). */
-  style: string;
   /** 0..1, for per-building variation. */
   rand: number;
 };
@@ -128,14 +126,6 @@ export function rand(seed: string, a: number, b: number): number {
   return (h >>> 0) / 4294967296;
 }
 
-const TOWER_STYLES = ['glass_blue', 'glass_teal', 'glass_bronze', 'glass_dark', 'office_cladding'];
-const OFFICE_STYLES = ['office_concrete', 'office_cladding', 'glass_teal', 'glass_blue'];
-const APARTMENT_STYLES = ['apartment_plaster', 'apartment_yellow', 'apartment_brick', 'apartment_plaster'];
-const HOUSE_STYLES = ['house_plaster', 'house_brick', 'house_yellow'];
-
-function pick<T>(list: readonly T[], r: number): T {
-  return list[Math.min(list.length - 1, Math.floor(r * list.length))]!;
-}
 
 export function layoutCity(stats: CityStats): CityLayout {
   const seed = stats.seed;
@@ -218,12 +208,12 @@ export function layoutCity(stats: CityStats): CityLayout {
   for (const b of blocks) {
     const r = (k: number) => rand(seed, b.i * 31 + k, b.j * 17 - k);
     if (b.zone === 'core') {
-      lots.push({ kind: 'capitol', x: b.x, z: b.z - 8, w: 46, d: 26, h: 16, style: 'capitol', rand: r(1) });
+      lots.push({ kind: 'capitol', x: b.x, z: b.z - 8, w: 46, d: 26, h: 16, rand: r(1) });
       continue;
     }
     if (b.zone === 'park') continue;
     if (arcologySet.has(b)) {
-      lots.push({ kind: 'arcology', x: b.x, z: b.z, w: 58, d: 58, h: 110 + 60 * r(2), style: 'arcology', rand: r(3) });
+      lots.push({ kind: 'arcology', x: b.x, z: b.z, w: 58, d: 58, h: 110 + 60 * r(2), rand: r(3) });
       continue;
     }
     // Four lots per block in town, laid 2 × 2.
@@ -239,7 +229,7 @@ export function layoutCity(stats: CityStats): CityLayout {
         const rr = r(k);
         if (sitesLeft > 0 && k === 4 && rr < 0.5) {
           sitesLeft -= 1;
-          lots.push({ kind: 'site', x, z, w: lotSize, d: lotSize, h: 0, style: 'site', rand: rr });
+          lots.push({ kind: 'site', x, z, w: lotSize, d: lotSize, h: 0, rand: rr });
           return;
         }
         const tall = rr < 0.35 + 0.5 * centrality;
@@ -254,7 +244,6 @@ export function layoutCity(stats: CityStats): CityLayout {
           w: fw,
           d: tall ? lotSize - 4 - 8 * r(k + 40) : lotSize - 2,
           h,
-          style: tall ? pick(TOWER_STYLES, r(k + 50)) : pick(OFFICE_STYLES, r(k + 50)),
           rand: r(k + 60),
         });
       });
@@ -263,7 +252,7 @@ export function layoutCity(stats: CityStats): CityLayout {
         const rr = r(k);
         if (sitesLeft > 0 && rr < 0.3) {
           sitesLeft -= 1;
-          lots.push({ kind: 'site', x, z, w: lotSize, d: lotSize, h: 0, style: 'site', rand: rr });
+          lots.push({ kind: 'site', x, z, w: lotSize, d: lotSize, h: 0, rand: rr });
           return;
         }
         const office = rr < 0.3;
@@ -274,7 +263,6 @@ export function layoutCity(stats: CityStats): CityLayout {
           w: lotSize - 2 - 4 * r(k + 3),
           d: lotSize - 2 - 4 * r(k + 4),
           h: office ? 20 + 22 * r(k + 5) : 13 + 15 * r(k + 6),
-          style: office ? pick(OFFICE_STYLES, r(k + 7)) : pick(APARTMENT_STYLES, r(k + 8)),
           rand: r(k + 9),
         });
       });
@@ -289,7 +277,6 @@ export function layoutCity(stats: CityStats): CityLayout {
             w: lotSize - 8,
             d: lotSize - 10,
             h: 11 + 7 * r(k + 2),
-            style: pick(APARTMENT_STYLES, r(k + 3)),
             rand: r(k + 4),
           }),
         );
@@ -298,7 +285,6 @@ export function layoutCity(stats: CityStats): CityLayout {
         const rows = 3;
         const pw = inner / cols;
         const pd = inner / rows;
-        const style = pick(HOUSE_STYLES, r(5));
         for (let cx = 0; cx < cols; cx += 1) {
           for (let cz = 0; cz < rows; cz += 1) {
             const k = cx * 7 + cz;
@@ -310,7 +296,6 @@ export function layoutCity(stats: CityStats): CityLayout {
               w: 9 + 3 * r(k + 10),
               d: 8 + 3 * r(k + 11),
               h: r(k + 12) < 0.3 ? 8.5 : 5.5,
-              style: r(k + 13) < 0.7 ? style : pick(HOUSE_STYLES, r(k + 14)),
               rand: r(k + 15),
             });
           }
@@ -321,7 +306,7 @@ export function layoutCity(stats: CityStats): CityLayout {
         const z = b.z + (sz * inner) / 4;
         if (datacentres > 0) {
           datacentres -= 1;
-          lots.push({ kind: 'datacenter', x: b.x, z, w: inner - 8, d: inner / 2 - 8, h: 12, style: 'datacenter', rand: r(sz + 5) });
+          lots.push({ kind: 'datacenter', x: b.x, z, w: inner - 8, d: inner / 2 - 8, h: 12, rand: r(sz + 5) });
           continue;
         }
         const factory = r(sz + 2) < 0.6;
@@ -332,7 +317,6 @@ export function layoutCity(stats: CityStats): CityLayout {
           w: inner - 6 - 10 * r(sz + 3),
           d: inner / 2 - 6,
           h: factory ? 11 + 4 * r(sz + 4) : 9,
-          style: factory ? 'factory' : 'warehouse',
           rand: r(sz + 6),
         });
       }
@@ -340,11 +324,11 @@ export function layoutCity(stats: CityStats): CityLayout {
       quad((x, z, k) => {
         if (labsLeft <= 0 || k % 2 === 0) return;
         labsLeft -= 1;
-        lots.push({ kind: 'lab', x, z, w: lotSize - 2, d: lotSize - 6, h: 14 + 6 * r(k), style: 'lab', rand: r(k + 1) });
+        lots.push({ kind: 'lab', x, z, w: lotSize - 2, d: lotSize - 6, h: 14 + 6 * r(k), rand: r(k + 1) });
       });
     } else if (b.zone === 'military') {
       for (const sz of [-1, 1]) {
-        lots.push({ kind: 'barracks', x: b.x, z: b.z + (sz * inner) / 4, w: inner - 14, d: 14, h: 9, style: 'barracks', rand: r(sz) });
+        lots.push({ kind: 'barracks', x: b.x, z: b.z + (sz * inner) / 4, w: inner - 14, d: 14, h: 9, rand: r(sz) });
       }
     }
   }

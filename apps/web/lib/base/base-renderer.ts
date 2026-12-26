@@ -248,7 +248,7 @@ export class BaseRenderer {
   private shadowReach = 0;
   private shadowAge = 0;
   /** Textures and materials the capital keeps between rebuilds. */
-  private readonly cityAssets: CityAssets = { surfaces: this.surfaces, facades: new Map(), town: null };
+  private readonly cityAssets: CityAssets = { surfaces: this.surfaces, town: null };
 
   // Night: 0 at midday, 1 after dark; `nightGoal` is where it is heading.
   private nightNow = 0;

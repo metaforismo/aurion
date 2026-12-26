@@ -14,9 +14,9 @@
 import * as THREE from 'three/webgpu';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
-import { FACADES, makeFacade, type Facade } from './assets';
 import type { WorkSite } from './city';
 import { Batch } from './geometry';
+import type { Facade, Facades } from './masonry';
 
 const TILE = 2.4;
 
@@ -24,7 +24,7 @@ const TILE = 2.4;
 export type WorksKit = {
   software: boolean;
   seed: number;
-  facades: Map<string, Facade>;
+  facades: Facades;
   asphalt: THREE.Material;
   concrete: THREE.Material;
   pavement: THREE.Material;
@@ -32,6 +32,8 @@ export type WorksKit = {
   grass: THREE.Material;
   gravel: THREE.Material;
   sandstone: THREE.Material;
+  tiles: THREE.Material;
+  brass: THREE.Material;
   paint: THREE.Material;
   metal: THREE.Material;
   darkMetal: THREE.Material;
@@ -166,17 +168,10 @@ export async function buildWorksLayer(sites: readonly WorkSite[], kit: WorksKit)
   const solids: WorksLayer['solids'] = [];
   const names: { x: number; z: number; w: number; d: number; name: string }[] = [];
   const animated: Animated[] = [];
-  const facade = async (style: string): Promise<Facade> => {
-    let f = kit.facades.get(style);
-    if (!f) {
-      f = await makeFacade(FACADES[style]!, kit.seed + style.length * 13, kit.software ? 512 : 1024);
-      kit.facades.set(style, f);
-    }
-    return f;
-  };
-  const [lab, glassBlue, glassDark, glassTeal, officeConcrete, capitol, datacenter, warehouse, brick, store] = await Promise.all(
-    ['lab', 'glass_blue', 'glass_dark', 'glass_teal', 'office_concrete', 'capitol', 'datacenter', 'warehouse', 'apartment_brick', 'storefront'].map(facade),
-  ) as [Facade, Facade, Facade, Facade, Facade, Facade, Facade, Facade, Facade, Facade];
+  const { lab, glass: glassBlue, office: officeConcrete, hall: capitol, shed: warehouse, college: brick, shop: store } = kit.facades;
+  const glassDark = glassBlue;
+  const glassTeal = glassBlue;
+  const datacenter = warehouse;
   const signRed = new THREE.MeshStandardNodeMaterial({ color: 0xd2232a, roughness: 0.5 });
   const helipad = new THREE.MeshStandardNodeMaterial({ color: 0x2a2d31, roughness: 0.8 });
   const track = new THREE.MeshStandardNodeMaterial({ color: 0xa8463a, roughness: 0.9 });
@@ -213,7 +208,30 @@ export async function buildWorksLayer(sites: readonly WorkSite[], kit: WorksKit)
   };
   const block = (p: Part, f: Facade, x: number, z: number, w: number, d: number, y0: number, h: number, roof = true) => {
     p.b(f.material).walls(x, z, w, d, y0, y0 + h, f.tileW, f.tileH, y0);
-    if (roof) flatRoof(p, x, z, w, d, y0 + h);
+    if (!roof) return;
+    if (f !== capitol && f !== brick && f !== officeConcrete) {
+      flatRoof(p, x, z, w, d, y0 + h);
+      return;
+    }
+    // Tiled, hipped, over a cornice.
+    const y = y0 + h;
+    const t = Math.min(w, d) + 1.6;
+    p.b(kit.brass).walls(x, z, w + 0.7, d + 0.7, y - 0.3, y, TILE, TILE);
+    p.b(kit.concrete).box(x, z, w + 1.4, d + 1.4, y, y + 0.8, TILE);
+    const rise = Math.min(6, t * 0.22);
+    const e = [w / 2 + 0.8, d / 2 + 0.8] as const;
+    const i = [Math.max(0.2, e[0] - t * 0.47), Math.max(0.2, e[1] - t * 0.47)] as const;
+    const at = (q: readonly [number, number], [sx, sz]: readonly [number, number], up: number) => new THREE.Vector3(x + sx * q[0], y + 0.8 + up, z + sz * q[1]);
+    const c = [[-1, 1], [1, 1], [1, -1], [-1, -1]] as const;
+    const run = Math.hypot(rise, t * 0.47);
+    for (let k = 0; k < 4; k += 1) {
+      const a = c[k]!;
+      const b = c[(k + 1) % 4]!;
+      const half = k % 2 ? e[1] : e[0];
+      const top = k % 2 ? i[1] : i[0];
+      p.b(kit.tiles).quad(at(e, a, 0), at(e, b, 0), at(i, b, rise), at(i, a, rise), [-half, 0], [half, 0], [top, run], [-top, run]);
+    }
+    p.b(kit.tiles).flat(x, z, i[0] * 2, i[1] * 2, y + 0.8 + rise, 1);
   };
   const columns = (p: Part, x0: number, x1: number, z: number, y: number, h: number, n: number, r = 0.9) => {
     for (let k = 0; k < n; k += 1) {

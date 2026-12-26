@@ -10,9 +10,10 @@
 import * as THREE from 'three/webgpu';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
-import type { Facade } from './assets';
+
 import { BLOCK, PITCH, type CityLayout } from './city';
 import { Batch, hash, tint } from './geometry';
+import type { Facade } from './masonry';
 import { treeMaterials } from './trees';
 
 type Rect = { x: number; z: number; w: number; d: number };

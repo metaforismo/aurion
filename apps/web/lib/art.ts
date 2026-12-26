@@ -1,5 +1,5 @@
 // Which picture stands for what. Scenes are photographs taken in the game's
-// own world (`scripts/art/scenes.js`), emblems small objects modelled for the
+// own 3D views (640 × 360, webp), emblems small objects modelled for the
 // menus (`scripts/art/emblems.js`); both live in `public/art`.
 import type { CosmosProjectId, TechBranch, WorkId } from '@aurion/engine';
 
@@ -22,7 +22,11 @@ export type SceneName =
   | 'bastion'
   | 'spaceport'
   | 'grove'
-  | 'clinic';
+  | 'clinic'
+  | 'capital'
+  | 'capital-night'
+  | 'moon'
+  | 'mars';
 
 export const scene = (name: SceneName) => `/art/scenes/${name}.webp`;
 export const emblem = (name: string) => `/art/emblems/${name}.webp`;
@@ -31,11 +35,11 @@ export const PANEL_ART: Readonly<Record<PanelId, { scene: SceneName; emblem: str
   economy: { scene: 'harbor', emblem: 'coins' },
   research: { scene: 'campus', emblem: 'flask' },
   military: { scene: 'bastion', emblem: 'shield' },
-  spies: { scene: 'city-night', emblem: 'spyglass' },
+  spies: { scene: 'capital-night', emblem: 'spyglass' },
   diplomacy: { scene: 'harbor-far', emblem: 'flags' },
-  politics: { scene: 'city', emblem: 'temple' },
+  politics: { scene: 'capital', emblem: 'temple' },
   un: { scene: 'city-far', emblem: 'globe' },
-  cosmos: { scene: 'spaceport', emblem: 'orbit' },
+  cosmos: { scene: 'moon', emblem: 'orbit' },
 };
 
 export const BRANCH_ART: Readonly<Record<TechBranch, { scene: SceneName; emblem: string }>> = {
