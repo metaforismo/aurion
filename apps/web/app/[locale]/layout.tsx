@@ -40,6 +40,19 @@ const marcellus = localFont({
   variable: '--font-marcellus',
 });
 
+// Alegreya Sans: what is read and operated in the living world. A calligrapher's
+// sans, so it sits beside Marcellus as handwriting beside an inscription.
+const alegreyaSans = localFont({
+  src: [
+    { path: '../fonts/alegreya-sans-latin-400-normal.woff2', weight: '400' },
+    { path: '../fonts/alegreya-sans-latin-500-normal.woff2', weight: '500' },
+    { path: '../fonts/alegreya-sans-latin-700-normal.woff2', weight: '700' },
+    { path: '../fonts/alegreya-sans-latin-800-normal.woff2', weight: '800' },
+  ],
+  display: 'swap',
+  variable: '--font-alegreya-sans',
+});
+
 export const metadata: Metadata = {
   title: {
     default: 'Aurion',
@@ -80,7 +93,7 @@ export default async function LocaleLayout({
     <html
       lang={locale}
       data-scroll-behavior="smooth"
-      className={`${spaceGrotesk.variable} ${jetBrainsMono.variable} ${marcellus.variable} h-full`}
+      className={`${spaceGrotesk.variable} ${jetBrainsMono.variable} ${marcellus.variable} ${alegreyaSans.variable} h-full`}
     >
       <body className="min-h-full bg-bg font-sans text-fg antialiased">
         <NextIntlClientProvider locale={locale} messages={messages}>

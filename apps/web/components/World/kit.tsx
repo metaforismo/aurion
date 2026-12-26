@@ -7,6 +7,7 @@ import {
   Atom,
   BookOpen,
   Building2,
+  Chest,
   Coins,
   Droplets,
   Factory,
@@ -29,8 +30,8 @@ import {
   Wind,
   X,
   Zap,
-  type LucideIcon,
-} from 'lucide-react';
+  type Glyph,
+} from './icons';
 import type { DistrictKind } from '@aurion/engine/genesis';
 import { useFormatter } from 'next-intl';
 import {
@@ -44,7 +45,7 @@ import {
 import { cn } from '../../lib/cn';
 import css from './world.module.css';
 
-export const KIND_ICON: Record<DistrictKind, LucideIcon> = {
+export const KIND_ICON: Record<DistrictKind, Glyph> = {
   city: Building2,
   farm: Wheat,
   spring: Droplets,
@@ -66,7 +67,7 @@ export const RES_ICON = {
   food: Wheat,
   ore: Gem,
   materials: Package,
-  goods: Factory,
+  goods: Chest,
   power: Zap,
   water: Droplets,
   knowledge: FlaskConical,
@@ -155,7 +156,7 @@ export function IconAct({
   label,
   className,
   ...rest
-}: ButtonHTMLAttributes<HTMLButtonElement> & { icon: LucideIcon; label: string }) {
+}: ButtonHTMLAttributes<HTMLButtonElement> & { icon: Glyph; label: string }) {
   return (
     <button
       type="button"

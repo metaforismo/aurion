@@ -4,7 +4,7 @@
 // planet, drawn as far as they have been built.
 
 import { ORBIT, launch, launchIssue, type World } from '@aurion/engine/genesis';
-import { Check, Rocket } from 'lucide-react';
+import { Check, Rocket } from './icons';
 import { useTranslations } from 'next-intl';
 
 import { cn } from '../../lib/cn';

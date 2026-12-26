@@ -37,6 +37,12 @@ type Tone = keyof typeof C;
 
 export class Kit {
   private readonly parts: THREE.BufferGeometry[] = [];
+  /** Walls from here on are homes: small windows, shutters (see `uv`). */
+  private bays = 40;
+  homely(): this {
+    this.bays = 240;
+    return this;
+  }
 
   add(g: THREE.BufferGeometry, role: Role, tone: Tone = 'white'): this {
     const out = g.index ? g.toNonIndexed() : g;
@@ -76,7 +82,7 @@ export class Kit {
       const side = Math.abs(nr.getX(i)) > 0.5 ? p.getZ(i) : p.getX(i);
       // Flat faces are marked so no window opens in a roof.
       if (Math.abs(nr.getY(i)) > 0.5) uv.setXY(i, -9, -9);
-      else uv.setXY(i, side / 0.085 + 40, (p.getY(i) + h / 2) / 0.115);
+      else uv.setXY(i, side / 0.085 + this.bays, (p.getY(i) + h / 2) / 0.115);
     }
     if (turn) g.rotateY(turn);
     return this.add(g.translate(x, y + h / 2, z), role, tone);
@@ -225,29 +231,48 @@ export function fabric(kind: Fabric): THREE.BufferGeometry {
   switch (kind) {
     case 'cottage':
       return k
+        .homely()
         .box(0.22, 0.12, 0.17, 0, 0, 0)
-        .gable(0.25, 0.21, 0.11, 0, 0.12, 0)
-        .box(0.03, 0.08, 0.03, 0.06, 0.17, 0.02, 'fixed', 'stone')
+        .gable(0.255, 0.22, 0.12, 0, 0.115, 0)
+        .box(0.03, 0.09, 0.03, 0.06, 0.17, 0.03, 'fixed', 'stone')
+        .box(0.04, 0.075, 0.012, -0.045, 0, 0.088, 'fixed', 'wood')
+        .box(0.07, 0.01, 0.035, -0.045, 0.082, 0.1, 'roof')
+        .box(0.2, 0.022, 0.012, 0.01, 0, 0.17, 'fixed', 'leaf')
         .build();
     case 'house':
       return k
+        .homely()
         .box(0.26, 0.2, 0.2, 0, 0, 0)
-        .gable(0.29, 0.24, 0.13, 0, 0.2, 0)
+        .gable(0.295, 0.25, 0.14, 0, 0.195, 0)
         .box(0.14, 0.14, 0.14, 0.12, 0, 0.14)
-        .gable(0.16, 0.18, 0.09, 0.12, 0.14, 0.14, 'roof', 'white', Math.PI / 2)
+        .gable(0.165, 0.19, 0.095, 0.12, 0.135, 0.14, 'roof', 'white', Math.PI / 2)
+        .box(0.034, 0.14, 0.034, -0.08, 0.24, -0.03, 'fixed', 'stone')
+        .box(0.05, 0.05, 0.05, 0.03, 0.25, 0.075)
+        .gable(0.07, 0.065, 0.035, 0.03, 0.3, 0.075, 'roof', 'white', Math.PI / 2)
+        .box(0.045, 0.085, 0.012, -0.07, 0, 0.103, 'fixed', 'wood')
+        .box(0.16, 0.024, 0.014, -0.08, 0, 0.21, 'fixed', 'leaf')
         .build();
-    case 'row':
-      return k
-        .box(0.52, 0.26, 0.2, 0, 0, 0)
-        .gable(0.55, 0.24, 0.12, 0, 0.26, 0)
-        .box(0.03, 0.1, 0.05, -0.16, 0.3, 0, 'fixed', 'stone')
-        .box(0.03, 0.1, 0.05, 0.16, 0.3, 0, 'fixed', 'stone')
-        .build();
+    case 'row': {
+      k.homely().box(0.52, 0.26, 0.2, 0, 0, 0).gable(0.55, 0.25, 0.13, 0, 0.255, 0);
+      for (const x of [-0.17, 0, 0.17])
+        k.box(0.03, 0.11, 0.05, x + 0.085, 0.3, -0.02, 'fixed', 'stone')
+          .box(0.05, 0.05, 0.05, x, 0.3, 0.075)
+          .gable(0.07, 0.065, 0.035, x, 0.35, 0.075, 'roof', 'white', Math.PI / 2)
+          .box(0.04, 0.085, 0.012, x - 0.04, 0, 0.103, 'fixed', 'wood')
+          .box(0.012, 0.26, 0.012, x + 0.085, 0, 0.102, 'fixed', 'stone');
+      return k.build();
+    }
     case 'block':
       return k
         .box(0.34, 0.5, 0.3, 0, 0, 0)
-        .box(0.36, 0.03, 0.32, 0, 0.5, 0, 'roof')
-        .box(0.1, 0.07, 0.1, 0.06, 0.53, 0.03, 'fixed', 'metal')
+        .box(0.365, 0.02, 0.325, 0, 0.115, 0, 'fixed', 'stone')
+        .box(0.365, 0.035, 0.325, 0, 0.5, 0, 'roof')
+        .box(0.31, 0.006, 0.27, 0, 0.532, 0, 'fixed', 'steel')
+        .box(0.1, 0.07, 0.1, 0.07, 0.535, 0.03, 'wall')
+        .box(0.06, 0.035, 0.05, -0.08, 0.535, 0.06, 'fixed', 'metal')
+        .box(0.06, 0.035, 0.05, -0.08, 0.535, -0.04, 'fixed', 'metal')
+        .cyl(0.034, 0.034, 0.055, 0.01, 0.55, -0.08, 'fixed', 'wood', 8)
+        .cone(0.04, 0.025, 0.01, 0.605, -0.08, 'fixed', 'dark', 8)
         .build();
     case 'court': {
       for (const [x, z, w, d] of [
@@ -256,24 +281,66 @@ export function fabric(kind: Fabric): THREE.BufferGeometry {
         [0.17, 0, 0.12, 0.24],
         [-0.17, 0, 0.12, 0.24],
       ] as const)
-        k.box(w, 0.36, d, x, 0, z).box(w + 0.02, 0.03, d + 0.02, x, 0.36, z, 'roof');
-      return k.cyl(0.07, 0.07, 0.02, 0, 0, 0, 'fixed', 'leaf', 8).build();
+        k.box(w, 0.36, d, x, 0, z).gable(
+          Math.max(w, d) + 0.02,
+          Math.min(w, d) + 0.03,
+          0.06,
+          x,
+          0.355,
+          z,
+          'roof',
+          'white',
+          w > d ? 0 : Math.PI / 2,
+        );
+      k.box(0.23, 0.012, 0.23, 0, 0, 0, 'fixed', 'leaf').cyl(
+        0.035,
+        0.035,
+        0.03,
+        0,
+        0.01,
+        0,
+        'water',
+        'water',
+        8,
+      );
+      for (const [x, z] of [
+        [0.07, 0.07],
+        [-0.07, 0.06],
+        [0.06, -0.075],
+        [-0.075, -0.06],
+      ] as const)
+        k.add(new THREE.IcosahedronGeometry(0.036, 0).translate(x, 0.075, z), 'fixed', 'leaf');
+      return k.build();
     }
-    case 'tower':
+    case 'tower': {
+      k.box(0.38, 0.22, 0.34, 0, 0, 0)
+        .box(0.4, 0.02, 0.36, 0, 0.22, 0, 'fixed', 'stone')
+        .box(0.27, 0.95, 0.25, 0, 0.24, 0);
+      // Piers up the corners and ledges every few floors.
+      for (const x of [-0.135, 0.135])
+        for (const z of [-0.125, 0.125]) k.box(0.022, 0.97, 0.022, x, 0.24, z, 'fixed', 'stone');
+      for (const y of [0.54, 0.86]) k.box(0.288, 0.014, 0.268, 0, y, 0, 'fixed', 'stone');
       return k
-        .box(0.38, 0.22, 0.34, 0, 0, 0, 'fixed', 'stone')
-        .box(0.27, 0.95, 0.25, 0, 0.22, 0)
-        .box(0.29, 0.03, 0.27, 0, 1.17, 0, 'roof')
-        .box(0.18, 0.14, 0.16, 0, 1.2, 0)
-        .box(0.19, 0.02, 0.17, 0, 1.34, 0, 'roof')
+        .box(0.3, 0.03, 0.28, 0, 1.19, 0, 'roof')
+        .box(0.18, 0.14, 0.16, 0, 1.22, 0)
+        .box(0.2, 0.02, 0.18, 0, 1.36, 0, 'roof')
+        .box(0.05, 0.04, 0.05, 0.11, 1.22, 0.09, 'fixed', 'metal')
+        .box(0.05, 0.04, 0.05, -0.11, 1.22, -0.08, 'fixed', 'metal')
+        .cyl(0.008, 0.004, 0.24, 0.04, 1.38, 0, 'fixed', 'steel', 4)
         .build();
+    }
     case 'spire':
       return k
-        .cyl(0.24, 0.22, 0.3, 0, 0, 0, 'wall', 'white', 10)
-        .cyl(0.17, 0.14, 1.1, 0, 0.3, 0, 'wall', 'white', 10)
-        .cyl(0.18, 0.18, 0.03, 0, 1.4, 0, 'roof', 'white', 10)
-        .cyl(0.1, 0.07, 0.34, 0, 1.43, 0, 'wall', 'white', 8)
-        .cone(0.09, 0.3, 0, 1.77, 0, 'roof', 'white', 8)
+        .cyl(0.24, 0.22, 0.3, 0, 0, 0, 'wall', 'white', 12)
+        .cyl(0.235, 0.235, 0.025, 0, 0.3, 0, 'roof', 'white', 12)
+        .cyl(0.17, 0.14, 1.1, 0, 0.32, 0, 'wall', 'white', 12)
+        .cyl(0.175, 0.175, 0.02, 0, 0.72, 0, 'fixed', 'stone', 12)
+        .cyl(0.165, 0.165, 0.02, 0, 1.06, 0, 'fixed', 'stone', 12)
+        .cyl(0.14, 0.19, 0.06, 0, 1.4, 0, 'fixed', 'stone', 12)
+        .cyl(0.19, 0.19, 0.03, 0, 1.46, 0, 'roof', 'white', 12)
+        .cyl(0.1, 0.07, 0.3, 0, 1.49, 0, 'wall', 'white', 8)
+        .cone(0.095, 0.34, 0, 1.78, 0, 'roof', 'white', 10)
+        .cyl(0.008, 0.004, 0.12, 0, 2.1, 0, 'fixed', 'gold', 4)
         .build();
     case 'shed': {
       k.box(0.62, 0.2, 0.36, 0, 0, 0);
@@ -375,14 +442,27 @@ export function fabric(kind: Fabric): THREE.BufferGeometry {
           );
       }
       return k.box(0.1, 0.1, 0.1, 0.06, 1.05, 0, 'roof').build();
-    case 'slab':
-      return k
-        .box(0.44, 0.78, 0.17, 0, 0.06, 0)
-        .box(0.46, 0.06, 0.2, 0, 0, 0, 'fixed', 'stone')
+    case 'slab': {
+      k.box(0.44, 0.78, 0.17, 0, 0.06, 0)
+        .box(0.47, 0.06, 0.21, 0, 0, 0, 'fixed', 'stone')
         .box(0.46, 0.03, 0.19, 0, 0.84, 0, 'roof')
-        .box(0.03, 0.8, 0.19, 0.12, 0.06, 0, 'roof')
-        .box(0.1, 0.09, 0.1, -0.1, 0.87, 0, 'fixed', 'metal')
-        .build();
+        .box(0.05, 0.92, 0.2, 0.12, 0.06, 0, 'roof')
+        .box(0.1, 0.07, 0.1, -0.1, 0.87, 0, 'fixed', 'metal')
+        .box(0.05, 0.04, 0.05, 0.03, 0.87, 0.02, 'fixed', 'steel');
+      for (let i = 1; i < 7; i += 1)
+        for (const s of [-1, 1])
+          k.box(0.27, 0.011, 0.045, -0.07, 0.06 + i * 0.115, s * 0.103, 'fixed', 'white').box(
+            0.27,
+            0.03,
+            0.005,
+            -0.07,
+            0.07 + i * 0.115,
+            s * 0.124,
+            'fixed',
+            'steel',
+          );
+      return k.build();
+    }
     case 'garden': {
       k.cyl(0.21, 0.21, 0.014, 0, 0, 0, 'fixed', 'leaf', 10);
       for (const [x, z, r] of [

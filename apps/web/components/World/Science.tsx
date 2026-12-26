@@ -12,7 +12,7 @@ import {
   type Discovery,
   type World,
 } from '@aurion/engine/genesis';
-import { Check, Lock } from 'lucide-react';
+import { Check, Lock } from './icons';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
 

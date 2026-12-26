@@ -7,21 +7,30 @@
 import * as THREE from 'three/webgpu';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import {
+  attribute,
+  cameraPosition,
+  float,
   max,
   mix,
+  normalLocal,
   normalWorld,
   normalize,
+  positionGeometry,
+  positionLocal,
   positionWorld,
+  pow,
   saturate,
+  sin,
   smoothstep,
+  step,
+  transformNormalToView,
   vec3,
   vertexColor,
-  attribute,
 } from 'three/tsl';
 import { Noise3, biomeAt, cellRandom, type Biome, type Planet } from '@aurion/engine/genesis';
 
 import type { Ground } from './ground';
-import { R, rgb, world, type N } from './shared';
+import { R, grainAt, reliefAt, rgb, world, type N } from './shared';
 
 type Species = 'broad' | 'conifer' | 'jungle' | 'acacia' | 'cactus' | 'blossom';
 const SPECIES: readonly Species[] = ['broad', 'conifer', 'jungle', 'acacia', 'cactus', 'blossom'];
@@ -62,11 +71,12 @@ const COVER: Partial<Record<Biome, { density: number; mix: [Species, number][] }
   desert: { density: 1.6, mix: [['cactus', 1]] },
 };
 
-function paint(
+export function paint(
   g: THREE.BufferGeometry,
   color: string,
   leaf: number,
   shade = 0,
+  leafy = shade > 0,
 ): THREE.BufferGeometry {
   const out = g.index ? g.toNonIndexed() : g;
   out.deleteAttribute('uv');
@@ -79,20 +89,22 @@ function paint(
     hi = Math.max(hi, p.getY(i));
   }
   const col = new Float32Array(p.count * 3);
-  const lf = new Float32Array(p.count);
+  // How far it turns in autumn, and whether it is leaves at all.
+  const lf = new Float32Array(p.count * 2);
   for (let i = 0; i < p.count; i += 1) {
     // Darker underneath: the crown stands in its own shade.
     const k = 1 - shade * (1 - (p.getY(i) - lo) / Math.max(1e-3, hi - lo));
     col.set([c.r * k, c.g * k, c.b * k], i * 3);
-    lf[i] = leaf;
+    lf[i * 2] = leaf;
+    lf[i * 2 + 1] = leafy ? 1 : 0;
   }
   out.setAttribute('color', new THREE.BufferAttribute(col, 3));
-  out.setAttribute('leaf', new THREE.BufferAttribute(lf, 1));
+  out.setAttribute('leaf', new THREE.BufferAttribute(lf, 2));
   return out;
 }
 
 /** A crown: a ball pushed about by noise, still smooth. */
-function crown(
+export function crown(
   r: number,
   detail: number,
   seed: number,
@@ -118,8 +130,27 @@ function crown(
   return g;
 }
 
-function model(kind: Species, near: boolean): THREE.BufferGeometry {
-  const d = near ? 1 : 0;
+/** From afar, from the hillside, from among the trees. */
+type Tier = 0 | 1 | 2;
+
+/** One skirt of a fir: boughs hang lower between the tips. */
+function skirt(r: number, h: number, y: number, seg: number, seed: number): THREE.BufferGeometry {
+  const g = new THREE.ConeGeometry(r, h, seg, 1, true);
+  const p = g.getAttribute('position');
+  for (let i = 0; i < p.count; i += 1) {
+    if (p.getY(i) > 0) continue;
+    const a = Math.atan2(p.getZ(i), p.getX(i));
+    const tip = Math.round((a / (Math.PI * 2)) * seg) % 2 === 0;
+    const k = (tip ? 1.12 : 0.74) + Math.sin(a * 3 + seed) * 0.07;
+    p.setXYZ(i, p.getX(i) * k, p.getY(i) - (tip ? 0.035 : -0.02), p.getZ(i) * k);
+  }
+  g.computeVertexNormals();
+  return g.rotateY(seed).translate(0, y, 0);
+}
+
+function model(kind: Species, tier: Tier): THREE.BufferGeometry {
+  const near = tier > 0;
+  const d = tier;
   const trunk = (h: number, r: number, color = '#5d4633') =>
     paint(
       new THREE.CylinderGeometry(r * 0.7, r, h, near ? 5 : 3, 1, true).translate(0, h / 2, 0),
@@ -131,13 +162,18 @@ function model(kind: Species, near: boolean): THREE.BufferGeometry {
     case 'broad':
       parts.push(
         trunk(0.34, 0.045),
-        paint(crown(near ? 0.25 : 0.3, d, 3, 0.92, 0, 0.55, 0), '#76a445', 1, 0.5),
+        paint(crown(near ? 0.25 : 0.3, d, 3, 0.92, 0, 0.55, 0), '#76a445', 1, 0.62),
       );
       if (near)
         parts.push(
           paint(crown(0.2, 1, 5, 0.86, 0.17, 0.43, 0.08), '#66943c', 1, 0.5),
           paint(crown(0.18, 1, 8, 0.86, -0.15, 0.42, 0.1), '#6c9b40', 1, 0.5),
           paint(crown(0.17, 1, 6, 0.86, -0.02, 0.4, -0.17), '#5d8a37', 1, 0.5),
+        );
+      if (tier === 2)
+        parts.push(
+          paint(crown(0.13, 1, 12, 0.9, 0.09, 0.72, -0.06), '#82b04e', 1, 0.4),
+          paint(crown(0.12, 1, 14, 0.9, -0.12, 0.66, 0.04), '#7aa94a', 1, 0.4),
         );
       break;
     case 'blossom':
@@ -182,48 +218,91 @@ function model(kind: Species, near: boolean): THREE.BufferGeometry {
         );
       break;
     case 'conifer': {
-      const seg = near ? 9 : 5;
-      parts.push(trunk(0.2, 0.04, '#4f3d2f'));
+      parts.push(trunk(0.24, 0.036, '#4f3d2f'));
+      if (tier === 2) {
+        for (let k = 0; k < 6; k += 1) {
+          const f = k / 6;
+          const g = skirt(0.29 * (1 - f) + 0.045, 0.26 - f * 0.06, 0.26 + k * 0.135, 14, k * 1.7);
+          parts.push(paint(g, k % 2 ? '#3f6f4c' : '#345f43', 0, 0.6));
+        }
+        break;
+      }
       const tiers = near ? 3 : 1;
       for (let k = 0; k < tiers; k += 1) {
         const f = near ? k / 3 : 0;
-        const g = new THREE.ConeGeometry(
-          near ? 0.27 - f * 0.17 : 0.24,
-          near ? 0.42 : 0.86,
-          seg,
-          1,
-          true,
-        ).translate(0, near ? 0.36 + k * 0.24 : 0.56, 0);
-        parts.push(paint(g, k % 2 ? '#3f6f4c' : '#376345', 0, 0.45));
+        const g = near
+          ? skirt(0.27 - f * 0.17, 0.42, 0.36 + k * 0.24, 10, k * 1.3)
+          : new THREE.ConeGeometry(0.24, 0.86, 5, 1, true).translate(0, 0.56, 0);
+        parts.push(paint(g, k % 2 ? '#3f6f4c' : '#376345', 0, 0.5));
       }
     }
   }
   return mergeGeometries(parts, false)!;
 }
 
-/** One material for every tree: seasons, snow and night come from the shader. */
-export function foliageMaterial(): THREE.MeshStandardNodeMaterial {
+/** One material for every tree: seasons, snow and night come from the shader.
+ *  `fancy` adds what is worth it from close by: ragged leaves, wind, light
+ *  through the crown. */
+export function foliageMaterial(fancy = false): THREE.MeshStandardNodeMaterial {
   const m = new THREE.MeshStandardNodeMaterial({ roughness: 0.88, metalness: 0 });
   const up = normalize(positionWorld) as N;
-  const leaf = attribute('leaf', 'float') as unknown as N;
+  const leaf = attribute('leaf', 'vec2') as unknown as N;
   let c = vertexColor().rgb as unknown as N;
   const autumn = saturate(world.season.mul(up.y).negate().mul(2.1));
-  c = mix(c, vec3(0.86, 0.42, 0.12), leaf.mul(autumn).mul(0.78)) as N;
+  c = mix(c, vec3(0.86, 0.42, 0.12), leaf.x.mul(autumn).mul(0.78)) as N;
   const spring = saturate(world.season.mul(up.y).mul(1.6));
-  c = mix(c, c.mul(vec3(1.12, 1.18, 0.86)), leaf.mul(spring)) as N;
+  c = mix(c, c.mul(vec3(1.12, 1.18, 0.86)), leaf.x.mul(spring)) as N;
   const lat = up.y.abs();
   const cold = smoothstep(0.84, 0.94, lat.sub(world.season.mul(up.y).mul(0.13)));
   const capped = smoothstep(0.15, 0.6, normalWorld.dot(up)).mul(cold);
+  if (fancy) {
+    const at = positionWorld as unknown as N;
+    const eye = cameraPosition.sub(positionWorld);
+    const near = smoothstep(70, 28, eye.length());
+    const leaves = grainAt(at, normalWorld as unknown as N, 1.7);
+    const sprigs = grainAt(at, normalWorld as unknown as N, 5.2);
+    // Clumps of leaves: lit tips, dark gaps.
+    const depth = mix(float(0.55), float(1.42), leaves.x).mul(
+      mix(float(0.74), float(1.24), sprigs.y),
+    );
+    c = c.mul(mix(float(1), depth, leaf.y)) as N;
+    // The outline breaks up into leaves instead of ending in a clean curve.
+    const rim = float(1).sub(saturate((normalWorld as unknown as N).dot(normalize(eye)).abs()));
+    const gap = smoothstep(0.42, 0.95, rim).mul(0.62).mul(near).mul(leaf.y);
+    m.opacityNode = step(gap, sprigs.x.mul(0.6).add(leaves.y.mul(0.4)));
+    m.alphaTest = 0.5;
+    const bump = reliefAt(at, normalWorld as unknown as N, 2.4)
+      .mul(leaf.y)
+      .mul(1.5);
+    m.normalNode = transformNormalToView(normalize((normalLocal as unknown as N).sub(bump)));
+    // Wind: gusts travel over the woods, and only the tops give way.
+    const gust = sin(
+      positionLocal.x.mul(0.7).add(positionLocal.z.mul(0.5)).add(world.time.mul(1.3)),
+    )
+      .mul(0.6)
+      .add(sin(positionLocal.y.mul(1.9).add(world.time.mul(2.7))).mul(0.4));
+    const give = positionGeometry.y.mul(positionGeometry.y).mul(0.05);
+    m.positionNode = positionLocal.add(vec3(0.7, 0.1, 0.6).mul(gust.mul(give)));
+    // Sun behind a crown shines through it.
+    const behind = pow(saturate(normalize(eye).negate().dot(world.sun)), 2.5);
+    c = mix(c, rgb(0xf2f6fb), capped.mul(0.92)) as N;
+    m.colorNode = c;
+    m.emissiveNode = c
+      .mul(vec3(1.15, 1.1, 0.6))
+      .mul(behind.mul(0.32).add(0.05))
+      .mul(max(world.sun.dot(up), 0).add(smoothstep(-0.05, 0.1, world.sun.dot(up)).mul(0.25)));
+    return m;
+  }
   c = mix(c, rgb(0xf2f6fb), capped.mul(0.92)) as N;
   // Light comes through leaves: never quite black on the shady side.
   m.colorNode = c;
   m.emissiveNode = c.mul(0.055).mul(max(world.sun.dot(up), 0));
-  m.opacity = 1;
   return m;
 }
 
 export type Flora = {
   group: THREE.Group;
+  material: THREE.Material;
   /** Clear trees round built cells: cell → share of the cell taken (0..1). */
   setClearings(cells: ReadonlyMap<number, number>): void;
   /** Points of the roads through each cell: trees keep off them. */
@@ -243,7 +322,7 @@ type Stand = {
   /** Distance of each tree from its cell's centre, as a share of the cell. */
   away: Float32Array;
   center: THREE.Vector3;
-  near: boolean;
+  tier: Tier;
 };
 
 export async function buildFlora(
@@ -254,10 +333,10 @@ export async function buildFlora(
   tick: () => Promise<void>,
 ): Promise<Flora> {
   const { grid, terrain } = planet;
-  const material = foliageMaterial();
+  const material = foliageMaterial(density > 0.5);
   const geometry = new Map<string, THREE.BufferGeometry>();
   for (const s of SPECIES)
-    for (const near of [true, false]) geometry.set(`${s}${near}`, model(s, near));
+    for (const tier of [0, 1, 2] as const) geometry.set(`${s}${tier}`, model(s, tier));
   const clump = new Noise3(terrain.seed ^ 0x9d2c5680);
 
   type Pile = { m: number[]; c: number[]; cell: number[]; away: number[] };
@@ -350,11 +429,7 @@ export async function buildFlora(
     const [patch, species] = key.split('|') as [string, Species];
     const n = pile.cell.length;
     // Never a lone instance: the renderer can misplace those.
-    const mesh = new THREE.InstancedMesh(
-      geometry.get(`${species}false`)!,
-      material,
-      Math.max(2, n),
-    );
+    const mesh = new THREE.InstancedMesh(geometry.get(`${species}0`)!, material, Math.max(2, n));
     mesh.instanceColor = new THREE.InstancedBufferAttribute(
       new Float32Array(Math.max(2, n) * 3),
       3,
@@ -371,7 +446,7 @@ export async function buildFlora(
       cells: Uint16Array.from(pile.cell),
       away: Float32Array.from(pile.away),
       center: patchCenters[Number(patch)]!,
-      near: false,
+      tier: 0,
     });
   }
 
@@ -404,6 +479,7 @@ export async function buildFlora(
 
   return {
     group,
+    material,
     count,
     setClearings(cells) {
       const changed = new Set<number>();
@@ -429,10 +505,11 @@ export async function buildFlora(
         const a = Math.acos(Math.min(1, s.center.dot(eye)));
         s.mesh.visible = s.mesh.count > 0 && a < horizon;
         if (!s.mesh.visible) continue;
-        const near = altitude < 75 && a < 0.62;
-        if (near !== s.near) {
-          s.near = near;
-          s.mesh.geometry = geometry.get(`${s.species}${near}`)!;
+        const tier: Tier =
+          density > 0.5 && altitude < 36 && a < 0.36 ? 2 : altitude < 75 && a < 0.62 ? 1 : 0;
+        if (tier !== s.tier) {
+          s.tier = tier;
+          s.mesh.geometry = geometry.get(`${s.species}${tier}`)!;
         }
         s.mesh.castShadow = altitude < 150 && a < 0.7;
       }

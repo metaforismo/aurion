@@ -21,8 +21,10 @@ import {
   step,
   uv,
   vec2,
+  vec3,
   vertexColor,
   floor,
+  fwidth,
 } from 'three/tsl';
 import {
   cellRandom,
@@ -45,7 +47,7 @@ import {
   type Fabric,
 } from './architecture';
 import type { Ground } from './ground';
-import { R, dayAt, grainAt, rgb, world as uniforms, type N } from './shared';
+import { R, dayAt, grainAt, mirrored, rgb, world as uniforms, type N } from './shared';
 
 const Y = new THREE.Vector3(0, 1, 0);
 
@@ -242,42 +244,123 @@ function buildingMaterial(): THREE.MeshStandardNodeMaterial {
   const lit = wall.w;
   const base = vertexColor().rgb as unknown as N;
 
-  // Windows: a grid of bays and floors on walls, never on flat faces.
-  const cell = floor(uv()) as unknown as N;
-  const f = fract(uv()) as unknown as N;
-  const open = step(-1, uv().y)
-    .mul(step(0.24, f.x))
-    .mul(step(f.x, 0.76))
-    .mul(step(0.3, f.y))
-    .mul(step(f.y, 0.78))
-    .mul(isWall)
-    .add(step(-1, uv().y).mul(step(0.1, f.x)).mul(step(0.16, f.y)).mul(isGlass)) as unknown as N;
+  // Every facade is drawn from its bays and floors (`uv`), and turns into its
+  // own average once they are too small to see, so far towns do not flicker.
+  const at = uv() as unknown as N;
+  const cell = floor(at) as unknown as N;
+  const f = fract(at) as unknown as N;
+  const blur = max(fwidth(at.x), fwidth(at.y)).clamp(0.004, 1) as unknown as N;
+  const seen = smoothstep(0.75, 0.3, blur) as unknown as N;
+  const side = step(-1, at.y).mul(max(isWall, isGlass)) as unknown as N;
   const hash = fract(
     sin(cell.x.mul(12.9898).add(cell.y.mul(78.233)).add(roof.w.mul(437.1))).mul(43758.5453),
   ) as unknown as N;
+  const own = fract(roof.w.mul(91.7)) as unknown as N;
+  const node = (v: N | number) => (typeof v === 'number' ? float(v) : v) as N;
+  const band = (v: N, lo: N | number, hi: N | number) =>
+    smoothstep(node(lo).sub(blur), node(lo).add(blur), v).mul(
+      smoothstep(node(hi).add(blur), node(hi).sub(blur), v),
+    ) as unknown as N;
+  // Homes have small windows with shutters; the rest builds in one of three
+  // manners: punched openings, long strips, tall bays.
+  const home = step(150, at.x) as unknown as N;
+  const strip = step(0.66, own).mul(float(1).sub(home)) as unknown as N;
+  const tallBay = step(0.33, own).mul(step(own, 0.66)).mul(float(1).sub(home)) as unknown as N;
+  const half = float(0.25)
+    .add(strip.mul(0.22))
+    .sub(tallBay.mul(0.05))
+    .sub(home.mul(0.07))
+    .add(isGlass.mul(0.2)) as unknown as N;
+  const sill = float(0.3).sub(tallBay.mul(0.14)).sub(isGlass.mul(0.2)).add(home.mul(0.06)) as N;
+  const head = float(0.78).add(tallBay.mul(0.08)).add(isGlass.mul(0.18)) as unknown as N;
+  const pane = band(f.x, float(0.5).sub(half) as N, float(0.5).add(half) as N)
+    .mul(band(f.y, sill, head))
+    .mul(side) as unknown as N;
+  const frame = band(f.x, float(0.44).sub(half) as N, float(0.56).add(half) as N)
+    .mul(band(f.y, sill.sub(0.07) as N, head.add(0.06) as N))
+    .mul(side)
+    .mul(float(1).sub(pane)) as unknown as N;
+  // The street floor of the bigger buildings: shop windows under awnings.
+  const street = step(at.y, 1)
+    .mul(side)
+    .mul(float(1).sub(home))
+    .mul(float(1).sub(isGlass)) as unknown as N;
+  const shop = band(f.x, 0.07, 0.93)
+    .mul(band(f.y, 0.08, 0.66))
+    .mul(street) as unknown as N;
+  const awning = band(f.x, 0.03, 0.97)
+    .mul(band(f.y, 0.68, 0.88))
+    .mul(street)
+    .mul(step(0.45, hash)) as unknown as N;
+  const average = half.mul(2).mul(head.sub(sill)).mul(side) as unknown as N;
+  const open = mix(average, mix(pane, shop, street), seen) as unknown as N;
   const awake = step(hash, 0.62).mul(lit);
 
+  const slab = smoothstep(0.075, 0.02, f.y).mul(side).mul(seen).mul(float(1).sub(isGlass));
   let c = mix(base, wall.rgb, isWall) as N;
   c = mix(c, roof.rgb, isRoof) as N;
-  // Soot and sun: walls darken towards the ground.
+  // Pitched roofs are laid in courses of tiles; flat ones keep their gravel.
+  const lean = normalWorld.dot(up) as unknown as N;
+  const pitched = step(0.2, lean).mul(step(lean, 0.93)).mul(isRoof);
+  const height = positionWorld.length().mul(46);
+  const course = fract(height).sub(0.5).abs().mul(2);
+  const tiles = mix(
+    float(1),
+    mix(float(0.72), float(1.1), course),
+    smoothstep(0.7, 0.25, fwidth(height)),
+  );
+  c = c.mul(mix(float(1), tiles, pitched)) as N;
+  // Weather, and the shade that gathers at the foot of a wall.
   const grime = grainAt(positionWorld as unknown as N, up, 0.6);
-  c = c.mul(mix(float(0.86), float(1.08), grime.x)) as N;
+  const gravel = grainAt(positionWorld as unknown as N, up, 3.4);
+  c = c
+    .mul(mix(float(0.86), float(1.08), grime.x))
+    .mul(mix(float(0.9), float(1.08), gravel.y)) as N;
+  const foot = smoothstep(0, 1.6, at.y).mul(0.34).add(0.66);
+  c = c.mul(mix(float(1), foot, side.mul(float(1).sub(isGlass)))) as N;
+  c = mix(c, c.mul(0.66), slab) as N;
+  c = mix(c, mix(c.mul(1.16), rgb(0x3e4a52), step(0.5, own).mul(0.6)), frame.mul(seen)) as N;
+  // Shutters beside the windows of homes, in the colour of the roof.
+  const shutter = band(f.x, 0.17, 0.83)
+    .mul(band(f.y, sill, head))
+    .mul(float(1).sub(pane))
+    .mul(home)
+    .mul(side)
+    .mul(seen);
+  c = mix(c, roof.rgb.mul(0.8), shutter) as N;
   c = mix(
     c,
-    mix(rgb(0x34485c), mix(rgb(0x3f7f9e), rgb(0x9ad4e6), hash.mul(0.7)), isGlass),
-    open.mul(mix(float(0.78), float(1), isGlass)),
+    mix(roof.rgb, vec3(0.93, 0.9, 0.84), step(0.5, fract(f.x.mul(4)))),
+    awning.mul(seen),
   ) as N;
+  // Glass is dark and cool; what it shows is the sky (see below).
+  const glass = mix(rgb(0x1d2c3a), rgb(0x2d5a70), max(isGlass, hash.mul(0.6)));
+  c = mix(c, glass, open.mul(mix(float(0.92), float(1), isGlass))) as N;
   c = mix(c, rgb(0x2f9fb4), isWater) as N;
   // Winter whitens the roofs with the woods.
-  const flat = smoothstep(0.25, 0.75, normalWorld.dot(up));
+  const flat = smoothstep(0.25, 0.75, lean);
   const cold = smoothstep(0.84, 0.94, up.y.abs().sub(uniforms.season.mul(up.y).mul(0.13)));
   c = mix(c, rgb(0xf4f8fc), flat.mul(cold).mul(0.9)) as N;
   m.colorNode = c;
-  const glow = mix(rgb(0xff8a26), rgb(0xffbe66), hash);
-  const lamps = glow.mul(open).mul(awake).mul(night).mul(1.35);
+  // Rooms differ: lamp or screen, curtain half drawn, brighter by the ceiling.
+  const glow = mix(rgb(0xff8a26), rgb(0xffcf8a), hash);
+  const room = mix(float(1), smoothstep(0.1, 0.8, f.y).mul(0.7).add(0.5), seen);
+  const lamps = glow
+    .mul(open)
+    .mul(mix(float(0.62), awake, seen))
+    .mul(lit)
+    .mul(room)
+    .mul(night);
   const beacon = base.mul(isLight).mul(night.mul(2.4).add(0.18)).mul(lit.mul(0.92).add(0.08));
-  m.emissiveNode = lamps.add(beacon).mul(float(1).sub(uniforms.lens.mul(0.6)));
-  m.roughnessNode = mix(mix(float(0.86), float(0.5), isRoof), float(0.16), max(open, isWater));
+  const shine = mirrored(normalWorld as unknown as N, 0.2)
+    .mul(max(open.mul(mix(float(0.75), float(1), isGlass)), isWater.mul(0.6)))
+    .mul(mix(float(1), float(0.72).add(hash.mul(0.4)), seen));
+  m.emissiveNode = lamps
+    .mul(1.35)
+    .add(beacon)
+    .add(shine.mul(0.62))
+    .mul(float(1).sub(uniforms.lens.mul(0.6)));
+  m.roughnessNode = mix(mix(float(0.86), float(0.62), isRoof), float(0.16), max(open, isWater));
   return m;
 }
 
@@ -325,6 +408,13 @@ function groundMaterial(): THREE.MeshStandardNodeMaterial {
     .sub(0.5)
     .abs();
   const lane = max(smoothstep(0.115, 0.085, a), smoothstep(0.095, 0.07, b)) as unknown as N;
+  const kerb = max(smoothstep(0.15, 0.13, a), smoothstep(0.124, 0.108, b)).mul(
+    float(1).sub(lane),
+  ) as unknown as N;
+  const dash = max(
+    smoothstep(0.011, 0.006, a).mul(step(0.5, fract(p.y.mul(3.2)))),
+    smoothstep(0.009, 0.005, b).mul(step(0.5, fract(p.x.mul(3.2)))),
+  ) as unknown as N;
   const plaza = smoothstep(1.1, 1.0, p.length());
   const garden = step(0.62, grainAt(positionWorld as unknown as N, up, 0.12).y);
   let paving = mix(
@@ -332,7 +422,14 @@ function groundMaterial(): THREE.MeshStandardNodeMaterial {
     rgb(0x5d5f66),
     lane.mul(0.9),
   ) as N;
-  paving = mix(paving, rgb(0xd9cdb2), plaza) as N;
+  paving = mix(paving, rgb(0xd8cfbd), kerb.mul(0.7)) as N;
+  paving = mix(paving, rgb(0xe9e2d2), dash.mul(0.75)) as N;
+  // Flagstones round the Lantern.
+  const flags = max(
+    smoothstep(0.44, 0.5, fract(p.x.mul(5)).sub(0.5).abs()),
+    smoothstep(0.44, 0.5, fract(p.y.mul(5)).sub(0.5).abs()),
+  );
+  paving = mix(paving, rgb(0xd9cdb2).mul(float(1).sub(flags.mul(0.22))), plaza) as N;
 
   // Fields: strips of different crops, ploughed in different directions.
   const q = vec2(

@@ -29,7 +29,18 @@ import {
 import { icosphere, type Planet } from '@aurion/engine/genesis';
 
 import { makeGround, type Ground } from './ground';
-import { R, RELIEF, dayAt, grainAt, radiusAt, rgb, world, type N } from './shared';
+import {
+  R,
+  RELIEF,
+  dayAt,
+  grainAt,
+  mirrored,
+  radiusAt,
+  reliefAt,
+  rgb,
+  world,
+  type N,
+} from './shared';
 
 const PATCH_LEVEL = 1; // 80 faces
 
@@ -181,8 +192,8 @@ export async function buildLand(
   }
   const ashStart = Float32Array.from({ length: n }, (_, i) => climate[i * 4 + 3]!);
 
-  const material = landMaterial();
-  const sea = seaMaterial();
+  const material = landMaterial(level > 6);
+  const sea = seaMaterial(level > 6);
   const group = new THREE.Group();
   const patches: Land['patches'] = [];
   const per = faces.length / (20 * 4 ** PATCH_LEVEL);
@@ -282,7 +293,7 @@ export function seasonalWarmth(warmth: N, up: N): N {
   return warmth.add(world.season.mul(up.y).mul(0.24)) as N;
 }
 
-function landMaterial(): THREE.MeshStandardNodeMaterial {
+function landMaterial(fancy: boolean): THREE.MeshStandardNodeMaterial {
   const m = new THREE.MeshStandardNodeMaterial({ roughness: 0.94, metalness: 0 });
   const climate = attribute('climate', 'vec4') as unknown as N;
   const lens = attribute('lens', 'vec4') as unknown as N;
@@ -353,6 +364,24 @@ function landMaterial(): THREE.MeshStandardNodeMaterial {
   const grey = base.dot(vec3(0.3, 0.55, 0.15));
   base = mix(base, mix(vec3(grey).mul(0.5), lens.rgb, lens.a.mul(0.82)), world.lens) as N;
 
+  if (fancy) {
+    // From close by: turf, stones and the small shadows between them.
+    const near = smoothstep(62, 22, cameraPosition.sub(positionWorld).length());
+    const turf = grainAt(positionLocal as N, up, 3.1);
+    base = base.mul(
+      mix(float(1), mix(float(0.66), float(1.3), turf.x), near.mul(float(1).sub(snow.mul(0.7)))),
+    ) as N;
+    const broad = reliefAt(positionLocal as N, up, 0.21);
+    const small = reliefAt(positionLocal as N, up, 0.85);
+    const tiny = reliefAt(positionLocal as N, up, 3.1);
+    const rough = slope.mul(1.1).add(0.42).add(ash.mul(0.4)).sub(snow.mul(0.25));
+    const tilt = broad
+      .mul(0.75)
+      .add(small.mul(0.55))
+      .add(tiny.mul(near).mul(0.5))
+      .mul(rough) as unknown as N;
+    m.normalNode = transformNormalToView(normalize((normalLocal as N).sub(tilt)));
+  }
   m.colorNode = base.mul(cloudShade(up));
   const pulse = sin(world.time.mul(0.7).add(g.x.mul(30)))
     .mul(0.5)
@@ -376,7 +405,7 @@ function cloudShade(up: N): N {
   return shade ? shade(up) : (float(1) as unknown as N);
 }
 
-function seaMaterial(): THREE.MeshStandardNodeMaterial {
+function seaMaterial(fancy: boolean): THREE.MeshStandardNodeMaterial {
   const m = new THREE.MeshStandardNodeMaterial({ transparent: true, metalness: 0 });
   const climate = attribute('climate', 'vec4') as unknown as N;
   const lens = attribute('lens', 'vec4') as unknown as N;
@@ -422,8 +451,32 @@ function seaMaterial(): THREE.MeshStandardNodeMaterial {
   m.colorNode = c.mul(cloudShade(up));
   m.opacityNode = max(smoothstep(-0.012, 0.03, climate.x.negate()), floes);
   m.roughnessNode = mix(float(0.3).add(quick.y.mul(0.2)), float(0.8), max(floes, foam));
-  // Ripples: tilt the normal by the noise's difference.
-  const tilt = vec3(quick.x.sub(0.5), slow.y.sub(0.5), quick.y.sub(0.5)).mul(0.22);
-  m.normalNode = transformNormalToView(normalize((normalLocal as N).add(tilt)));
+  if (!fancy) {
+    // Ripples: tilt the normal by the noise's difference.
+    const tilt = vec3(quick.x.sub(0.5), slow.y.sub(0.5), quick.y.sub(0.5)).mul(0.22);
+    m.normalNode = transformNormalToView(normalize((normalLocal as N).add(tilt)));
+    return m;
+  }
+  // Swell, waves and ripples, each going its own way.
+  const t = world.time;
+  const calm = float(1).sub(floes);
+  const swell = reliefAt(positionLocal.add(vec3(t.mul(0.2), 0, t.mul(0.12))) as N, up, 0.07);
+  const waves = reliefAt(positionLocal.sub(vec3(t.mul(0.16), t.mul(0.1), 0)) as N, up, 0.31);
+  const ripples = reliefAt(positionLocal.add(vec3(0, t.mul(0.12), t.mul(0.15))) as N, up, 1.3);
+  const lift = swell.mul(0.16).add(waves.mul(0.2)).add(ripples.mul(0.16)).mul(calm);
+  const face = normalize((normalLocal as N).sub(lift)) as N;
+  m.normalNode = transformNormalToView(face);
+  m.roughnessNode = mix(float(0.24), float(0.85), max(floes, foam));
+  // Light nets on the sand where the water is thin.
+  const net = smoothstep(0.09, 0, abs(waves.x.add(ripples.z.mul(0.5))));
+  const thin = smoothstep(0.07, 0.01, depth).mul(smoothstep(0, 0.006, depth));
+  m.colorNode = c
+    .add(vec3(0.5, 0.75, 0.6).mul(net).mul(thin).mul(0.35))
+    .mul(cloudShade(up)) as unknown as THREE.Node;
+  m.emissiveNode = mirrored(face, 0.03)
+    .mul(0.5)
+    .mul(calm)
+    .mul(float(1).sub(foam))
+    .mul(float(1).sub(world.lens.mul(0.8))) as unknown as THREE.Node;
   return m;
 }

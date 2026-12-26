@@ -70,7 +70,10 @@ export default function Stage({
         onProgress: (p) => !gone && callbacks.current.onProgress(p),
       });
       made = r;
-      r.onDeviceLost = () => callbacks.current.onLost();
+      r.onDeviceLost = (why) => {
+        console.error('[world] graphics device lost', why);
+        callbacks.current.onLost();
+      };
       const home = new THREE.Vector3().fromArray(planet.grid.centers, planet.starts[0]! * 3);
       r.view.jump(home, r.software ? 46 : 150);
       // A story opens in the last hour of the night, with one lamp lit.
@@ -86,7 +89,11 @@ export default function Stage({
           // Come down to the lamp.
           r.view.flyTo(home, 46);
         })
-        .catch(() => !gone && callbacks.current.onLost());
+        .catch((e: unknown) => {
+          if (gone) return;
+          console.error('[world] the planet could not be drawn', e);
+          callbacks.current.onLost();
+        });
       watch = new ResizeObserver(() => !gone && r.resize());
       watch.observe(canvas);
     };

@@ -29,7 +29,7 @@ import {
   type Planet,
   type World,
 } from '@aurion/engine/genesis';
-import { ArrowUpRight, Clock, Coins, Package, Route, Ship, Train, Trash2 } from 'lucide-react';
+import { ArrowUpRight, Clock, Coins, Package, Route, Ship, Train, Trash2 } from './icons';
 import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useState } from 'react';
 

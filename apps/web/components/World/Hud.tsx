@@ -32,7 +32,7 @@ import {
   Volume2,
   VolumeX,
   X,
-} from 'lucide-react';
+} from './icons';
 import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 

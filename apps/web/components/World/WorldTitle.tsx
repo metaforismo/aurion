@@ -14,7 +14,7 @@ import {
   Trophy,
   Volume2,
   VolumeX,
-} from 'lucide-react';
+} from './icons';
 import dynamic from 'next/dynamic';
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';

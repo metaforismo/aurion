@@ -12,6 +12,7 @@
 // This module is DOM/WebGL only — it must be imported dynamically from a
 // client component.
 
+import '../three-instancing';
 import * as THREE from 'three/webgpu';
 import {
   cameraPosition,

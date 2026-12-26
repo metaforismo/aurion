@@ -1,6 +1,7 @@
 // Little portraits of every vocation, drawn once from the same models that
 // stand on the planet.
 import { DISTRICT_KINDS, type DistrictKind } from '@aurion/engine/genesis';
+import '../three-instancing';
 import * as THREE from 'three/webgpu';
 
 import { ROLE, blades, fabric, landmark, rocket, turbines } from './architecture';

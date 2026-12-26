@@ -3,7 +3,23 @@
 //
 // DOM/WebGL only.
 import * as THREE from 'three/webgpu';
-import { smoothstep, texture, uniform, vec2, vec3, type ShaderNodeObject } from 'three/tsl';
+import {
+  cameraPosition,
+  float,
+  fract,
+  mix,
+  normalize,
+  positionWorld,
+  pow,
+  reflect,
+  saturate,
+  smoothstep,
+  texture,
+  uniform,
+  vec2,
+  vec3,
+  type ShaderNodeObject,
+} from 'three/tsl';
 import { randomFrom } from '@aurion/engine/genesis';
 
 /** Radius of the sea, in scene units. A cell is about 8 units across. */
@@ -94,6 +110,80 @@ export function grainAt(p: N, n: N, scale: number): N {
     .add(texture(tex, vec2(q.z, q.x)).mul(w.y))
     .add(texture(tex, vec2(q.x, q.y)).mul(w.z))
     .div(s) as N;
+}
+
+/** The slopes of the grain, for surfaces that must catch the light unevenly. */
+let slopeTexture: THREE.DataTexture | null = null;
+function slopes(): THREE.DataTexture {
+  if (slopeTexture) return slopeTexture;
+  const src = grain().image.data as Uint8Array;
+  const S = 256;
+  const data = new Uint8Array(S * S * 4);
+  const h = (x: number, y: number) => src[(((y + S) % S) * S + ((x + S) % S)) * 4]!;
+  for (let y = 0; y < S; y += 1) {
+    for (let x = 0; x < S; x += 1) {
+      const i = (y * S + x) * 4;
+      data[i] = Math.max(0, Math.min(255, 128 + (h(x + 1, y) - h(x - 1, y)) * 3.2));
+      data[i + 1] = Math.max(0, Math.min(255, 128 + (h(x, y + 1) - h(x, y - 1)) * 3.2));
+      data[i + 3] = 255;
+    }
+  }
+  const t = new THREE.DataTexture(data, S, S);
+  t.wrapS = THREE.RepeatWrapping;
+  t.wrapT = THREE.RepeatWrapping;
+  t.magFilter = THREE.LinearFilter;
+  t.minFilter = THREE.LinearMipmapLinearFilter;
+  t.generateMipmaps = true;
+  t.anisotropy = 4;
+  t.needsUpdate = true;
+  slopeTexture = t;
+  return t;
+}
+
+/** How a surface tilts at a point: take it away from the normal. */
+export function reliefAt(p: N, n: N, scale: number): N {
+  const w = n.abs().pow(4);
+  const s = w.x.add(w.y).add(w.z);
+  const tex = slopes();
+  const q = p.mul(scale);
+  const a = texture(tex, vec2(q.y, q.z)).rg.sub(0.502);
+  const b = texture(tex, vec2(q.z, q.x)).rg.sub(0.502);
+  const c = texture(tex, vec2(q.x, q.y)).rg.sub(0.502);
+  return vec3(
+    b.y.mul(w.y).add(c.x.mul(w.z)),
+    a.x.mul(w.x).add(c.y.mul(w.z)),
+    a.y.mul(w.x).add(b.x.mul(w.y)),
+  )
+    .div(s)
+    .mul(2) as unknown as N;
+}
+
+/** What a shiny surface sees: sky, a low bright horizon, drifting cloud, the
+ *  ground below. Already dimmed by night and by looking straight at it. */
+export function mirrored(normal: N, least = 0.12): N {
+  const up = normalize(positionWorld) as N;
+  const view = normalize(cameraPosition.sub(positionWorld)) as N;
+  const r = reflect(view.negate(), normal) as N;
+  const lift = r.dot(up);
+  const s = up.dot(world.sun);
+  const day = smoothstep(-0.12, 0.2, s);
+  const ember = smoothstep(-0.2, 0.02, s).mul(smoothstep(0.32, 0.05, s));
+  let sky = mix(vec3(0.74, 0.88, 1), vec3(0.2, 0.44, 0.86), smoothstep(0, 0.75, lift)) as N;
+  const puff = texture(
+    grain(),
+    vec2(fract(r.x.mul(0.35).add(world.drift.mul(20))), r.z.mul(0.35)),
+  ).r;
+  sky = mix(sky, vec3(1), smoothstep(0.52, 0.72, puff).mul(0.6)) as N;
+  sky = mix(sky, vec3(1, 0.62, 0.36), ember.mul(0.75)) as N;
+  const land = vec3(0.16, 0.2, 0.17);
+  const seen = mix(land, sky, smoothstep(-0.18, 0.06, lift));
+  const edge = pow(saturate(float(1).sub(normal.dot(view))), 4);
+  // The sun itself, small and hot.
+  const sun = pow(saturate(r.dot(world.sun)), 420).mul(9);
+  return seen
+    .add(vec3(1, 0.9, 0.7).mul(sun))
+    .mul(edge.mul(1 - least).add(least))
+    .mul(day.mul(0.97).add(0.03)) as unknown as N;
 }
 
 /** 1 where the sun is up over a point of the globe, 0 at night, soft between. */

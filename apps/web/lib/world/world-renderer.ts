@@ -2,9 +2,23 @@
 // the frame loop, and turns the state of the world into what stands on it.
 //
 // DOM/WebGL only — import it dynamically from a client component.
+import '../three-instancing';
 import * as THREE from 'three/webgpu';
-import { fog, mix, normalize, pass, positionWorld, smoothstep, uniform, vec3 } from 'three/tsl';
+import {
+  float,
+  fog,
+  mix,
+  normalWorld,
+  normalize,
+  pass,
+  positionWorld,
+  renderOutput,
+  smoothstep,
+  uniform,
+  vec3,
+} from 'three/tsl';
 import { bloom } from 'three/addons/tsl/display/BloomNode.js';
+import { ao } from 'three/addons/tsl/display/GTAONode.js';
 import { buildGrid, cellAt, season, type Planet, type World } from '@aurion/engine/genesis';
 
 import { isSoftwareRenderer } from '../globe/planet-renderer';
@@ -14,8 +28,10 @@ import { buildLand, hazeColor, hazeFactor, type Land } from './land';
 import { buildNetwork, type Network } from './network';
 import { buildOverlay, type Overlay } from './overlay';
 import { buildSettlements, type Settlements } from './settle';
-import { R, world } from './shared';
+import { facingFromDepth, grade } from './post';
+import { R, world, type N } from './shared';
 import { buildSky, type Sky } from './sky';
+import { buildUndergrowth, type Undergrowth } from './undergrowth';
 import { buildRivers, type Rivers } from './water';
 
 export type Quality = 'low' | 'medium' | 'high';
@@ -43,15 +59,19 @@ export class WorldRenderer {
   private readonly renderer: THREE.WebGPURenderer;
   readonly scene = new THREE.Scene();
   private post: THREE.PostProcessing | null = null;
+  /** Size of the picture in real pixels. */
+  private readonly pixels = uniform(new THREE.Vector2(1, 1));
   private readonly sun = new THREE.DirectionalLight(0xfff1da, 3.5);
   private land!: Land;
   private sky!: Sky;
   private flora!: Flora;
+  private undergrowth: Undergrowth | null = null;
   private rivers!: Rivers;
   private towns!: Settlements;
   private ways!: Network;
   overlay!: Overlay;
   private healed = -1;
+  private builtOver = '';
   private raf = 0;
   private last = 0;
   private cost = 0;
@@ -84,7 +104,7 @@ export class WorldRenderer {
       if (!this.disposed) this.onDeviceLost?.(String(info?.message ?? 'device lost'));
     };
     this.renderer.toneMapping = THREE.NeutralToneMapping;
-    this.renderer.toneMappingExposure = 1.05;
+    this.renderer.toneMappingExposure = 1.12;
     this.renderer.shadowMap.enabled = this.quality !== 'low';
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.view.offsetX = opts.offsetX ?? 0;
@@ -110,8 +130,18 @@ export class WorldRenderer {
     shadow.mapSize.setScalar(this.quality === 'high' ? 3072 : 1536);
     shadow.camera.near = 20;
     shadow.camera.far = 420;
-    // Night is dark blue, not black: the player still has to work there.
-    this.scene.add(new THREE.AmbientLight(0x7d9be0, 0.78));
+    // The rest of the light: blue from the sky, warm from the ground, and at
+    // night a dark blue rather than black, for the player still works there.
+    const fill = new THREE.AmbientLight(0x7d9be0, 0.78);
+    const facing = normalWorld.dot(normalize(positionWorld)).mul(0.5).add(0.5);
+    const sky = mix(vec3(0.4, 0.36, 0.28), vec3(0.42, 0.56, 0.86), facing);
+    const night = vec3(0.16, 0.25, 0.57).mul(facing.mul(0.5).add(0.6));
+    (fill as THREE.AmbientLight & { colorNode?: THREE.Node }).colorNode = mix(
+      night,
+      sky,
+      smoothstep(-0.08, 0.22, s),
+    );
+    this.scene.add(fill);
   }
 
   private built = false;
@@ -149,6 +179,10 @@ export class WorldRenderer {
       },
     );
     this.scene.add(this.flora.group);
+    if (this.quality !== 'low') {
+      this.undergrowth = buildUndergrowth(this.planet, this.land.ground, this.flora.material);
+      this.scene.add(this.undergrowth.group);
+    }
     this.rivers = buildRivers(this.planet, this.land.ground);
     if (this.rivers.mesh) this.scene.add(this.rivers.mesh);
     const detail = this.quality === 'high' ? 1 : this.quality === 'medium' ? 0.7 : 0.35;
@@ -161,7 +195,28 @@ export class WorldRenderer {
       const post = new THREE.PostProcessing(this.renderer);
       const scenePass = pass(this.scene, this.view.camera);
       const color = scenePass.getTextureNode('output');
-      post.outputNode = color.add(bloom(color, 0.34, 0.5, 0.82));
+      let lit = color.rgb as unknown as N;
+      if (this.quality === 'high') {
+        // Corners, eaves and the feet of buildings keep their shade.
+        const shade = ao(
+          scenePass.getTextureNode('depth'),
+          facingFromDepth(
+            scenePass.getTextureNode('depth'),
+            this.view.camera,
+            this.pixels as unknown as N,
+          ) as never,
+          this.view.camera,
+        );
+        shade.resolutionScale = 0.5;
+        shade.radius.value = 0.5;
+        shade.thickness.value = 1.2;
+        shade.scale.value = 1.25;
+        const far = smoothstep(120, 45, scenePass.getViewZNode().negate());
+        lit = lit.mul(mix(float(1), shade.getTextureNode().r, far.mul(0.85))) as N;
+      }
+      const graded = renderOutput(lit.add(bloom(color, 0.34, 0.5, 0.82).rgb)).rgb;
+      post.outputColorTransform = false;
+      post.outputNode = grade(graded as unknown as N);
       this.post = post;
     }
     this.step(0);
@@ -180,8 +235,15 @@ export class WorldRenderer {
       const lines = this.ways.lines();
       this.towns.setRoads(lines);
       this.flora.setRoads(lines);
+      this.undergrowth?.setRoads(lines);
     }
-    this.flora.setClearings(this.towns.clearings());
+    const clearings = this.towns.clearings();
+    this.flora.setClearings(clearings);
+    const built = [...clearings].map(([c, v]) => `${c}:${v.toFixed(2)}`).join();
+    if (built !== this.builtOver) {
+      this.builtOver = built;
+      this.undergrowth?.setClearings(clearings);
+    }
     this.overlay.hazards(state.hazards);
     // Repainting the ash touches every vertex: only when it has moved on.
     const healed = Object.values(state.healed).reduce((a, v) => a + v, 0);
@@ -282,6 +344,7 @@ export class WorldRenderer {
     this.placeSun();
     this.sky.update(cam, this.view.altitude, this.view.focus);
     this.flora.update(cam, this.view.altitude);
+    this.undergrowth?.update(this.view.focus, this.view.altitude);
     this.towns.update(cam, this.view.altitude, dt);
     this.ways.update(cam, this.view.altitude, dt);
     world.lens.value +=
@@ -324,6 +387,7 @@ export class WorldRenderer {
       Math.min(window.devicePixelRatio || 1, this.quality === 'high' ? 2 : 1.25) * scale,
     );
     this.renderer.setSize(w, h, false);
+    this.renderer.getDrawingBufferSize(this.pixels.value);
     this.view.setAspect(w, h);
   }
 
@@ -368,6 +432,7 @@ export class WorldRenderer {
     document.removeEventListener('visibilitychange', this.onVisibility);
     this.sky?.dispose();
     this.land?.dispose();
+    this.undergrowth?.dispose();
     this.flora?.dispose();
     this.rivers?.dispose();
     this.towns?.dispose();
