@@ -4,14 +4,34 @@
 //
 // DOM/WebGL only.
 import * as THREE from 'three/webgpu';
-import { attribute, float, fract, max, mix, normalize, positionWorld, sin, smoothstep, step } from 'three/tsl';
+import {
+  attribute,
+  float,
+  fract,
+  max,
+  mix,
+  normalize,
+  positionWorld,
+  sin,
+  smoothstep,
+  step,
+} from 'three/tsl';
 import { cellRandom, type Link, type Planet, type World } from '@aurion/engine/genesis';
 
 import type { Ground } from './ground';
 import { NATION_COLORS } from './settle';
 import { R, dayAt, grainAt, rgb, world as uniforms, type N } from './shared';
 
-type Way = { link: Link; key: string; mesh: THREE.Mesh; curve: Float32Array; length: number; mid: THREE.Vector3; lines: Map<number, THREE.Vector3[]>; piers: THREE.Matrix4[] };
+type Way = {
+  link: Link;
+  key: string;
+  mesh: THREE.Mesh;
+  curve: Float32Array;
+  length: number;
+  mid: THREE.Vector3;
+  lines: Map<number, THREE.Vector3[]>;
+  piers: THREE.Matrix4[];
+};
 
 export type Network = {
   group: THREE.Group;
@@ -26,7 +46,14 @@ const KIND = { road: 0, rail: 1, sea: 2 } as const;
 const HALF = { road: 0.125, rail: 0.15, sea: 0.12 } as const;
 
 function wayMaterial(): THREE.MeshStandardNodeMaterial {
-  const m = new THREE.MeshStandardNodeMaterial({ transparent: true, depthWrite: false, roughness: 0.9, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -8 });
+  const m = new THREE.MeshStandardNodeMaterial({
+    transparent: true,
+    depthWrite: false,
+    roughness: 0.9,
+    polygonOffset: true,
+    polygonOffsetFactor: -3,
+    polygonOffsetUnits: -8,
+  });
   const at = attribute('way', 'vec4') as unknown as N; // along, across, kind, length
   const st = attribute('status', 'vec4') as unknown as N; // built, load, lit, seed
   const up = normalize(positionWorld) as N;
@@ -47,34 +74,76 @@ function wayMaterial(): THREE.MeshStandardNodeMaterial {
   rail = mix(rail, rgb(0x5b4636), sleeper) as N;
   rail = mix(rail, rgb(0xd7dee4), rails) as N;
   const sea = rgb(0xe8fbff);
-  m.colorNode = road.mul(is(KIND.road)).add(rail.mul(is(KIND.rail))).add(sea.mul(is(KIND.sea)));
+  m.colorNode = road
+    .mul(is(KIND.road))
+    .add(rail.mul(is(KIND.rail)))
+    .add(sea.mul(is(KIND.sea)));
   const edge = smoothstep(1, 0.86, w);
-  const lane = smoothstep(1, 0.2, w).mul(step(0.4, fract(at.x.mul(0.62).sub(uniforms.time.mul(0.22))))).mul(0.4);
+  const lane = smoothstep(1, 0.2, w)
+    .mul(step(0.4, fract(at.x.mul(0.62).sub(uniforms.time.mul(0.22)))))
+    .mul(0.4);
   // Under construction: laid from one end to the other.
   const laid = step(at.x.div(at.w), st.x);
-  const plan = step(0.55, fract(at.x.mul(1.5))).mul(0.35).mul(smoothstep(0.7, 0.4, w));
-  m.opacityNode = max(laid.mul(mix(edge, lane, is(KIND.sea))), plan.mul(float(1).sub(laid))).mul(float(1).sub(uniforms.lens.mul(0.25)));
+  const plan = step(0.55, fract(at.x.mul(1.5)))
+    .mul(0.35)
+    .mul(smoothstep(0.7, 0.4, w));
+  m.opacityNode = max(laid.mul(mix(edge, lane, is(KIND.sea))), plan.mul(float(1).sub(laid))).mul(
+    float(1).sub(uniforms.lens.mul(0.25)),
+  );
   // Lamps at the kerb, and a slow pulse of traffic where it runs full.
-  const lamp = smoothstep(0.2, 0.0, fract(at.x.mul(1.15)).sub(0.5).abs()).mul(smoothstep(0.35, 0.9, w));
-  const flow = smoothstep(0.72, 1, sin(at.x.mul(2.1).sub(uniforms.time.mul(2.4)).add(st.w.mul(9))).mul(0.5).add(0.5)).mul(smoothstep(0.8, 0.1, w));
+  const lamp = smoothstep(0.2, 0.0, fract(at.x.mul(1.15)).sub(0.5).abs()).mul(
+    smoothstep(0.35, 0.9, w),
+  );
+  const flow = smoothstep(
+    0.72,
+    1,
+    sin(at.x.mul(2.1).sub(uniforms.time.mul(2.4)).add(st.w.mul(9)))
+      .mul(0.5)
+      .add(0.5),
+  ).mul(smoothstep(0.8, 0.1, w));
   const land = float(1).sub(is(KIND.sea));
-  const glow = rgb(0xffb45a).mul(lamp.mul(1.7).add(0.16)).add(rgb(0xffe0a8).mul(flow).mul(0.55)).mul(land).mul(night).mul(st.z).mul(laid);
+  const glow = rgb(0xffb45a)
+    .mul(lamp.mul(1.7).add(0.16))
+    .add(rgb(0xffe0a8).mul(flow).mul(0.55))
+    .mul(land)
+    .mul(night)
+    .mul(st.z)
+    .mul(laid);
   // On the network lens each way wears its load, from calm to choked.
-  const heat = mix(mix(rgb(0x3fd0a0), rgb(0xf2c14e), smoothstep(0.35, 0.85, st.y)), rgb(0xf0523c), smoothstep(0.85, 1.15, st.y));
+  const heat = mix(
+    mix(rgb(0x3fd0a0), rgb(0xf2c14e), smoothstep(0.35, 0.85, st.y)),
+    rgb(0xf0523c),
+    smoothstep(0.85, 1.15, st.y),
+  );
   m.emissiveNode = glow.add(heat.mul(uniforms.lens).mul(0.85).mul(laid));
   return m;
 }
 
 /** Trucks, trains and ships, painted by the colour of their nation. */
 function bodyMaterial(): THREE.MeshStandardNodeMaterial {
-  const m = new THREE.MeshStandardNodeMaterial({ roughness: 0.5, metalness: 0.1, vertexColors: true });
+  const m = new THREE.MeshStandardNodeMaterial({
+    roughness: 0.5,
+    metalness: 0.1,
+    vertexColors: true,
+  });
   const lamp = attribute('lamp', 'float') as unknown as N;
   const night = float(1).sub(dayAt(normalize(positionWorld) as N));
   m.emissiveNode = rgb(0xffdf9a).mul(lamp).mul(night.mul(3).add(0.1));
   return m;
 }
 
-function body(parts: [w: number, h: number, d: number, x: number, y: number, z: number, color: string, lamp?: number][]): THREE.BufferGeometry {
+function body(
+  parts: [
+    w: number,
+    h: number,
+    d: number,
+    x: number,
+    y: number,
+    z: number,
+    color: string,
+    lamp?: number,
+  ][],
+): THREE.BufferGeometry {
   const pos: number[] = [];
   const nor: number[] = [];
   const col: number[] = [];
@@ -100,10 +169,36 @@ function body(parts: [w: number, h: number, d: number, x: number, y: number, z: 
 }
 
 // Everything faces +z; white parts take the nation's colour.
-const truck = () => body([[0.085, 0.085, 0.17, 0, 0.08, -0.035, '#ffffff'], [0.08, 0.07, 0.06, 0, 0.07, 0.085, '#d8dde2'], [0.086, 0.02, 0.24, 0, 0.025, 0, '#2c2f35'], [0.07, 0.014, 0.01, 0, 0.055, 0.118, '#fff2c8', 1]]);
-const car = () => body([[0.07, 0.035, 0.14, 0, 0.04, 0, '#ffffff'], [0.06, 0.03, 0.075, 0, 0.07, -0.008, '#3a4757'], [0.05, 0.012, 0.008, 0, 0.042, 0.071, '#fff2c8', 1]]);
-const wagon = () => body([[0.12, 0.13, 0.4, 0, 0.12, 0, '#f1ede4'], [0.123, 0.035, 0.36, 0, 0.14, 0, '#ffe6b0', 0.8], [0.122, 0.03, 0.4, 0, 0.07, 0, '#ffffff'], [0.11, 0.03, 0.41, 0, 0.03, 0, '#2c2f35']]);
-const ship = () => body([[0.24, 0.12, 0.95, 0, 0.04, 0, '#ffffff'], [0.16, 0.12, 0.12, 0, 0.04, 0.53, '#ffffff'], [0.2, 0.12, 0.2, 0, 0.13, 0.24, '#c96f42'], [0.2, 0.15, 0.2, 0, 0.15, 0.02, '#4f83b4'], [0.2, 0.1, 0.18, 0, 0.13, -0.19, '#d9b25a'], [0.18, 0.22, 0.12, 0, 0.18, -0.37, '#f3f1ea'], [0.182, 0.035, 0.1, 0, 0.24, -0.36, '#ffe6b0', 1]]);
+const truck = () =>
+  body([
+    [0.085, 0.085, 0.17, 0, 0.08, -0.035, '#ffffff'],
+    [0.08, 0.07, 0.06, 0, 0.07, 0.085, '#d8dde2'],
+    [0.086, 0.02, 0.24, 0, 0.025, 0, '#2c2f35'],
+    [0.07, 0.014, 0.01, 0, 0.055, 0.118, '#fff2c8', 1],
+  ]);
+const car = () =>
+  body([
+    [0.07, 0.035, 0.14, 0, 0.04, 0, '#ffffff'],
+    [0.06, 0.03, 0.075, 0, 0.07, -0.008, '#3a4757'],
+    [0.05, 0.012, 0.008, 0, 0.042, 0.071, '#fff2c8', 1],
+  ]);
+const wagon = () =>
+  body([
+    [0.12, 0.13, 0.4, 0, 0.12, 0, '#f1ede4'],
+    [0.123, 0.035, 0.36, 0, 0.14, 0, '#ffe6b0', 0.8],
+    [0.122, 0.03, 0.4, 0, 0.07, 0, '#ffffff'],
+    [0.11, 0.03, 0.41, 0, 0.03, 0, '#2c2f35'],
+  ]);
+const ship = () =>
+  body([
+    [0.24, 0.12, 0.95, 0, 0.04, 0, '#ffffff'],
+    [0.16, 0.12, 0.12, 0, 0.04, 0.53, '#ffffff'],
+    [0.2, 0.12, 0.2, 0, 0.13, 0.24, '#c96f42'],
+    [0.2, 0.15, 0.2, 0, 0.15, 0.02, '#4f83b4'],
+    [0.2, 0.1, 0.18, 0, 0.13, -0.19, '#d9b25a'],
+    [0.18, 0.22, 0.12, 0, 0.18, -0.37, '#f3f1ea'],
+    [0.182, 0.035, 0.1, 0, 0.24, -0.36, '#ffe6b0', 1],
+  ]);
 
 export function buildNetwork(planet: Planet, land: Ground, detail: number): Network {
   const { grid, terrain } = planet;
@@ -122,7 +217,12 @@ export function buildNetwork(planet: Planet, land: Ground, detail: number): Netw
     group.add(mesh);
     return { mesh, room, n: 0 };
   };
-  const fleets = { truck: fleet(truck(), Math.round(500 * detail) + 40), car: fleet(car(), Math.round(700 * detail) + 40), wagon: fleet(wagon(), 420), ship: fleet(ship(), 160) };
+  const fleets = {
+    truck: fleet(truck(), Math.round(500 * detail) + 40),
+    car: fleet(car(), Math.round(700 * detail) + 40),
+    wagon: fleet(wagon(), 420),
+    ship: fleet(ship(), 160),
+  };
   const pierGeo = new THREE.BoxGeometry(0.1, 1, 0.22).translate(0, -0.5, 0);
   const pierMat = new THREE.MeshStandardNodeMaterial({ color: 0xb9b1a2, roughness: 0.9 });
   let piers: THREE.InstancedMesh | null = null;
@@ -131,13 +231,21 @@ export function buildNetwork(planet: Planet, land: Ground, detail: number): Netw
   const knot = (cell: number, end: boolean) => {
     const v = new THREE.Vector3().fromArray(grid.centers, cell * 3);
     if (end) return v;
-    const e = new THREE.Vector3(cellRandom(terrain.seed, cell, 61) - 0.5, cellRandom(terrain.seed, cell, 62) - 0.5, cellRandom(terrain.seed, cell, 63) - 0.5);
+    const e = new THREE.Vector3(
+      cellRandom(terrain.seed, cell, 61) - 0.5,
+      cellRandom(terrain.seed, cell, 62) - 0.5,
+      cellRandom(terrain.seed, cell, 63) - 0.5,
+    );
     return v.addScaledVector(e, grid.spacing * 0.78).normalize();
   };
 
   const lay = (link: Link): Way => {
     const last = link.path.length - 1;
-    const curve = new THREE.CatmullRomCurve3(link.path.map((c, i) => knot(c, i === 0 || i === last)), false, 'centripetal');
+    const curve = new THREE.CatmullRomCurve3(
+      link.path.map((c, i) => knot(c, i === 0 || i === last)),
+      false,
+      'centripetal',
+    );
     const steps = Math.max(10, last * 18);
     const half = HALF[link.kind];
     // A railway beside a road keeps to its own side.
@@ -147,7 +255,11 @@ export function buildNetwork(planet: Planet, land: Ground, detail: number): Netw
     for (let i = 0; i <= steps; i += 1) {
       const t = i / steps;
       const p = curve.getPoint(t).normalize();
-      if (shift) p.addScaledVector(new THREE.Vector3().crossVectors(p, curve.getTangent(t)).normalize(), shift / R).normalize();
+      if (shift)
+        p.addScaledVector(
+          new THREE.Vector3().crossVectors(p, curve.getTangent(t)).normalize(),
+          shift / R,
+        ).normalize();
       const r = land.radius(p.x, p.y, p.z);
       const sea = link.kind === 'sea';
       over.push(!sea && r < R + 0.12);
@@ -157,7 +269,8 @@ export function buildNetwork(planet: Planet, land: Ground, detail: number): Netw
       // Ease the bumps out of the profile, never below the ground.
       for (let pass = 0; pass < 3; pass += 1) {
         const r = pts.map((p) => p.length());
-        for (let i = 1; i < pts.length - 1; i += 1) pts[i]!.setLength(Math.max(r[i]!, (r[i - 1]! + r[i]! + r[i + 1]!) / 3));
+        for (let i = 1; i < pts.length - 1; i += 1)
+          pts[i]!.setLength(Math.max(r[i]!, (r[i - 1]! + r[i]! + r[i + 1]!) / 3));
       }
     }
     const n = pts.length;
@@ -179,13 +292,18 @@ export function buildNetwork(planet: Planet, land: Ground, detail: number): Netw
       side.crossVectors(p, dir).normalize();
       p.toArray(flat, i * 4);
       flat[i * 4 + 3] = length;
-      for (const [k, s] of [[0, -1], [1, 1]] as const) {
+      for (const [k, s] of [
+        [0, -1],
+        [1, 1],
+      ] as const) {
         const e = p.clone().addScaledVector(side, s * half);
         // The outer edge may cut a slope: lift it clear.
         const g = land.radius(e.x / e.length(), e.y / e.length(), e.z / e.length()) + 0.06;
         if (link.kind !== 'sea' && e.length() < g) e.setLength(g);
         e.toArray(pos, (i * 2 + k) * 3);
-        p.clone().normalize().toArray(nor, (i * 2 + k) * 3);
+        p.clone()
+          .normalize()
+          .toArray(nor, (i * 2 + k) * 3);
         way.set([length, s, KIND[link.kind], 1], (i * 2 + k) * 4);
       }
       if (i > 0) {
@@ -201,7 +319,11 @@ export function buildNetwork(planet: Planet, land: Ground, detail: number): Netw
           lines.set(c, list);
         }
         if (over[i] && i % 5 === 0) {
-          const m = new THREE.Matrix4().makeBasis(side.clone(), p.clone().normalize(), dir.clone().normalize());
+          const m = new THREE.Matrix4().makeBasis(
+            side.clone(),
+            p.clone().normalize(),
+            dir.clone().normalize(),
+          );
           pierAt.push(m.setPosition(p.clone().setLength(p.length() - 0.02)));
         }
       }
@@ -217,7 +339,16 @@ export function buildNetwork(planet: Planet, land: Ground, detail: number): Netw
     mesh.receiveShadow = true;
     mesh.renderOrder = link.kind === 'sea' ? 3 : 2;
     group.add(mesh);
-    return { link, key: `${link.kind}${link.path.join()}`, mesh, curve: flat, length, mid: pts[Math.floor(n / 2)]!.clone().normalize(), lines, piers: pierAt };
+    return {
+      link,
+      key: `${link.kind}${link.path.join()}`,
+      mesh,
+      curve: flat,
+      length,
+      mid: pts[Math.floor(n / 2)]!.clone().normalize(),
+      lines,
+      piers: pierAt,
+    };
   };
 
   const remove = (id: number) => {
@@ -255,7 +386,11 @@ export function buildNetwork(planet: Planet, land: Ground, detail: number): Netw
     X.crossVectors(U, F).normalize();
     F.crossVectors(X, U);
     A.addScaledVector(X, -lane).addScaledVector(U, 0.012);
-    M.makeBasis(X.multiplyScalar(scale), U.multiplyScalar(scale), F.multiplyScalar(scale)).setPosition(A);
+    M.makeBasis(
+      X.multiplyScalar(scale),
+      U.multiplyScalar(scale),
+      F.multiplyScalar(scale),
+    ).setPosition(A);
     return true;
   };
   const add = (f: (typeof fleets)['car'], color: THREE.Color) => {
@@ -264,14 +399,18 @@ export function buildNetwork(planet: Planet, land: Ground, detail: number): Netw
     color.toArray(f.mesh.instanceColor!.array as Float32Array, f.n * 3);
     f.n += 1;
   };
-  const cars = ['#e9e4d8', '#c94f42', '#3f6f9e', '#e0b04c', '#4d5661', '#6f9c78'].map((c) => new THREE.Color(c));
+  const cars = ['#e9e4d8', '#c94f42', '#3f6f9e', '#e0b04c', '#4d5661', '#6f9c78'].map(
+    (c) => new THREE.Color(c),
+  );
 
   return {
     group,
     sync(next) {
       let changed = false;
       const seen = new Set<number>();
-      const lit = next.nations.map((n) => (n.flow.powerNeed > 0 ? Math.min(1, n.flow.power / n.flow.powerNeed) : 1));
+      const lit = next.nations.map((n) =>
+        n.flow.powerNeed > 0 ? Math.min(1, n.flow.power / n.flow.powerNeed) : 1,
+      );
       for (const l of next.links) {
         seen.add(l.id);
         const was = ways.get(l.id);
@@ -283,8 +422,17 @@ export function buildNetwork(planet: Planet, land: Ground, detail: number): Netw
         const w = ways.get(l.id)!;
         const st = w.mesh.geometry.getAttribute('status') as THREE.BufferAttribute;
         const arr = st.array as Float32Array;
-        const want = [l.built, l.load, THREE.MathUtils.smoothstep(lit[l.nation] ?? 1, 0.35, 0.95), (l.id * 0.37) % 1];
-        if (Math.abs(arr[0]! - want[0]!) > 0.002 || Math.abs(arr[1]! - want[1]!) > 0.02 || Math.abs(arr[2]! - want[2]!) > 0.02) {
+        const want = [
+          l.built,
+          l.load,
+          THREE.MathUtils.smoothstep(lit[l.nation] ?? 1, 0.35, 0.95),
+          (l.id * 0.37) % 1,
+        ];
+        if (
+          Math.abs(arr[0]! - want[0]!) > 0.002 ||
+          Math.abs(arr[1]! - want[1]!) > 0.02 ||
+          Math.abs(arr[2]! - want[2]!) > 0.02
+        ) {
           for (let i = 0; i < arr.length; i += 4) arr.set(want, i);
           st.needsUpdate = true;
         }
@@ -313,7 +461,8 @@ export function buildNetwork(planet: Planet, land: Ground, detail: number): Netw
     },
     lines() {
       const out = new Map<number, THREE.Vector3[]>();
-      for (const w of ways.values()) for (const [c, pts] of w.lines) out.set(c, [...(out.get(c) ?? []), ...pts]);
+      for (const w of ways.values())
+        for (const [c, pts] of w.lines) out.set(c, [...(out.get(c) ?? []), ...pts]);
       return out;
     },
     update(camera, altitude, dt) {

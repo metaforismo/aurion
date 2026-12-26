@@ -12,7 +12,8 @@ export const R = 100;
 export const RELIEF = 6.2;
 
 /** Distance from the planet's centre of a point at `height` (0 sea, 1 peaks). */
-export const radiusAt = (height: number) => R + (height >= 0 ? 0.05 + height * RELIEF : height * 3.4);
+export const radiusAt = (height: number) =>
+  R + (height >= 0 ? 0.05 + height * RELIEF : height * 3.4);
 
 export type N = ShaderNodeObject<THREE.Node>;
 
@@ -37,7 +38,10 @@ export function grain(): THREE.DataTexture {
   const S = 256;
   const data = new Uint8Array(S * S * 4);
   const rnd = randomFrom(77);
-  const layers = [8, 16, 32, 64].map((cells) => ({ cells, v: Float32Array.from({ length: cells * cells * 2 }, () => rnd()) }));
+  const layers = [8, 16, 32, 64].map((cells) => ({
+    cells,
+    v: Float32Array.from({ length: cells * cells * 2 }, () => rnd()),
+  }));
   const smooth = (t: number) => t * t * (3 - 2 * t);
   for (let y = 0; y < S; y += 1) {
     for (let x = 0; x < S; x += 1) {
@@ -51,8 +55,12 @@ export function grain(): THREE.DataTexture {
         const tx = smooth(fx - x0);
         const ty = smooth(fy - y0);
         for (let ch = 0; ch < 2; ch += 1) {
-          const at = (i: number, j: number) => v[(((j + cells) % cells) * cells + ((i + cells) % cells)) * 2 + ch]!;
-          out[ch]! += amp * ((at(x0, y0) * (1 - tx) + at(x0 + 1, y0) * tx) * (1 - ty) + (at(x0, y0 + 1) * (1 - tx) + at(x0 + 1, y0 + 1) * tx) * ty);
+          const at = (i: number, j: number) =>
+            v[(((j + cells) % cells) * cells + ((i + cells) % cells)) * 2 + ch]!;
+          out[ch]! +=
+            amp *
+            ((at(x0, y0) * (1 - tx) + at(x0 + 1, y0) * tx) * (1 - ty) +
+              (at(x0, y0 + 1) * (1 - tx) + at(x0 + 1, y0 + 1) * tx) * ty);
         }
         amp *= 0.5;
       }
@@ -81,7 +89,11 @@ export function grainAt(p: N, n: N, scale: number): N {
   const s = w.x.add(w.y).add(w.z);
   const tex = grain();
   const q = p.mul(scale);
-  return texture(tex, vec2(q.y, q.z)).mul(w.x).add(texture(tex, vec2(q.z, q.x)).mul(w.y)).add(texture(tex, vec2(q.x, q.y)).mul(w.z)).div(s) as N;
+  return texture(tex, vec2(q.y, q.z))
+    .mul(w.x)
+    .add(texture(tex, vec2(q.z, q.x)).mul(w.y))
+    .add(texture(tex, vec2(q.x, q.y)).mul(w.z))
+    .div(s) as N;
 }
 
 /** 1 where the sun is up over a point of the globe, 0 at night, soft between. */

@@ -1,12 +1,12 @@
-// Smoke check that the title screen renders in both locales: the title, the
+// Smoke check that the Atlas title screen renders in both locales: the title, the
 // main menu entries, and — on a fresh profile with no saves — the single
 // obvious way in (Quick play as the primary action, no "Continue" card).
 
 import { expect, test } from '@playwright/test';
 
-test.describe('home page', () => {
+test.describe('atlas title', () => {
   test('renders Italian home', async ({ page }) => {
-    await page.goto('/it');
+    await page.goto('/it/atlante');
 
     await expect(page).toHaveTitle(/Aurion/);
     await expect(page.getByRole('heading', { name: 'Aurion', level: 1 })).toBeVisible();
@@ -24,7 +24,7 @@ test.describe('home page', () => {
   });
 
   test('renders English home', async ({ page }) => {
-    await page.goto('/en');
+    await page.goto('/en/atlante');
 
     await expect(page).toHaveTitle(/Aurion/);
     await expect(page.getByRole('heading', { name: 'Aurion', level: 1 })).toBeVisible();
@@ -37,7 +37,7 @@ test.describe('home page', () => {
   });
 
   test('load game opens the save browser with an empty state', async ({ page }) => {
-    await page.goto('/it');
+    await page.goto('/it/atlante');
     await page.getByTestId('menu-load').click();
     const browser = page.getByTestId('save-browser');
     await expect(browser).toBeVisible();

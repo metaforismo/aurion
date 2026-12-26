@@ -61,7 +61,11 @@ export class WorldRenderer {
   /** Turn of the sun round the planet, in radians, and its yearly tilt. */
   sunAngle = 0.5;
   sunSpeed = 0.012;
-  onFrame: ((dt: number) => void) | null = null;
+  private listener: ((dt: number) => void) | null = null;
+  /** Call back before every picture; pass null to stop. */
+  eachFrame(listener: ((dt: number) => void) | null): void {
+    this.listener = listener;
+  }
   onDeviceLost: ((reason: string) => void) | null = null;
 
   constructor(opts: WorldRendererOptions) {
@@ -71,7 +75,11 @@ export class WorldRenderer {
     this.quality = opts.quality ?? (this.software ? 'low' : 'high');
     this.reducedMotion = opts.reducedMotion ?? false;
     this.onProgress = opts.onProgress ?? (() => undefined);
-    this.renderer = new THREE.WebGPURenderer({ canvas: opts.canvas, antialias: this.quality !== 'low', forceWebGL: opts.forceWebGL === true });
+    this.renderer = new THREE.WebGPURenderer({
+      canvas: opts.canvas,
+      antialias: this.quality !== 'low',
+      forceWebGL: opts.forceWebGL === true,
+    });
     this.renderer.onDeviceLost = (info) => {
       if (!this.disposed) this.onDeviceLost?.(String(info?.message ?? 'device lost'));
     };
@@ -81,7 +89,11 @@ export class WorldRenderer {
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.view.offsetX = opts.offsetX ?? 0;
     this.view.interactive = !opts.decorative;
-    if (opts.decorative) this.view.autoSpin = 0.012;
+    if (opts.decorative) {
+      // The menu keeps its evening: planet and sun turn together.
+      this.view.autoSpin = 0.01;
+      this.sunSpeed = -0.01;
+    }
 
     this.scene.background = new THREE.Color(0x010207);
     this.scene.fogNode = fog(hazeColor(), hazeFactor());
@@ -89,7 +101,9 @@ export class WorldRenderer {
     // for a wall or a tree as much as for the ground.
     const sunlight = uniform(new THREE.Color(0xfff1da).multiplyScalar(3.5));
     const s = normalize(positionWorld).dot(world.sun);
-    (this.sun as THREE.DirectionalLight & { colorNode?: THREE.Node }).colorNode = sunlight.mul(smoothstep(-0.06, 0.16, s)).mul(mix(vec3(1, 0.55, 0.3), vec3(1), smoothstep(0, 0.34, s)));
+    (this.sun as THREE.DirectionalLight & { colorNode?: THREE.Node }).colorNode = sunlight
+      .mul(smoothstep(-0.06, 0.16, s))
+      .mul(mix(vec3(1, 0.55, 0.3), vec3(1), smoothstep(0, 0.34, s)));
     this.scene.add(this.sun, this.sun.target);
     const shadow = this.sun.shadow;
     this.sun.castShadow = this.renderer.shadowMap.enabled;
@@ -100,24 +114,40 @@ export class WorldRenderer {
     this.scene.add(new THREE.AmbientLight(0x7d9be0, 0.78));
   }
 
+  private built = false;
+  /** Let the page breathe between two builds, and stop if nobody is watching any more. */
+  private async breathe(): Promise<void> {
+    await breathe();
+    if (!this.disposed) return;
+    this.renderer.dispose();
+    throw new Error('disposed');
+  }
+
   async init(): Promise<'webgpu' | 'webgl2'> {
     await this.renderer.init();
+    await this.breathe();
     this.onProgress(0.04);
     this.sky = buildSky(this.planet, this.quality === 'low');
     this.scene.add(this.sky.group);
-    await breathe();
+    await this.breathe();
     this.land = await buildLand(this.planet, this.quality === 'low' ? 6 : 7, async (done) => {
       this.onProgress(0.1 + done * 0.5);
-      await breathe();
+      await this.breathe();
     });
     this.scene.add(this.land.group);
     const centers = [...new Set(this.land.patches.map((p) => p.center))];
     let step = 0;
-    this.flora = await buildFlora(this.planet, this.land.ground, this.quality === 'high' ? 1 : this.quality === 'medium' ? 0.7 : 0.4, centers, async () => {
-      step += 1;
-      this.onProgress(0.6 + Math.min(1, step / 10) * 0.3);
-      await breathe();
-    });
+    this.flora = await buildFlora(
+      this.planet,
+      this.land.ground,
+      this.quality === 'high' ? 1 : this.quality === 'medium' ? 0.7 : 0.4,
+      centers,
+      async () => {
+        step += 1;
+        this.onProgress(0.6 + Math.min(1, step / 10) * 0.3);
+        await this.breathe();
+      },
+    );
     this.scene.add(this.flora.group);
     this.rivers = buildRivers(this.planet, this.land.ground);
     if (this.rivers.mesh) this.scene.add(this.rivers.mesh);
@@ -135,8 +165,11 @@ export class WorldRenderer {
       this.post = post;
     }
     this.step(0);
+    this.built = true;
     this.onProgress(1);
-    return (this.renderer.backend as { isWebGPUBackend?: boolean }).isWebGPUBackend ? 'webgpu' : 'webgl2';
+    return (this.renderer.backend as { isWebGPUBackend?: boolean }).isWebGPUBackend
+      ? 'webgpu'
+      : 'webgl2';
   }
 
   /** Show a new state of the world. */
@@ -154,7 +187,9 @@ export class WorldRenderer {
     const healed = Object.values(state.healed).reduce((a, v) => a + v, 0);
     if (Math.abs(healed - this.healed) > 0.35) {
       this.healed = healed;
-      this.land.setAsh(Float32Array.from(this.planet.ash, (a, c) => a * (1 - (state.healed[c] ?? 0))));
+      this.land.setAsh(
+        Float32Array.from(this.planet.ash, (a, c) => a * (1 - (state.healed[c] ?? 0))),
+      );
     }
   }
 
@@ -168,6 +203,14 @@ export class WorldRenderer {
     this.lensGoal = data ? 1 : 0;
   }
   private lensGoal = 0;
+
+  /** Draw one picture and stop. */
+  still(): void {
+    if (!this.built) return;
+    this.step(1);
+    if (this.post) this.post.render();
+    else this.renderer.render(this.scene, this.view.camera);
+  }
 
   start(): void {
     this.last = performance.now();
@@ -193,19 +236,41 @@ export class WorldRenderer {
       this.cost = 0;
     }
     this.last = now;
+    this.adapt(elapsed);
     this.step(Math.min(0.1, elapsed / 1000));
     if (this.post) this.post.render();
     else this.renderer.render(this.scene, this.view.camera);
   };
 
+  private slow = 0;
+  private sharpness = 1;
+  /** Give up some sharpness when the machine cannot keep pace. */
+  private adapt(elapsed: number): void {
+    if (this.software || elapsed > 400) return;
+    this.slow = this.slow * 0.97 + elapsed * 0.03;
+    if (this.slow > 30 && this.sharpness > 0.55) {
+      this.sharpness -= 0.15;
+      this.slow = 16;
+      this.resize();
+    }
+  }
+
   /** Move everything on by `dt` seconds. */
   private step(dt: number): void {
-    this.onFrame?.(dt);
+    this.listener?.(dt);
     if (!this.reducedMotion) world.time.value += dt;
     world.drift.value += dt * 0.00055;
-    this.sunAngle += this.sunSpeed * dt;
+    // Nights go by faster than days where the player is looking.
+    const dark = this.view.focus.dot(world.sun.value) < -0.08 && this.sunSpeed > 0 ? 2.4 : 1;
+    this.sunAngle += this.sunSpeed * dark * dt;
     const tilt = world.season.value * 0.34;
-    world.sun.value.set(Math.cos(this.sunAngle) * Math.cos(tilt), Math.sin(tilt), Math.sin(this.sunAngle) * Math.cos(tilt)).normalize();
+    world.sun.value
+      .set(
+        Math.cos(this.sunAngle) * Math.cos(tilt),
+        Math.sin(tilt),
+        Math.sin(this.sunAngle) * Math.cos(tilt),
+      )
+      .normalize();
     this.view.update(dt, this.reducedMotion);
     const cam = this.view.camera.position;
     this.placeSun();
@@ -213,7 +278,8 @@ export class WorldRenderer {
     this.flora.update(cam, this.view.altitude);
     this.towns.update(cam, this.view.altitude, dt);
     this.ways.update(cam, this.view.altitude, dt);
-    world.lens.value += (this.lensGoal - world.lens.value) * (this.reducedMotion ? 1 : 1 - Math.exp(-dt * 6));
+    world.lens.value +=
+      (this.lensGoal - world.lens.value) * (this.reducedMotion ? 1 : 1 - Math.exp(-dt * 6));
     const eye = cam.clone().normalize();
     const horizon = Math.acos(Math.min(1, R / Math.max(R + 0.1, cam.length()))) + 0.4;
     for (const p of this.land.patches) p.mesh.visible = p.center.angleTo(eye) - p.angle < horizon;
@@ -235,7 +301,11 @@ export class WorldRenderer {
     }
     // Snap to the shadow map's own grid so edges do not swim.
     const texel = (reach * 2) / this.sun.shadow.mapSize.x;
-    at.set(Math.round(at.x / texel) * texel, Math.round(at.y / texel) * texel, Math.round(at.z / texel) * texel);
+    at.set(
+      Math.round(at.x / texel) * texel,
+      Math.round(at.y / texel) * texel,
+      Math.round(at.z / texel) * texel,
+    );
     this.sun.target.position.copy(at);
     this.sun.position.copy(at).addScaledVector(world.sun.value, 200);
   }
@@ -243,8 +313,10 @@ export class WorldRenderer {
   resize(): void {
     const w = this.canvas.clientWidth || 1;
     const h = this.canvas.clientHeight || 1;
-    const scale = this.software ? 0.6 : 1;
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, this.quality === 'high' ? 2 : 1.25) * scale);
+    const scale = this.software ? 0.6 : this.sharpness;
+    this.renderer.setPixelRatio(
+      Math.min(window.devicePixelRatio || 1, this.quality === 'high' ? 2 : 1.25) * scale,
+    );
     this.renderer.setSize(w, h, false);
     this.view.setAspect(w, h);
   }
@@ -253,10 +325,14 @@ export class WorldRenderer {
   /** The direction of the ground under a point of the canvas, if any. */
   groundAt(x: number, y: number): THREE.Vector3 | null {
     const rect = this.canvas.getBoundingClientRect();
-    this.ray.setFromCamera(new THREE.Vector2((x / rect.width) * 2 - 1, -(y / rect.height) * 2 + 1), this.view.camera);
+    this.ray.setFromCamera(
+      new THREE.Vector2((x / rect.width) * 2 - 1, -(y / rect.height) * 2 + 1),
+      this.view.camera,
+    );
     const hit = new THREE.Vector3();
     for (const r of [R + 1.2, R]) {
-      if (this.ray.ray.intersectSphere(new THREE.Sphere(new THREE.Vector3(), r), hit)) return hit.normalize();
+      if (this.ray.ray.intersectSphere(new THREE.Sphere(new THREE.Vector3(), r), hit))
+        return hit.normalize();
     }
     return null;
   }
@@ -269,9 +345,15 @@ export class WorldRenderer {
   /** Where a point above the globe shows on screen, in CSS pixels. */
   project(dir: THREE.Vector3, lift = 1.5): { x: number; y: number; visible: boolean } {
     const p = dir.clone().multiplyScalar(R + lift);
-    const facing = p.clone().sub(this.view.camera.position).dot(dir) < 0;
+    // In front of the limb of the planet, not merely turned towards us.
+    const eye = this.view.camera.position;
+    const facing = dir.dot(eye) > (R * R) / (R + lift) - 1.5;
     p.project(this.view.camera);
-    return { x: ((p.x + 1) / 2) * this.canvas.clientWidth, y: ((1 - p.y) / 2) * this.canvas.clientHeight, visible: facing && Math.abs(p.x) < 1.05 && Math.abs(p.y) < 1.05 };
+    return {
+      x: ((p.x + 1) / 2) * this.canvas.clientWidth,
+      y: ((1 - p.y) / 2) * this.canvas.clientHeight,
+      visible: facing && Math.abs(p.x) < 1.05 && Math.abs(p.y) < 1.05,
+    };
   }
 
   dispose(): void {
@@ -286,6 +368,7 @@ export class WorldRenderer {
     this.ways?.dispose();
     this.overlay?.dispose();
     this.post?.dispose();
-    this.renderer.dispose();
+    // While it is still being built, `breathe` puts the renderer away.
+    if (this.built) this.renderer.dispose();
   }
 }

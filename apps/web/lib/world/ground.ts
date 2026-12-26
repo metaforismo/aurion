@@ -10,9 +10,19 @@ export type Ground = {
 };
 
 /** Reads the finest triangles of an icosphere whose children are contiguous. */
-export function makeGround(unit: Float32Array, positions: Float32Array, faces: Uint32Array, level: number): Ground {
+export function makeGround(
+  unit: Float32Array,
+  positions: Float32Array,
+  faces: Uint32Array,
+  level: number,
+): Ground {
   // How far a direction lies inside triangle `f` of a level, by its worst edge.
-  const corner = (f: number, depth: number, k: number) => (k === 0 ? faces[f * 4 ** depth * 3]! : depth === 0 ? faces[f * 3 + k]! : faces[(f * 4 + k) * 4 ** (depth - 1) * 3]!);
+  const corner = (f: number, depth: number, k: number) =>
+    k === 0
+      ? faces[f * 4 ** depth * 3]!
+      : depth === 0
+        ? faces[f * 3 + k]!
+        : faces[(f * 4 + k) * 4 ** (depth - 1) * 3]!;
   const inside = (a: number, b: number, c: number, x: number, y: number, z: number): number => {
     const edge = (i: number, j: number) => {
       const ax = unit[i * 3]!;
@@ -55,7 +65,11 @@ export function makeGround(unit: Float32Array, positions: Float32Array, faces: U
     const ny = uz * vx - ux * vz;
     const nz = ux * vy - uy * vx;
     const len = Math.hypot(x, y, z) || 1;
-    return ((nx * positions[a]! + ny * positions[a + 1]! + nz * positions[a + 2]!) / (nx * x + ny * y + nz * z)) * len;
+    return (
+      ((nx * positions[a]! + ny * positions[a + 1]! + nz * positions[a + 2]!) /
+        (nx * x + ny * y + nz * z)) *
+      len
+    );
   };
   return {
     radius,

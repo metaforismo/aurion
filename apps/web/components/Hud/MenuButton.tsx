@@ -186,7 +186,7 @@ export function MenuButton({ onNotify }: MenuButtonProps) {
       tone: 'danger',
       onConfirm: () => {
         reset();
-        router.push('/');
+        router.push('/atlante');
       },
     });
   };

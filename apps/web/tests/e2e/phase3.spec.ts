@@ -394,8 +394,8 @@ test.describe('Phase 3 — save migration', () => {
     );
     await fs.writeFile(tmpFile, JSON.stringify(json), 'utf8');
 
-    // Go home and import via the home-page button.
-    await page.goto('/it');
+    // Import from the Atlas title screen.
+    await page.goto('/it/atlante');
     const importInput = page
       .locator('input[type="file"][accept*="json"]')
       .first();

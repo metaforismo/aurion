@@ -32,12 +32,20 @@ const jetBrainsMono = localFont({
   variable: '--font-jetbrains-mono',
 });
 
+// Marcellus: the inscriptional face of titles, place names and chapters.
+const marcellus = localFont({
+  src: '../fonts/marcellus-latin.woff2',
+  weight: '400',
+  display: 'swap',
+  variable: '--font-marcellus',
+});
+
 export const metadata: Metadata = {
   title: {
     default: 'Aurion',
     template: '%s — Aurion',
   },
-  description: 'Real-time pausable geopolitical strategy',
+  description: 'Rekindle a dark planet: a living-world strategy game',
   applicationName: 'Aurion',
 };
 
@@ -72,7 +80,7 @@ export default async function LocaleLayout({
     <html
       lang={locale}
       data-scroll-behavior="smooth"
-      className={`${spaceGrotesk.variable} ${jetBrainsMono.variable} h-full`}
+      className={`${spaceGrotesk.variable} ${jetBrainsMono.variable} ${marcellus.variable} h-full`}
     >
       <body className="min-h-full bg-bg font-sans text-fg antialiased">
         <NextIntlClientProvider locale={locale} messages={messages}>

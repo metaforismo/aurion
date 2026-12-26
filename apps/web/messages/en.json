@@ -2084,19 +2084,20 @@
   "guide": {
     "eyebrow": "Codex",
     "title": "How to play",
-    "lead": "Everything you need to know, in seven sections to skim. Nothing you couldn't also learn by playing.",
+    "lead": "First the living world, then the Atlas, the geopolitical game on the real Earth.",
     "navLabel": "Guide sections",
     "nav": {
-      "goal": "In short",
+      "goal": "Atlas",
       "modes": "Modes",
       "screen": "The screen",
       "systems": "The systems",
       "cosmos": "Megaprojects",
       "lose": "How you lose",
-      "keys": "Shortcuts"
+      "keys": "Shortcuts",
+      "world": "Living world"
     },
     "goal": {
-      "title": "In short",
+      "title": "The Atlas in brief",
       "body": "You run a nation. Time passes in weeks and can always be stopped: pause, decide, resume. With a few levers — taxes, research, alliances, spies, the army — you grow the country and hold it together; with what's left over you build the megaprojects that take your civilisation off Earth.",
       "pillar": {
         "glance": {
@@ -2276,6 +2277,37 @@
       "zoom": "Zoom in and out",
       "escape": "Deselect the nation",
       "spaceKey": "Space"
+    },
+    "world": {
+      "title": "The living world",
+      "lead": "Story, Open world and Creative are played here: a planet to rekindle, district by district.",
+      "step": {
+        "land": {
+          "title": "Touch the land",
+          "body": "Every piece of land has a character: fertile, windy, rich in ore. The panel suggests vocations, best first; the lit lamps tell how much it will yield."
+        },
+        "link": {
+          "title": "Connect",
+          "body": "Every new district brings a road. When traffic chokes it, add railways; other continents need harbours."
+        },
+        "balance": {
+          "title": "Keep the balance",
+          "body": "Power and water are used every week, food and materials are stored. An unhappy district will, in time, go over to a neighbour."
+        },
+        "others": {
+          "title": "You are not alone",
+          "body": "Three nations grow on the same planet. Gifts and pacts bring them closer; a bastion guards against raids and opens the door to informants."
+        },
+        "ruin": {
+          "title": "Go down into the ruins",
+          "body": "Seven stations sleep at the heart of the ashen lands. They tell why everything went out. Sanctuaries heal the land around them."
+        },
+        "sky": {
+          "title": "Go back up",
+          "body": "Rockets, station, mirrors, elevator, Ring: every launch leaves from the spaceport, and you see it go."
+        }
+      },
+      "keys": "Keys: space to pause, 1–6 for the rooms of government, H for the capital, Q and E to turn, Esc to close."
     }
   },
   "panelEconomy": {
@@ -3648,6 +3680,770 @@
       "desc": "The largest ring leaves no doubt: the particle is there, it has a mass, it has a name waiting for it. Five sixths of the matter in the universe have just stopped being a mystery, and you paid the bill.",
       "a": "A laboratory open to every nation",
       "b": "First we learn what can be done with it"
+    }
+  },
+  "world": {
+    "title": {
+      "tagline": "Rekindle the world",
+      "lead": "One night every light on the planet went out. One is left, and it is yours.",
+      "menu": "Main menu",
+      "continue": "Continue",
+      "continueHint": "{name} · year {year}",
+      "story": "Story",
+      "storyHint": "Seven chapters, from the first lamp to dawn",
+      "free": "Open world",
+      "freeHint": "Your planet, your rivals, no end",
+      "creative": "Creative",
+      "creativeHint": "Everything unlocked: just build",
+      "atlas": "Atlas",
+      "atlasHint": "Geopolitics on the real Earth, in five modes",
+      "worlds": "Your worlds",
+      "trophies": "Trophies",
+      "guide": "How to play",
+      "settings": "Settings",
+      "noWorlds": "No saved worlds",
+      "noWorldsBody": "Start a story or an open world: it saves by itself.",
+      "delete": "Delete {name}",
+      "confirmDelete": "Delete for good?",
+      "yesDelete": "Delete",
+      "keep": "Keep",
+      "lightShare": "{n, number}% light",
+      "close": "Close",
+      "newPlanet": "The planet",
+      "seed": "Planet name",
+      "seedHint": "Each name makes a different world, always the same one.",
+      "shuffle": "Another planet",
+      "challenge": "Challenge",
+      "challenge0": "Gentle",
+      "challenge1": "Fair",
+      "challenge2": "Harsh",
+      "challengeHint0": "Generous resources, rare disasters.",
+      "challengeHint1": "The world as intended.",
+      "challengeHint2": "Little slack, rivals in a hurry.",
+      "rivals": "Other nations",
+      "begin": "Begin",
+      "loading": "The planet takes shape",
+      "loadFailed": "This world could not be opened.",
+      "backHome": "Back to menu",
+      "graphicsLost": "Graphics stopped. Your world is safe: reload the page."
+    },
+    "mode": {
+      "story": "Story",
+      "free": "Open world",
+      "creative": "Creative"
+    },
+    "nation": {
+      "aurion": "Aurion",
+      "velmara": "Velmara",
+      "saharel": "Saharel",
+      "borea": "Borea",
+      "velmaraWho": "Sea people. They trade with everyone and never forget a price.",
+      "saharelWho": "Clans of the sun. Proud, quick, ready to take what is not given.",
+      "boreaWho": "Cities of timber and snow. They build slowly, and for good."
+    },
+    "hud": {
+      "resources": "Resources",
+      "coins": "Auri",
+      "food": "Food",
+      "ore": "Ore",
+      "materials": "Materials",
+      "goods": "Goods",
+      "power": "Power",
+      "water": "Water",
+      "knowledge": "Knowledge",
+      "people": "People",
+      "light": "Light",
+      "morale": "Morale",
+      "perWeek": "{n} a week",
+      "usedOf": "{used} of {total} used",
+      "storeOf": "{now} of {limit} stored",
+      "thousand": "{n, number}k",
+      "year": "Year {n}",
+      "week": "Week {n}",
+      "spring": "Spring",
+      "summer": "Summer",
+      "autumn": "Autumn",
+      "winter": "Winter",
+      "pause": "Pause",
+      "play": "Resume",
+      "speed": "Speed {n}",
+      "paused": "Paused",
+      "menu": "Game menu",
+      "resume": "Back to game",
+      "save": "Save now",
+      "saved": "Saved",
+      "quit": "Quit to menu",
+      "soundOn": "Turn sound on",
+      "soundOff": "Turn sound off",
+      "home": "Go to the capital",
+      "orbit": "View from orbit",
+      "lens": "Lenses",
+      "pages": "Government",
+      "close": "Close",
+      "back": "Back",
+      "advisor": "Needs attention",
+      "goals": "Goals",
+      "chapter": "Chapter {n}",
+      "hideGoals": "Hide goals",
+      "showGoals": "Show goals",
+      "map": "Planet",
+      "mapHelp": "Interactive planet. Drag to turn it, wheel to come closer, arrows to move, Enter to choose the point in the centre.",
+      "log": "Chronicle",
+      "logEmpty": "Nothing to tell yet.",
+      "hintMove": "Drag to turn the planet · wheel to come closer",
+      "hintBuild": "Touch a piece of land to see what it can become"
+    },
+    "lens": {
+      "none": "Nature",
+      "light": "Light",
+      "water": "Fertility",
+      "riches": "Deposits",
+      "wind": "Wind and sun",
+      "ways": "Network",
+      "powers": "Powers"
+    },
+    "biome": {
+      "ocean": "Ocean",
+      "shelf": "Shallows",
+      "ice": "Ice",
+      "tundra": "Tundra",
+      "taiga": "Taiga",
+      "forest": "Forest",
+      "meadow": "Meadows",
+      "steppe": "Steppe",
+      "savanna": "Savanna",
+      "desert": "Desert",
+      "jungle": "Jungle",
+      "peak": "Peaks",
+      "ash": "Ashen land",
+      "healed": "Healed land"
+    },
+    "land": {
+      "fertile": "Fertility",
+      "water": "Water",
+      "ore": "Deposits",
+      "wind": "Wind",
+      "sun": "Sun",
+      "risk": "Risk",
+      "found": "Found a district",
+      "best": "Suited",
+      "arrive": "{n} weeks",
+      "byRoad": "Overland",
+      "bySea": "By sea",
+      "confirm": "Found it here",
+      "choose": "Choose a vocation",
+      "other": "Poorly suited",
+      "site": "Site yield",
+      "foreign": "Land of {name}",
+      "wild": "No one’s land",
+      "ours": "Land of Aurion",
+      "sea": "Open sea: this is where the lanes run."
+    },
+    "kind": {
+      "city": "City",
+      "farm": "Farmland",
+      "spring": "Waterworks",
+      "mine": "Mine",
+      "forge": "Foundry",
+      "works": "Workshops",
+      "wind": "Wind farm",
+      "solar": "Solar field",
+      "reactor": "Reactor",
+      "campus": "University",
+      "clinic": "Hospital",
+      "grove": "Sanctuary",
+      "harbor": "Harbour",
+      "spaceport": "Spaceport",
+      "bastion": "Bastion"
+    },
+    "kindWhat": {
+      "city": "Homes, shops and taxes. All else lives off those who live here.",
+      "farm": "Food for the cities. Yields in summer, sleeps in winter.",
+      "spring": "Clean water for homes, fields and factories.",
+      "mine": "Digs the ore. Spoils the land around it.",
+      "forge": "Smelts ore into building materials.",
+      "works": "Turns materials into goods for shops and rockets.",
+      "wind": "Clean power. Strong on ridges and coasts.",
+      "solar": "Power from the sun. Best where rain is rare.",
+      "reactor": "Power for a whole region. Needs plenty of water.",
+      "campus": "Makes knowledge, the coin of discovery.",
+      "clinic": "Cares for those nearby: more health, more births.",
+      "grove": "Lets nature return and heals ashen land.",
+      "harbor": "Trade, stores and lanes to other continents.",
+      "spaceport": "The road to orbit.",
+      "bastion": "Guards against raids and disasters, widens borders, houses informants."
+    },
+    "district": {
+      "level": "Level {n}",
+      "residents": "Residents",
+      "morale": "Morale",
+      "power": "Power",
+      "water": "Water",
+      "supply": "Links",
+      "staff": "Staff",
+      "condition": "Condition",
+      "growth": "Growth",
+      "output": "Makes",
+      "building": "Under construction",
+      "travelling": "Settlers on the way",
+      "upgrading": "Being enlarged",
+      "weeksLeft": "{n} weeks left",
+      "enlarge": "Enlarge to level {n}",
+      "connect": "Connect",
+      "dismantle": "Dismantle",
+      "dismantleSure": "Dismantle {name}?",
+      "sure": "Dismantle",
+      "cancel": "Cancel",
+      "capital": "Capital",
+      "of": "of {name}",
+      "restless": "They want to leave",
+      "connectHow": "Choose the district to reach",
+      "road": "Road",
+      "rail": "Railway",
+      "sea": "Sea lane",
+      "lay": "Build",
+      "units": {
+        "power": "power",
+        "food": "food",
+        "water": "water",
+        "ore": "ore",
+        "materials": "materials",
+        "goods": "goods",
+        "knowledge": "knowledge",
+        "care": "care",
+        "trade": "auri",
+        "homes": "people"
+      }
+    },
+    "ruin": {
+      "name": "Ring station",
+      "found": "A broken arch, still warm. Something beneath has never stopped humming.",
+      "dig": "Start digging",
+      "digging": "Digging under way",
+      "open": "Open. Its voice is in the Chronicle.",
+      "read": "Read again",
+      "fragment": "Voice {n} of 7"
+    },
+    "fragment": {
+      "1": "“Night shift, station One. The Ring yields twice what we planned. Down here they are all drinking to it. I watch the sea’s thermometer, and I don’t.” — Ysolde Arran, engineer",
+      "2": "“They called it odd weather. Three lost harvests are not odd. The mirrors send down more sun than the world can drink.”",
+      "3": "“I asked for one tenth less. They told me one tenth less light is one tenth fewer votes.”",
+      "4": "“There are seven of us, one to a station. We have never met. We write at night, when the grid is quiet. We all have children.”",
+      "5": "“The land round the stations is black. If the Ring stays lit until spring it will be black everywhere. I worked it out four times.”",
+      "6": "“Tomorrow, at midnight, seven hands on the same switch. They will curse us. Good: it will mean they are alive to do it.”",
+      "7": "“To whoever lights it again: it was no failure. It was us. The Ring can be made anew, small, fair, everyone’s. Do not do it alone. — Ysolde, and the other six”"
+    },
+    "chapter": {
+      "lamp": {
+        "name": "A single lamp",
+        "text": "A hundred and twelve years ago, in one night, everything went dark. Cities emptied, grass covered the roads. In Auronia one lamp stayed lit: someone, every evening, filled it. Tonight it is your turn."
+      },
+      "hands": {
+        "name": "Hands in the earth",
+        "text": "The lamp is no longer enough: they see it from afar, and they come. You need metal, roofs, a second city. The old world lies a few metres down; the new one must be dug."
+      },
+      "faces": {
+        "name": "Other lights",
+        "text": "The scouts came back with news no one dared hope for: beyond the horizon there are other lit windows. We do not know whether they are friends. We know we are not alone."
+      },
+      "under": {
+        "name": "What sleeps beneath",
+        "text": "The ashen lands are no accident: at the heart of each stands a station of the Ring, the machine that gave the world its light. To learn why it went out, we must go down. And heal what it left behind."
+      },
+      "weight": {
+        "name": "The weight of light",
+        "text": "People are starting to take lit evenings for granted. It is a victory, and a risk. Trains, power, consent: a great country rests on things no one notices while they work."
+      },
+      "above": {
+        "name": "Above the clouds",
+        "text": "The engineers’ voices speak of the Ring as something still up there, in pieces, turning in silence. To know more we have to go and look."
+      },
+      "dawn": {
+        "name": "Dawn",
+        "text": "Mirrors in orbit, a station, a whole country looking up. We can relight what seven women put out to save us. This time knowing what it weighs."
+      },
+      "begin": "Light the lamp",
+      "next": "Go on",
+      "reward": "Granted: {coins} auri, {materials} materials"
+    },
+    "goal": {
+      "power": "Build power plants",
+      "table": "Open farmland",
+      "study": "Begin a discovery",
+      "mine": "Open a mine",
+      "forge": "Light a foundry",
+      "cities": "Found a second city",
+      "pop": "People (thousands)",
+      "pact": "Sign a pact",
+      "goods": "Build workshops",
+      "tech": "Complete discoveries",
+      "law": "Pass a law",
+      "ruin": "Dig out Ring stations",
+      "grove": "Found sanctuaries",
+      "heal": "Heal ashen land",
+      "rail": "Lay railways",
+      "light": "Bring light to",
+      "morale": "Bring morale to",
+      "rockets": "Discover rockets",
+      "spaceport": "Build the spaceport",
+      "orbit": "Complete steps in orbit"
+    },
+    "ending": {
+      "title": "The question",
+      "body": "All is ready. The Ring can be lit again. The seven wrote: do not do it alone. In the room, someone notes that alone we would own the morning. The switch is under your hand.",
+      "a": "The light is everyone’s",
+      "b": "The light is ours",
+      "shareTitle": "A shared morning",
+      "shareBody": "That night, from space, four continents were seen to light up together. No one could say who had started it. Your world goes on.",
+      "keepTitle": "One nation’s morning",
+      "keepBody": "Your night ended before theirs. From dark windows across the sea, many looked your way. Your world goes on.",
+      "go": "Keep playing"
+    },
+    "dilemma": {
+      "wanderers": {
+        "title": "A caravan at the gate",
+        "body": "Two hundred people have followed the light for weeks. They carry little, and they are hungry.",
+        "a": "Open the gates",
+        "aHint": "More people, less food",
+        "b": "Not now",
+        "bHint": "People murmur"
+      },
+      "lampnight": {
+        "title": "Lantern night",
+        "body": "The districts ask for a festival: one evening a year, every window lit.",
+        "a": "Let there be one",
+        "aHint": "−50 auri, high morale",
+        "b": "Better to save",
+        "bHint": "+18 materials"
+      },
+      "deepvein": {
+        "title": "The deep vein",
+        "body": "Below the mine runs a huge seam. The foreman says the vaults are not ready.",
+        "a": "Dig",
+        "aHint": "+120 ore, mines damaged",
+        "b": "Safety first",
+        "bHint": "Morale rises"
+      },
+      "walkout": {
+        "title": "Folded arms",
+        "body": "Foundries and mines stand still. They ask for shorter shifts and a doctor.",
+        "a": "They are right",
+        "aHint": "−80 auri, high morale",
+        "b": "Back to work",
+        "bHint": "Plants in order, resentment"
+      },
+      "oldmap": {
+        "title": "A map from before",
+        "body": "A dealer sells a chart of the Ring with a red circle we do not know.",
+        "a": "Buy it",
+        "aHint": "−60 auri, a station revealed",
+        "b": "Sell your own copies",
+        "bHint": "+40 auri"
+      },
+      "coldspell": {
+        "title": "Hard weeks",
+        "body": "The weather gives no rest. The poorest homes lack doors and stoves.",
+        "a": "Hand out materials",
+        "aHint": "−25 materials, high morale",
+        "b": "It will pass",
+        "bHint": "Some will leave"
+      },
+      "inventor": {
+        "title": "The attic workshop",
+        "body": "A girl of sixteen has rebuilt a Ring relay on her own. She would like a laboratory.",
+        "a": "Give it to her",
+        "aHint": "−90 auri, +80 knowledge",
+        "b": "A commendation will do",
+        "bHint": "Morale rises"
+      },
+      "envoy": {
+        "title": "An envoy from {nation}",
+        "body": "Their harvest failed. She asks for grain, and dislikes having to ask.",
+        "a": "Send the grain",
+        "aHint": "−200 food, friendship",
+        "b": "Sell it dear",
+        "bHint": "+30 auri, coldness"
+      },
+      "ashchildren": {
+        "title": "Grass in the ash",
+        "body": "Children go to play on the healed land. The doctors do not know whether it is safe.",
+        "a": "Checks and parks",
+        "aHint": "−60 auri, high morale",
+        "b": "Close it and study",
+        "bHint": "+50 knowledge, discontent"
+      },
+      "signal": {
+        "title": "A signal from above",
+        "body": "The satellites pick up a steady pulse: a piece of the Ring is still awake.",
+        "a": "Tell everyone",
+        "aHint": "+160 knowledge, regard of nations",
+        "b": "Keep it secret",
+        "bHint": "+260 knowledge, suspicion"
+      }
+    },
+    "hazard": {
+      "storm": "Storm",
+      "quake": "Earthquake",
+      "eruption": "Eruption",
+      "drought": "Drought",
+      "plague": "Epidemic",
+      "fire": "Fire"
+    },
+    "trouble": {
+      "debt": "Empty coffers",
+      "hunger": "Food is running out",
+      "dark": "Not enough power",
+      "thirst": "Water is short",
+      "hands": "Workers are short",
+      "crowded": "Homes are full",
+      "sick": "Too little care",
+      "choked": "Choked road",
+      "restless": "A district wants to leave",
+      "idle": "No discovery under way",
+      "losses": "You spend more than you earn",
+      "noore": "Foundries without ore"
+    },
+    "error": {
+      "coins": "Not enough auri",
+      "materials": "Not enough materials",
+      "goods": "Not enough goods",
+      "food": "Not enough food",
+      "ore": "Not enough ore",
+      "sea": "This is sea",
+      "taken": "Already taken",
+      "ruin": "An old station stands here",
+      "peak": "Too steep",
+      "ice": "Permanent ice",
+      "ash": "Ashen land: heal it first",
+      "tech": "Needs a discovery",
+      "coast": "Needs a coast",
+      "foreign": "Foreign land",
+      "far": "Too far from your districts",
+      "route": "No way to get there",
+      "missing": "No longer available",
+      "building": "Works under way",
+      "top": "Already at its best",
+      "young": "Must grow first",
+      "capital": "The capital cannot be dismantled",
+      "ends": "Needs two finished districts of yours",
+      "needs": "Earlier discoveries are missing",
+      "wait": "The Council will revisit it later",
+      "slots": "No room for more laws",
+      "enough": "You already have their favour",
+      "opinion": "They do not trust you enough",
+      "bastion": "Needs a bastion",
+      "spaceport": "Needs the spaceport",
+      "full": "Stores are full"
+    },
+    "event": {
+      "founded": "Settlers set out: {place}",
+      "built": "{place} is ready",
+      "enlarged": "{place} has grown",
+      "linked": "New link to {place}",
+      "discovery": "Discovery: {what}",
+      "law": "The Council passes: {what}",
+      "lawFailed": "The Council rejects: {what}",
+      "hazard": "{what} at {place}",
+      "ruin": "A voice from the station",
+      "chapter": "Chapter closed: {what}",
+      "left": "{place} goes over to {nation}",
+      "joined": "{place} joins us",
+      "pact": "{nation}: {what}",
+      "raidHit": "{nation} raids {place}",
+      "raidHeld": "{place} drives off {nation}",
+      "orbit": "In orbit: {what}",
+      "healed": "The land has healed at {place}",
+      "spyOk": "Mission done: {nation}",
+      "spyNo": "Informants caught: {nation}",
+      "wilds": "the wilds"
+    },
+    "page": {
+      "science": "Science",
+      "council": "Council",
+      "powers": "Powers",
+      "treasury": "Treasury",
+      "sky": "Orbit",
+      "log": "Chronicle"
+    },
+    "science": {
+      "lead": "Each star is a discovery. Knowledge comes from cities and universities.",
+      "rate": "{n, number} knowledge a week",
+      "study": "Study",
+      "studying": "Being studied",
+      "known": "Known",
+      "cost": "{n} knowledge",
+      "eta": "about {n} weeks",
+      "needs": "First: {list}",
+      "pick": "Touch a star",
+      "branch": {
+        "life": "The Ear",
+        "matter": "The Anvil",
+        "energy": "The Flame",
+        "bonds": "The Bridge",
+        "people": "The Circle",
+        "sky": "The Arrow"
+      }
+    },
+    "tech": {
+      "irrigation": {
+        "name": "Irrigation",
+        "what": "Farmland +25%"
+      },
+      "medicine": {
+        "name": "Medicine",
+        "what": "Hospitals +40%"
+      },
+      "greenhouses": {
+        "name": "Greenhouses",
+        "what": "Winter weighs less on farms"
+      },
+      "ashseed": {
+        "name": "Ash seeds",
+        "what": "Sanctuaries heal the land faster"
+      },
+      "genome": {
+        "name": "Genome",
+        "what": "More births everywhere"
+      },
+      "tempering": {
+        "name": "Tempering",
+        "what": "Foundries +25%"
+      },
+      "prefab": {
+        "name": "Prefabrication",
+        "what": "Building 30% faster"
+      },
+      "alloys": {
+        "name": "Alloys",
+        "what": "Building takes 20% fewer materials"
+      },
+      "automation": {
+        "name": "Automation",
+        "what": "Each district needs 20% fewer workers"
+      },
+      "nanoforge": {
+        "name": "Nanoforge",
+        "what": "Workshops +50%"
+      },
+      "longblades": {
+        "name": "Long blades",
+        "what": "Wind +30%"
+      },
+      "storage": {
+        "name": "Storage",
+        "what": "Solar +35%"
+      },
+      "fission": {
+        "name": "Fission",
+        "what": "Unlocks reactors"
+      },
+      "superconductors": {
+        "name": "Superconductors",
+        "what": "All power +15%"
+      },
+      "fusion": {
+        "name": "Fusion",
+        "what": "Reactors yield more than double"
+      },
+      "rails": {
+        "name": "Railways",
+        "what": "Unlocks railways"
+      },
+      "searoutes": {
+        "name": "Ocean lanes",
+        "what": "Found overseas from any coast"
+      },
+      "drones": {
+        "name": "Drones",
+        "what": "Isolated districts get more; dig further away"
+      },
+      "maglev": {
+        "name": "Maglev",
+        "what": "Trains carry double"
+      },
+      "lightgrid": {
+        "name": "Light grid",
+        "what": "Friendly nations light each other"
+      },
+      "schools": {
+        "name": "Schools",
+        "what": "Universities +30%"
+      },
+      "rights": {
+        "name": "Charter of rights",
+        "what": "One more law slot"
+      },
+      "envoys": {
+        "name": "Embassies",
+        "what": "Gifts and trade yield more"
+      },
+      "listeners": {
+        "name": "Listeners",
+        "what": "Safer missions"
+      },
+      "union": {
+        "name": "Union",
+        "what": "Another law slot"
+      },
+      "rockets": {
+        "name": "Rockets",
+        "what": "Unlocks the spaceport and satellites"
+      },
+      "stations": {
+        "name": "Stations",
+        "what": "Unlocks the orbital station"
+      },
+      "mirrors": {
+        "name": "Mirrors",
+        "what": "Unlocks the solar mirrors"
+      },
+      "tether": {
+        "name": "Tether",
+        "what": "Unlocks the space elevator"
+      },
+      "ringworks": {
+        "name": "The new Ring",
+        "what": "Unlocks the Ring"
+      }
+    },
+    "council": {
+      "lead": "Four voices, weighed by how many live and work in their districts. Past one half, a law passes.",
+      "inForce": "In force",
+      "slots": "{used} of {total} laws",
+      "propose": "Put to a vote",
+      "repeal": "Repeal",
+      "support": "Expected support {n}%",
+      "cost": "{n, number} auri a week",
+      "wait": "Back in {n} weeks",
+      "favour": "Seek favour",
+      "favourGot": "Favour +{n}%",
+      "seats": "{n}% of seats",
+      "passed": "Passed",
+      "rejected": "Rejected",
+      "voice": {
+        "hearth": "The Hearths",
+        "roots": "The Roots",
+        "wit": "The Wits",
+        "iron": "The Iron"
+      },
+      "who": {
+        "hearth": "Cities and hospitals: homes, care, peace.",
+        "roots": "Fields, waters, sanctuaries: the land first.",
+        "wit": "Universities, power, workshops: ever onward.",
+        "iron": "Mines, harbours, bastions: work and order."
+      }
+    },
+    "law": {
+      "openhomes": {
+        "name": "Open homes",
+        "what": "Cities house 15% more people"
+      },
+      "freecare": {
+        "name": "Care for all",
+        "what": "Hospitals serve 30% more people"
+      },
+      "nightshift": {
+        "name": "Night shifts",
+        "what": "Factories yield 18% more, morale falls"
+      },
+      "greenbelt": {
+        "name": "Green belts",
+        "what": "Pollution falls by 40%"
+      },
+      "scholars": {
+        "name": "Scholarships",
+        "what": "Universities +25%"
+      },
+      "lantern": {
+        "name": "Lit nights",
+        "what": "Higher morale, cities use more power"
+      },
+      "granaries": {
+        "name": "Common granaries",
+        "what": "Food stores +80%"
+      },
+      "freeports": {
+        "name": "Free ports",
+        "what": "Harbours +40%"
+      },
+      "watch": {
+        "name": "The Watch",
+        "what": "Milder disasters, slightly lower morale"
+      }
+    },
+    "powers": {
+      "lead": "Three nations on the same planet. They spread, they trade, they remember.",
+      "opinion": "Regard",
+      "people": "People",
+      "districts": "Districts",
+      "light": "Light",
+      "tech": "Discoveries",
+      "gift": "Send a gift",
+      "pact": {
+        "none": "No pact",
+        "trade": "Trade pact",
+        "alliance": "Alliance",
+        "embargo": "Embargo"
+      },
+      "breakPact": "End the pact",
+      "needsOpinion": "from regard {n}",
+      "missions": "Informants",
+      "odds": "{n}% chance",
+      "noBastion": "You need a bastion to have informants.",
+      "mission": {
+        "learn": "Copy a discovery",
+        "sabotage": "Sabotage a plant",
+        "whisper": "Sow discontent"
+      },
+      "fly": "See the capital",
+      "ranking": "The world’s light"
+    },
+    "treasury": {
+      "lead": "What comes in, what goes out, what stays.",
+      "taxes": "Taxes",
+      "trade": "Trade",
+      "upkeep": "Upkeep and laws",
+      "net": "Weekly balance",
+      "rate": "Tax burden",
+      "rateLow": "light",
+      "rateHigh": "heavy",
+      "rateHint": "High taxes fill the coffers and lower morale.",
+      "market": "Market",
+      "buy": "Buy {n}",
+      "sell": "Sell {n}",
+      "trend": "Trend",
+      "trendPop": "People (thousands)",
+      "trendLight": "Light (%)",
+      "trendWait": "The chart begins in a few weeks."
+    },
+    "sky": {
+      "lead": "Piece by piece, light returns above.",
+      "launch": "Launch",
+      "launches": "{n} launches of {total}",
+      "each": "Per launch: {coins} auri, {materials} materials, {goods} goods",
+      "done": "Complete",
+      "locked": "The previous step first",
+      "allDone": "The Ring is whole. Morning belongs to those who earn it.",
+      "satellites": {
+        "name": "Satellites",
+        "what": "Reveal every old station and warn of disasters."
+      },
+      "station": {
+        "name": "Orbital station",
+        "what": "A crewed outpost: more light for the nation."
+      },
+      "mirrors": {
+        "name": "Solar mirrors",
+        "what": "+220 power, day and night."
+      },
+      "tether": {
+        "name": "Space elevator",
+        "what": "The cable that holds up all the rest."
+      },
+      "ring": {
+        "name": "The new Ring",
+        "what": "+900 power. A Type I civilisation."
+      }
     }
   }
 }

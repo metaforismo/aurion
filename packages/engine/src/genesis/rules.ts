@@ -339,6 +339,8 @@ export function stepNation(world: World, planet: Planet, n: Nation): void {
     f.waterNeed += d.kind === 'city' ? d.pop * NEEDS.water : KINDS[d.kind].water * size(d);
   }
   if (has(n, 'superconductors')) f.power *= 1.15;
+  // Friends lend each other light.
+  if (n.id === 0 && has(n, 'lightgrid')) f.power *= 1 + 0.06 * world.nations.filter((o) => o.id > 0 && (o.pact === 'trade' || o.pact === 'alliance')).length;
   if (n.id === 0 && world.orbit.stage >= 3) f.power += 220;
   if (n.id === 0 && world.orbit.stage >= 5) f.power += 900;
   if (creative) {

@@ -31,7 +31,14 @@ export class GlobeCamera {
   private readonly spin = new THREE.Vector3();
   private readonly fling = new THREE.Vector3();
   private readonly keys = new Set<string>();
-  private flight: { from: THREE.Vector3; to: THREE.Vector3; a0: number; a1: number; t: number; time: number } | null = null;
+  private flight: {
+    from: THREE.Vector3;
+    to: THREE.Vector3;
+    a0: number;
+    a1: number;
+    t: number;
+    time: number;
+  } | null = null;
   interactive = true;
 
   setAspect(w: number, h: number): void {
@@ -57,7 +64,14 @@ export class GlobeCamera {
     const to = dir.clone().normalize();
     const arc = this.focus.angleTo(to);
     this.spin.set(0, 0, 0);
-    this.flight = { from: this.focus.clone(), to, a0: this.altitude, a1: THREE.MathUtils.clamp(altitude, MIN_ALTITUDE, MAX_ALTITUDE), t: 0, time: 0.7 + arc * 1.1 };
+    this.flight = {
+      from: this.focus.clone(),
+      to,
+      a0: this.altitude,
+      a1: THREE.MathUtils.clamp(altitude, MIN_ALTITUDE, MAX_ALTITUDE),
+      t: 0,
+      time: 0.7 + arc * 1.1,
+    };
     this.goal.copy(to);
     this.altitudeGoal = this.flight.a1;
   }
@@ -68,14 +82,18 @@ export class GlobeCamera {
     const before = this.altitudeGoal;
     this.altitudeGoal = THREE.MathUtils.clamp(before * factor, MIN_ALTITUDE, MAX_ALTITUDE);
     // Dive to what is under the pointer; pulling back stays put.
-    if (toward && factor < 1) this.goal.lerp(toward, Math.min(0.5, (1 - this.altitudeGoal / before) * 1.1)).normalize();
+    if (toward && factor < 1)
+      this.goal.lerp(toward, Math.min(0.5, (1 - this.altitudeGoal / before) * 1.1)).normalize();
   }
 
   /** Drag: the ground follows the hand. Pixels moved, and the canvas height. */
   drag(dx: number, dy: number, height: number): void {
     if (!this.interactive) return;
     this.flight = null;
-    const perPixel = (2 * Math.tan((this.camera.fov * Math.PI) / 360) * Math.max(this.altitude * 1.06, 8)) / height / R;
+    const perPixel =
+      (2 * Math.tan((this.camera.fov * Math.PI) / 360) * Math.max(this.altitude * 1.06, 8)) /
+      height /
+      R;
     this.nudge(-dx * perPixel, dy * perPixel);
     this.fling.set(-dx * perPixel, dy * perPixel, performance.now());
   }
@@ -140,8 +158,10 @@ export class GlobeCamera {
       if (this.autoSpin !== 0) this.goal.applyAxisAngle(Y, this.autoSpin * dt);
       const step = this.altitude * 0.0062 * dt;
       const k = this.keys;
-      const right = Number(k.has('KeyD') || k.has('ArrowRight')) - Number(k.has('KeyA') || k.has('ArrowLeft'));
-      const up = Number(k.has('KeyW') || k.has('ArrowUp')) - Number(k.has('KeyS') || k.has('ArrowDown'));
+      const right =
+        Number(k.has('KeyD') || k.has('ArrowRight')) - Number(k.has('KeyA') || k.has('ArrowLeft'));
+      const up =
+        Number(k.has('KeyW') || k.has('ArrowUp')) - Number(k.has('KeyS') || k.has('ArrowDown'));
       if (right || up) this.nudge(right * step, up * step);
       if (k.has('KeyQ')) this.headingGoal -= dt * 1.1;
       if (k.has('KeyE')) this.headingGoal += dt * 1.1;
@@ -152,7 +172,8 @@ export class GlobeCamera {
       }
       const ease = reducedMotion ? 1 : 1 - Math.exp(-dt * 13);
       this.focus.lerp(this.goal, ease).normalize();
-      this.altitude += (this.altitudeGoal - this.altitude) * (reducedMotion ? 1 : 1 - Math.exp(-dt * 7));
+      this.altitude +=
+        (this.altitudeGoal - this.altitude) * (reducedMotion ? 1 : 1 - Math.exp(-dt * 7));
     }
     this.heading += (this.headingGoal - this.heading) * (1 - Math.exp(-dt * 8));
     this.place();
@@ -165,7 +186,10 @@ export class GlobeCamera {
 
   private place(): void {
     const { east, north } = this.frame(this.focus);
-    const back = north.clone().multiplyScalar(-Math.cos(this.heading)).addScaledVector(east, -Math.sin(this.heading));
+    const back = north
+      .clone()
+      .multiplyScalar(-Math.cos(this.heading))
+      .addScaledVector(east, -Math.sin(this.heading));
     const lean = this.lean;
     const ground = this.focus.clone().multiplyScalar(R + 1);
     const p = this.camera.position

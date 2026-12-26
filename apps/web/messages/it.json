@@ -2084,19 +2084,20 @@
   "guide": {
     "eyebrow": "Codice",
     "title": "Come si gioca",
-    "lead": "Tutto quello che serve sapere, in sette sezioni da scorrere. Niente che non si impari anche giocando.",
+    "lead": "Prima il mondo vivente, poi l’Atlante, la partita geopolitica sulla Terra vera.",
     "navLabel": "Sezioni della guida",
     "nav": {
-      "goal": "In breve",
+      "goal": "Atlante",
       "modes": "Modalità",
       "screen": "Lo schermo",
       "systems": "I sistemi",
       "cosmos": "Megaprogetti",
       "lose": "Come si perde",
-      "keys": "Scorciatoie"
+      "keys": "Scorciatoie",
+      "world": "Mondo vivente"
     },
     "goal": {
-      "title": "In breve",
+      "title": "Atlante in breve",
       "body": "Sei a capo di una nazione. Il tempo scorre a settimane e si può sempre fermare: metti in pausa, decidi, riparti. Con poche leve — tasse, ricerca, alleanze, spie, esercito — fai crescere il paese e lo tieni unito; con quello che avanza costruisci i megaprogetti che portano la tua civiltà fuori dalla Terra.",
       "pillar": {
         "glance": {
@@ -2276,6 +2277,37 @@
       "zoom": "Avvicina e allontana",
       "escape": "Deseleziona la nazione",
       "spaceKey": "Spazio"
+    },
+    "world": {
+      "title": "Il mondo vivente",
+      "lead": "Storia, Mondo libero e Creativa si giocano qui: un pianeta da riaccendere, distretto dopo distretto.",
+      "step": {
+        "land": {
+          "title": "Tocca la terra",
+          "body": "Ogni terreno ha un carattere: fertile, ventoso, ricco di minerale. Il pannello propone le vocazioni dalla più adatta; le lampade accese dicono quanto renderà."
+        },
+        "link": {
+          "title": "Collega",
+          "body": "Ogni distretto nuovo porta con sé una strada. Quando il traffico la intasa, aggiungi ferrovie; per gli altri continenti servono i porti."
+        },
+        "balance": {
+          "title": "Tieni l’equilibrio",
+          "body": "Energia e acqua si usano ogni settimana, cibo e materiali si mettono da parte. Un distretto scontento, alla lunga, passa ai vicini."
+        },
+        "others": {
+          "title": "Non sei solo",
+          "body": "Tre nazioni crescono sullo stesso pianeta. Doni e patti le avvicinano; un bastione protegge dalle incursioni e apre la porta agli informatori."
+        },
+        "ruin": {
+          "title": "Scendi nelle rovine",
+          "body": "Al centro delle terre bruciate dormono sette stazioni. Raccontano perché tutto si spense. Le riserve guariscono la terra intorno."
+        },
+        "sky": {
+          "title": "Torna in alto",
+          "body": "Razzi, stazione, specchi, ascensore, Anello: ogni lancio parte dal cosmodromo e si vede partire."
+        }
+      },
+      "keys": "Tasti: spazio per la pausa, 1–6 per le stanze del governo, H per la capitale, Q ed E per ruotare, Esc per chiudere."
     }
   },
   "panelEconomy": {
@@ -3648,6 +3680,770 @@
       "desc": "L'anello più grande non lascia dubbi: la particella c'è, ha una massa, ha un nome in attesa. Cinque sesti della materia dell'universo hanno appena smesso di essere un mistero, e sei stato tu a pagare il conto.",
       "a": "Un laboratorio aperto a tutte le nazioni",
       "b": "Prima capiamo cosa se ne può fare"
+    }
+  },
+  "world": {
+    "title": {
+      "tagline": "Riaccendi il mondo",
+      "lead": "Una notte tutte le luci del pianeta si spensero. Ne è rimasta una, ed è la tua.",
+      "menu": "Menu principale",
+      "continue": "Continua",
+      "continueHint": "{name} · anno {year}",
+      "story": "Storia",
+      "storyHint": "Sette capitoli, dalla prima lampada all’alba",
+      "free": "Mondo libero",
+      "freeHint": "Il tuo pianeta, i tuoi rivali, nessuna fine",
+      "creative": "Creativa",
+      "creativeHint": "Tutto sbloccato: costruisci e basta",
+      "atlas": "Atlante",
+      "atlasHint": "Geopolitica sulla Terra vera, in cinque modalità",
+      "worlds": "I tuoi mondi",
+      "trophies": "Trofei",
+      "guide": "Come si gioca",
+      "settings": "Impostazioni",
+      "noWorlds": "Nessun mondo salvato",
+      "noWorldsBody": "Comincia una storia o un mondo libero: si salva da solo.",
+      "delete": "Elimina {name}",
+      "confirmDelete": "Eliminare per sempre?",
+      "yesDelete": "Elimina",
+      "keep": "Tieni",
+      "lightShare": "{n, number}% di luce",
+      "close": "Chiudi",
+      "newPlanet": "Il pianeta",
+      "seed": "Nome del pianeta",
+      "seedHint": "Ogni nome genera un mondo diverso, sempre lo stesso.",
+      "shuffle": "Un altro pianeta",
+      "challenge": "Sfida",
+      "challenge0": "Mite",
+      "challenge1": "Giusta",
+      "challenge2": "Dura",
+      "challengeHint0": "Risorse generose, catastrofi rare.",
+      "challengeHint1": "Come il mondo è stato pensato.",
+      "challengeHint2": "Poco margine, rivali in fretta.",
+      "rivals": "Altre nazioni",
+      "begin": "Comincia",
+      "loading": "Il pianeta prende forma",
+      "loadFailed": "Non riesco ad aprire questo mondo.",
+      "backHome": "Torna al menu",
+      "graphicsLost": "La grafica si è interrotta. Il mondo è salvo: ricarica la pagina."
+    },
+    "mode": {
+      "story": "Storia",
+      "free": "Mondo libero",
+      "creative": "Creativa"
+    },
+    "nation": {
+      "aurion": "Aurion",
+      "velmara": "Velmara",
+      "saharel": "Saharel",
+      "borea": "Borea",
+      "velmaraWho": "Gente di mare. Commerciano con tutti e non dimenticano un prezzo.",
+      "saharelWho": "Clan del sole. Fieri, veloci, pronti a prendersi quel che non viene dato.",
+      "boreaWho": "Città di legno e neve. Costruiscono piano e per sempre."
+    },
+    "hud": {
+      "resources": "Risorse",
+      "coins": "Auri",
+      "food": "Cibo",
+      "ore": "Minerale",
+      "materials": "Materiali",
+      "goods": "Merci",
+      "power": "Energia",
+      "water": "Acqua",
+      "knowledge": "Sapere",
+      "people": "Abitanti",
+      "light": "Luce",
+      "morale": "Umore",
+      "perWeek": "{n} a settimana",
+      "usedOf": "{used} su {total} usati",
+      "storeOf": "{now} su {limit} in magazzino",
+      "thousand": "{n, number} mila",
+      "year": "Anno {n}",
+      "week": "Settimana {n}",
+      "spring": "Primavera",
+      "summer": "Estate",
+      "autumn": "Autunno",
+      "winter": "Inverno",
+      "pause": "Pausa",
+      "play": "Riprendi",
+      "speed": "Velocità {n}",
+      "paused": "In pausa",
+      "menu": "Menu di gioco",
+      "resume": "Torna al gioco",
+      "save": "Salva ora",
+      "saved": "Salvato",
+      "quit": "Esci al menu",
+      "soundOn": "Attiva l’audio",
+      "soundOff": "Disattiva l’audio",
+      "home": "Vai alla capitale",
+      "orbit": "Guarda dall’orbita",
+      "lens": "Lenti",
+      "pages": "Governo",
+      "close": "Chiudi",
+      "back": "Indietro",
+      "advisor": "Serve attenzione",
+      "goals": "Obiettivi",
+      "chapter": "Capitolo {n}",
+      "hideGoals": "Nascondi obiettivi",
+      "showGoals": "Mostra obiettivi",
+      "map": "Pianeta",
+      "mapHelp": "Pianeta interattivo. Trascina per girarlo, rotella per avvicinarti, frecce per muoverti, Invio per scegliere il punto al centro.",
+      "log": "Cronaca",
+      "logEmpty": "Ancora nulla da raccontare.",
+      "hintMove": "Trascina per girare il pianeta · rotella per avvicinarti",
+      "hintBuild": "Tocca un terreno per vedere che cosa può diventare"
+    },
+    "lens": {
+      "none": "Natura",
+      "light": "Luce",
+      "water": "Fertilità",
+      "riches": "Giacimenti",
+      "wind": "Vento e sole",
+      "ways": "Rete",
+      "powers": "Potenze"
+    },
+    "biome": {
+      "ocean": "Oceano",
+      "shelf": "Bassi fondali",
+      "ice": "Ghiacci",
+      "tundra": "Tundra",
+      "taiga": "Taiga",
+      "forest": "Foresta",
+      "meadow": "Praterie",
+      "steppe": "Steppa",
+      "savanna": "Savana",
+      "desert": "Deserto",
+      "jungle": "Giungla",
+      "peak": "Vette",
+      "ash": "Terra bruciata",
+      "healed": "Terra guarita"
+    },
+    "land": {
+      "fertile": "Fertilità",
+      "water": "Acqua",
+      "ore": "Giacimenti",
+      "wind": "Vento",
+      "sun": "Sole",
+      "risk": "Rischio",
+      "found": "Fonda un distretto",
+      "best": "Adatto",
+      "arrive": "{n} settimane",
+      "byRoad": "Via terra",
+      "bySea": "Via mare",
+      "confirm": "Fonda qui",
+      "choose": "Scegli una vocazione",
+      "other": "Poco adatti",
+      "site": "Resa del luogo",
+      "foreign": "Territorio di {name}",
+      "wild": "Terra di nessuno",
+      "ours": "Territorio di Aurion",
+      "sea": "Mare aperto: qui passano le rotte."
+    },
+    "kind": {
+      "city": "Città",
+      "farm": "Campi",
+      "spring": "Acquedotto",
+      "mine": "Miniera",
+      "forge": "Fonderia",
+      "works": "Officine",
+      "wind": "Parco eolico",
+      "solar": "Campo solare",
+      "reactor": "Reattore",
+      "campus": "Ateneo",
+      "clinic": "Ospedale",
+      "grove": "Riserva",
+      "harbor": "Porto",
+      "spaceport": "Cosmodromo",
+      "bastion": "Bastione"
+    },
+    "kindWhat": {
+      "city": "Case, botteghe e tasse. Tutto il resto vive grazie a chi abita qui.",
+      "farm": "Cibo per le città. Rende d’estate, dorme d’inverno.",
+      "spring": "Acqua pulita per case, campi e fabbriche.",
+      "mine": "Estrae il minerale. Rovina la terra intorno.",
+      "forge": "Fonde il minerale in materiali da costruzione.",
+      "works": "Trasforma i materiali in merci per le botteghe e per i razzi.",
+      "wind": "Energia pulita. Forte sui crinali e sulle coste.",
+      "solar": "Energia dal sole. Meglio dove piove poco.",
+      "reactor": "Energia per un’intera regione. Vuole molta acqua.",
+      "campus": "Produce sapere, la valuta delle scoperte.",
+      "clinic": "Cura chi vive vicino: più salute, più nascite.",
+      "grove": "Fa ricrescere la natura e guarisce la terra bruciata.",
+      "harbor": "Commercio, magazzini e rotte verso altri continenti.",
+      "spaceport": "La strada verso l’orbita.",
+      "bastion": "Protegge da incursioni e disastri, allarga i confini, ospita gli informatori."
+    },
+    "district": {
+      "level": "Livello {n}",
+      "residents": "Residenti",
+      "morale": "Umore",
+      "power": "Energia",
+      "water": "Acqua",
+      "supply": "Collegamenti",
+      "staff": "Personale",
+      "condition": "Stato",
+      "growth": "Crescita",
+      "output": "Produce",
+      "building": "In costruzione",
+      "travelling": "Coloni in viaggio",
+      "upgrading": "Ampliamento in corso",
+      "weeksLeft": "ancora {n} settimane",
+      "enlarge": "Amplia a livello {n}",
+      "connect": "Collega",
+      "dismantle": "Smantella",
+      "dismantleSure": "Smantellare {name}?",
+      "sure": "Smantella",
+      "cancel": "Annulla",
+      "capital": "Capitale",
+      "of": "di {name}",
+      "restless": "Vogliono andarsene",
+      "connectHow": "Scegli il distretto da raggiungere",
+      "road": "Strada",
+      "rail": "Ferrovia",
+      "sea": "Rotta marittima",
+      "lay": "Costruisci",
+      "units": {
+        "power": "energia",
+        "food": "cibo",
+        "water": "acqua",
+        "ore": "minerale",
+        "materials": "materiali",
+        "goods": "merci",
+        "knowledge": "sapere",
+        "care": "cure",
+        "trade": "auri",
+        "homes": "abitanti"
+      }
+    },
+    "ruin": {
+      "name": "Stazione dell’Anello",
+      "found": "Un arco spezzato, ancora tiepido. Qualcosa, sotto, non ha mai smesso di ronzare.",
+      "dig": "Comincia lo scavo",
+      "digging": "Scavo in corso",
+      "open": "Aperta. La sua voce è nella Cronaca.",
+      "read": "Rileggi",
+      "fragment": "Voce {n} di 7"
+    },
+    "fragment": {
+      "1": "«Turno di notte, stazione Uno. L’Anello rende il doppio del previsto. Qui sotto brindano tutti. Io guardo il termometro del mare e non brindo.» — Ysolde Arran, ingegnera",
+      "2": "«Lo hanno chiamato clima strano. Tre raccolti persi non sono strani. Gli specchi mandano giù più sole di quanto il mondo sappia bere.»",
+      "3": "«Ho chiesto di ridurre di un decimo. Mi hanno risposto che un decimo di luce in meno è un decimo di voti in meno.»",
+      "4": "«Siamo in sette, una per stazione. Non ci siamo mai viste. Ci scriviamo di notte, quando la rete è quieta. Abbiamo tutte figli.»",
+      "5": "«La terra intorno alle stazioni è nera. Se l’Anello resta acceso fino a primavera, sarà nera dappertutto. L’ho calcolato quattro volte.»",
+      "6": "«Domani, a mezzanotte, sette mani sullo stesso interruttore. Ci malediranno. Bene: vorrà dire che saranno vivi per farlo.»",
+      "7": "«A chi riaccende: non fu un guasto. Fummo noi. L’Anello si può rifare, piccolo, giusto, di tutti. Non fatelo da soli. — Ysolde, e le altre sei»"
+    },
+    "chapter": {
+      "lamp": {
+        "name": "Una sola lampada",
+        "text": "Centododici anni fa, in una notte, si spense tutto. Le città si svuotarono, le strade si coprirono d’erba. Ad Auronia una lampada è rimasta accesa: qualcuno, ogni sera, l’ha rifornita. Stasera tocca a te."
+      },
+      "hands": {
+        "name": "Mani nella terra",
+        "text": "La lampada non basta più: la vedono da lontano, e arrivano. Servono metallo, tetti, una seconda città. Il mondo di prima è sepolto a pochi metri; quello nuovo va scavato."
+      },
+      "faces": {
+        "name": "Altre luci",
+        "text": "Gli esploratori sono tornati con una notizia che nessuno osava sperare: dietro l’orizzonte ci sono altre finestre accese. Non sappiamo se siano amici. Sappiamo che non siamo soli."
+      },
+      "under": {
+        "name": "Ciò che dorme sotto",
+        "text": "Le terre bruciate non sono un caso: al centro di ciascuna c’è una stazione dell’Anello, la macchina che dava luce al mondo. Se vogliamo capire perché si spense, dobbiamo scendere. E guarire quello che ha lasciato."
+      },
+      "weight": {
+        "name": "Il peso della luce",
+        "text": "La gente comincia a dare per scontata la sera illuminata. È una vittoria, e un rischio. Treni, energia, consenso: un paese grande si regge su cose che nessuno nota finché funzionano."
+      },
+      "above": {
+        "name": "Sopra le nuvole",
+        "text": "Le voci delle ingegnere parlano dell’Anello come di una cosa ancora lassù, a pezzi, che gira in silenzio. Per saperne di più bisogna andare a vedere."
+      },
+      "dawn": {
+        "name": "L’alba",
+        "text": "Specchi in orbita, una stazione, un paese intero che guarda in alto. Possiamo riaccendere quello che sette donne spensero per salvarci. Questa volta sapendo quanto pesa."
+      },
+      "begin": "Accendi la lampada",
+      "next": "Avanti",
+      "reward": "In dote: {coins} auri, {materials} materiali"
+    },
+    "goal": {
+      "power": "Costruisci impianti di energia",
+      "table": "Apri dei campi",
+      "study": "Avvia una scoperta",
+      "mine": "Apri una miniera",
+      "forge": "Accendi una fonderia",
+      "cities": "Fonda una seconda città",
+      "pop": "Abitanti (migliaia)",
+      "pact": "Firma un patto",
+      "goods": "Costruisci officine",
+      "tech": "Completa scoperte",
+      "law": "Fai approvare una legge",
+      "ruin": "Scava stazioni dell’Anello",
+      "grove": "Fonda riserve",
+      "heal": "Guarisci terre bruciate",
+      "rail": "Posa ferrovie",
+      "light": "Porta la luce al",
+      "morale": "Porta l’umore al",
+      "rockets": "Scopri i razzi",
+      "spaceport": "Costruisci il cosmodromo",
+      "orbit": "Completa tappe in orbita"
+    },
+    "ending": {
+      "title": "La domanda",
+      "body": "Tutto è pronto. L’Anello può riaccendersi. Le sette scrissero: non fatelo da soli. In sala, qualcuno ricorda che da soli saremmo i padroni del mattino. L’interruttore è sotto la tua mano.",
+      "a": "La luce è di tutti",
+      "b": "La luce è nostra",
+      "shareTitle": "Mattino comune",
+      "shareBody": "Quella notte, dallo spazio, si videro accendersi quattro continenti insieme. Nessuno seppe dire chi avesse cominciato. Il tuo mondo continua.",
+      "keepTitle": "Il mattino di uno solo",
+      "keepBody": "La vostra notte finì prima di quella degli altri. Dalle finestre buie oltre il mare, in molti guardarono verso di voi. Il tuo mondo continua.",
+      "go": "Continua a giocare"
+    },
+    "dilemma": {
+      "wanderers": {
+        "title": "Una carovana al cancello",
+        "body": "Duecento persone hanno seguito la luce per settimane. Portano poco, e hanno fame.",
+        "a": "Apri le porte",
+        "aHint": "Più abitanti, meno cibo",
+        "b": "Non ora",
+        "bHint": "La gente mormora"
+      },
+      "lampnight": {
+        "title": "La notte delle lanterne",
+        "body": "I quartieri chiedono una festa: una sera all’anno, ogni finestra accesa.",
+        "a": "Che si faccia",
+        "aHint": "−50 auri, umore alto",
+        "b": "Meglio risparmiare",
+        "bHint": "+18 materiali"
+      },
+      "deepvein": {
+        "title": "La vena profonda",
+        "body": "Sotto la miniera c’è un filone enorme. Il capomastro dice che le volte non sono pronte.",
+        "a": "Scavate",
+        "aHint": "+120 minerale, miniere danneggiate",
+        "b": "Prima la sicurezza",
+        "bHint": "Umore in salita"
+      },
+      "walkout": {
+        "title": "Braccia conserte",
+        "body": "Fonderie e miniere sono ferme. Chiedono turni più corti e un medico.",
+        "a": "Hanno ragione",
+        "aHint": "−80 auri, umore alto",
+        "b": "Si torna al lavoro",
+        "bHint": "Impianti in ordine, rancore"
+      },
+      "oldmap": {
+        "title": "Una mappa di prima",
+        "body": "Un antiquario vende una carta dell’Anello con un cerchio rosso che non conosciamo.",
+        "a": "Comprala",
+        "aHint": "−60 auri, una stazione rivelata",
+        "b": "Vendi le tue copie",
+        "bHint": "+40 auri"
+      },
+      "coldspell": {
+        "title": "Settimane dure",
+        "body": "Il tempo non dà tregua. Nelle case più povere mancano porte e stufe.",
+        "a": "Distribuisci materiali",
+        "aHint": "−25 materiali, umore alto",
+        "b": "Passerà",
+        "bHint": "Alcuni se ne vanno"
+      },
+      "inventor": {
+        "title": "L’officina in soffitta",
+        "body": "Una ragazza di sedici anni ha rifatto da sola un relè dell’Anello. Vorrebbe un laboratorio.",
+        "a": "Daglielo",
+        "aHint": "−90 auri, +80 sapere",
+        "b": "Un encomio basta",
+        "bHint": "Umore in salita"
+      },
+      "envoy": {
+        "title": "Un’inviata di {nation}",
+        "body": "Il loro raccolto è andato male. Chiede grano, e non le piace doverlo chiedere.",
+        "a": "Manda il grano",
+        "aHint": "−200 cibo, amicizia",
+        "b": "Vendilo a caro prezzo",
+        "bHint": "+30 auri, freddezza"
+      },
+      "ashchildren": {
+        "title": "Erba nella cenere",
+        "body": "I bambini vanno a giocare sulla terra guarita. I medici non sanno se sia sicuro.",
+        "a": "Controlli e parchi",
+        "aHint": "−60 auri, umore alto",
+        "b": "Chiudi e studia",
+        "bHint": "+50 sapere, malumore"
+      },
+      "signal": {
+        "title": "Un segnale dall’alto",
+        "body": "I satelliti captano un battito regolare: un pezzo dell’Anello è ancora sveglio.",
+        "a": "Dillo a tutti",
+        "aHint": "+160 sapere, stima delle nazioni",
+        "b": "Tienilo segreto",
+        "bHint": "+260 sapere, sospetti"
+      }
+    },
+    "hazard": {
+      "storm": "Tempesta",
+      "quake": "Terremoto",
+      "eruption": "Eruzione",
+      "drought": "Siccità",
+      "plague": "Epidemia",
+      "fire": "Incendio"
+    },
+    "trouble": {
+      "debt": "Casse vuote",
+      "hunger": "Il cibo finisce",
+      "dark": "Energia insufficiente",
+      "thirst": "Manca l’acqua",
+      "hands": "Mancano lavoratori",
+      "crowded": "Case piene",
+      "sick": "Poche cure",
+      "choked": "Strada intasata",
+      "restless": "Un distretto vuole andarsene",
+      "idle": "Nessuna scoperta in corso",
+      "losses": "Spendi più di quanto incassi",
+      "noore": "Fonderie senza minerale"
+    },
+    "error": {
+      "coins": "Mancano auri",
+      "materials": "Mancano materiali",
+      "goods": "Mancano merci",
+      "food": "Manca cibo",
+      "ore": "Manca minerale",
+      "sea": "È mare",
+      "taken": "Già occupato",
+      "ruin": "C’è una stazione antica",
+      "peak": "Troppo ripido",
+      "ice": "Ghiaccio perenne",
+      "ash": "Terra bruciata: prima va guarita",
+      "tech": "Serve una scoperta",
+      "coast": "Serve la costa",
+      "foreign": "Territorio altrui",
+      "far": "Troppo lontano dai tuoi distretti",
+      "route": "Nessuna via per arrivarci",
+      "missing": "Non più disponibile",
+      "building": "Lavori in corso",
+      "top": "Già al massimo",
+      "young": "Deve prima crescere",
+      "capital": "La capitale non si smantella",
+      "ends": "Servono due tuoi distretti finiti",
+      "needs": "Mancano le scoperte precedenti",
+      "wait": "Il Consiglio ne riparlerà più avanti",
+      "slots": "Non c’è posto per altre leggi",
+      "enough": "Hai già il loro favore",
+      "opinion": "Non si fidano abbastanza",
+      "bastion": "Serve un bastione",
+      "spaceport": "Serve il cosmodromo",
+      "full": "Magazzini pieni"
+    },
+    "event": {
+      "founded": "Coloni in marcia: {place}",
+      "built": "{place} è pronta",
+      "enlarged": "{place} si è ingrandita",
+      "linked": "Nuovo collegamento per {place}",
+      "discovery": "Scoperta: {what}",
+      "law": "Il Consiglio approva: {what}",
+      "lawFailed": "Il Consiglio respinge: {what}",
+      "hazard": "{what} a {place}",
+      "ruin": "Una voce dalla stazione",
+      "chapter": "Capitolo concluso: {what}",
+      "left": "{place} passa a {nation}",
+      "joined": "{place} si unisce a noi",
+      "pact": "{nation}: {what}",
+      "raidHit": "{nation} saccheggia {place}",
+      "raidHeld": "{place} respinge {nation}",
+      "orbit": "In orbita: {what}",
+      "healed": "La terra è guarita a {place}",
+      "spyOk": "Missione riuscita: {nation}",
+      "spyNo": "Informatori scoperti: {nation}",
+      "wilds": "terre selvagge"
+    },
+    "page": {
+      "science": "Scienza",
+      "council": "Consiglio",
+      "powers": "Potenze",
+      "treasury": "Tesoreria",
+      "sky": "Orbita",
+      "log": "Cronaca"
+    },
+    "science": {
+      "lead": "Ogni stella è una scoperta. Il sapere arriva da città e atenei.",
+      "rate": "{n, number} sapere a settimana",
+      "study": "Studia",
+      "studying": "In studio",
+      "known": "Conosciuta",
+      "cost": "{n} sapere",
+      "eta": "circa {n} settimane",
+      "needs": "Prima: {list}",
+      "pick": "Tocca una stella",
+      "branch": {
+        "life": "La Spiga",
+        "matter": "L’Incudine",
+        "energy": "La Fiamma",
+        "bonds": "Il Ponte",
+        "people": "Il Cerchio",
+        "sky": "La Freccia"
+      }
+    },
+    "tech": {
+      "irrigation": {
+        "name": "Irrigazione",
+        "what": "Campi +25%"
+      },
+      "medicine": {
+        "name": "Medicina",
+        "what": "Ospedali +40%"
+      },
+      "greenhouses": {
+        "name": "Serre",
+        "what": "L’inverno pesa meno sui campi"
+      },
+      "ashseed": {
+        "name": "Semi di cenere",
+        "what": "Le riserve guariscono la terra più in fretta"
+      },
+      "genome": {
+        "name": "Genoma",
+        "what": "Più nascite ovunque"
+      },
+      "tempering": {
+        "name": "Tempra",
+        "what": "Fonderie +25%"
+      },
+      "prefab": {
+        "name": "Prefabbricati",
+        "what": "Cantieri più rapidi del 30%"
+      },
+      "alloys": {
+        "name": "Leghe",
+        "what": "Costruire costa il 20% di materiali in meno"
+      },
+      "automation": {
+        "name": "Automazione",
+        "what": "Ogni distretto vuole il 20% di lavoratori in meno"
+      },
+      "nanoforge": {
+        "name": "Nanofucina",
+        "what": "Officine +50%"
+      },
+      "longblades": {
+        "name": "Pale lunghe",
+        "what": "Eolico +30%"
+      },
+      "storage": {
+        "name": "Accumulo",
+        "what": "Solare +35%"
+      },
+      "fission": {
+        "name": "Fissione",
+        "what": "Sblocca i reattori"
+      },
+      "superconductors": {
+        "name": "Superconduttori",
+        "what": "Tutta l’energia +15%"
+      },
+      "fusion": {
+        "name": "Fusione",
+        "what": "I reattori rendono più del doppio"
+      },
+      "rails": {
+        "name": "Ferrovie",
+        "what": "Sblocca le ferrovie"
+      },
+      "searoutes": {
+        "name": "Rotte oceaniche",
+        "what": "Si fonda oltremare da ogni costa"
+      },
+      "drones": {
+        "name": "Droni",
+        "what": "I distretti isolati ricevono di più; scavi più lontani"
+      },
+      "maglev": {
+        "name": "Levitazione",
+        "what": "I treni portano il doppio"
+      },
+      "lightgrid": {
+        "name": "Rete di luce",
+        "what": "Le nazioni amiche si illuminano a vicenda"
+      },
+      "schools": {
+        "name": "Scuole",
+        "what": "Atenei +30%"
+      },
+      "rights": {
+        "name": "Carta dei diritti",
+        "what": "Un posto in più per le leggi"
+      },
+      "envoys": {
+        "name": "Ambasciate",
+        "what": "Doni e commercio rendono di più"
+      },
+      "listeners": {
+        "name": "Ascoltatori",
+        "what": "Missioni più sicure"
+      },
+      "union": {
+        "name": "Unione",
+        "what": "Un altro posto per le leggi"
+      },
+      "rockets": {
+        "name": "Razzi",
+        "what": "Sblocca il cosmodromo e i satelliti"
+      },
+      "stations": {
+        "name": "Stazioni",
+        "what": "Sblocca la stazione orbitale"
+      },
+      "mirrors": {
+        "name": "Specchi",
+        "what": "Sblocca gli specchi solari"
+      },
+      "tether": {
+        "name": "Ascensore",
+        "what": "Sblocca l’ascensore spaziale"
+      },
+      "ringworks": {
+        "name": "Il nuovo Anello",
+        "what": "Sblocca l’Anello"
+      }
+    },
+    "council": {
+      "lead": "Quattro voci, pesate da quanti vivono e lavorano nei loro distretti. Oltre la metà, la legge passa.",
+      "inForce": "In vigore",
+      "slots": "{used} di {total} leggi",
+      "propose": "Metti ai voti",
+      "repeal": "Abroga",
+      "support": "Consenso previsto {n}%",
+      "cost": "{n, number} auri a settimana",
+      "wait": "Se ne riparla tra {n} settimane",
+      "favour": "Cerca il favore",
+      "favourGot": "Favore +{n}%",
+      "seats": "{n}% dei seggi",
+      "passed": "Approvata",
+      "rejected": "Respinta",
+      "voice": {
+        "hearth": "I Focolari",
+        "roots": "Le Radici",
+        "wit": "L’Ingegno",
+        "iron": "Il Ferro"
+      },
+      "who": {
+        "hearth": "Città e ospedali: case, cure, pace.",
+        "roots": "Campi, acque, riserve: la terra prima di tutto.",
+        "wit": "Atenei, energia, officine: avanti, sempre.",
+        "iron": "Miniere, porti, bastioni: lavoro e ordine."
+      }
+    },
+    "law": {
+      "openhomes": {
+        "name": "Case aperte",
+        "what": "Le città ospitano il 15% di persone in più"
+      },
+      "freecare": {
+        "name": "Cure per tutti",
+        "what": "Gli ospedali servono il 30% di persone in più"
+      },
+      "nightshift": {
+        "name": "Turni di notte",
+        "what": "Le fabbriche rendono il 18% in più, l’umore scende"
+      },
+      "greenbelt": {
+        "name": "Cinture verdi",
+        "what": "L’inquinamento cala del 40%"
+      },
+      "scholars": {
+        "name": "Borse di studio",
+        "what": "Atenei +25%"
+      },
+      "lantern": {
+        "name": "Notti illuminate",
+        "what": "Umore più alto, le città usano più energia"
+      },
+      "granaries": {
+        "name": "Granai comuni",
+        "what": "Scorte di cibo +80%"
+      },
+      "freeports": {
+        "name": "Porti franchi",
+        "what": "Porti +40%"
+      },
+      "watch": {
+        "name": "La Guardia",
+        "what": "Disastri meno gravi, umore un po’ più basso"
+      }
+    },
+    "powers": {
+      "lead": "Tre nazioni sullo stesso pianeta. Si allargano, commerciano, ricordano.",
+      "opinion": "Stima",
+      "people": "Abitanti",
+      "districts": "Distretti",
+      "light": "Luce",
+      "tech": "Scoperte",
+      "gift": "Invia un dono",
+      "pact": {
+        "none": "Nessun patto",
+        "trade": "Patto commerciale",
+        "alliance": "Alleanza",
+        "embargo": "Embargo"
+      },
+      "breakPact": "Sciogli il patto",
+      "needsOpinion": "da stima {n}",
+      "missions": "Informatori",
+      "odds": "{n}% di riuscita",
+      "noBastion": "Ti serve un bastione per avere informatori.",
+      "mission": {
+        "learn": "Copia una scoperta",
+        "sabotage": "Sabota un impianto",
+        "whisper": "Semina malcontento"
+      },
+      "fly": "Vedi la capitale",
+      "ranking": "La luce del mondo"
+    },
+    "treasury": {
+      "lead": "Quello che entra, quello che esce, quello che resta.",
+      "taxes": "Tasse",
+      "trade": "Commercio",
+      "upkeep": "Manutenzione e leggi",
+      "net": "Saldo settimanale",
+      "rate": "Pressione fiscale",
+      "rateLow": "leggera",
+      "rateHigh": "pesante",
+      "rateHint": "Tasse alte riempiono le casse e abbassano l’umore.",
+      "market": "Mercato",
+      "buy": "Compra {n}",
+      "sell": "Vendi {n}",
+      "trend": "Andamento",
+      "trendPop": "Abitanti (migliaia)",
+      "trendLight": "Luce (%)",
+      "trendWait": "Il grafico comincia tra qualche settimana."
+    },
+    "sky": {
+      "lead": "Pezzo dopo pezzo, la luce torna in alto.",
+      "launch": "Lancia",
+      "launches": "{n} lanci su {total}",
+      "each": "Per lancio: {coins} auri, {materials} materiali, {goods} merci",
+      "done": "Completato",
+      "locked": "Prima la tappa precedente",
+      "allDone": "L’Anello è intero. Il mattino è di chi lo merita.",
+      "satellites": {
+        "name": "Satelliti",
+        "what": "Rivelano ogni stazione antica e avvisano dei disastri."
+      },
+      "station": {
+        "name": "Stazione orbitale",
+        "what": "Un avamposto abitato: più luce per la nazione."
+      },
+      "mirrors": {
+        "name": "Specchi solari",
+        "what": "+220 energia, giorno e notte."
+      },
+      "tether": {
+        "name": "Ascensore spaziale",
+        "what": "Il cavo che regge tutto il resto."
+      },
+      "ring": {
+        "name": "Il nuovo Anello",
+        "what": "+900 energia. Una civiltà di Tipo I."
+      }
     }
   }
 }

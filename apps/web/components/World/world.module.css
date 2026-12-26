@@ -1,0 +1,320 @@
+/* The instruments of the living planet: ink, brass and lamplight. Panels are
+ * engraved plates — a brass hairline, a second one inside, drawn corners —
+ * over a world that stays in view. */
+
+/* Same order as Tailwind's own, so that utilities can still adjust a part. */
+@layer theme, base, components, utilities;
+
+@layer components {
+  .root {
+    --ink: #0a0f1d;
+    --ink-2: #111930;
+    --brass: #e6bd72;
+    --brass-dim: rgba(230, 189, 114, 0.34);
+    --lamp: #ffd98f;
+    --paper: #f4ecdc;
+    --paper-dim: #b9b4aa;
+    --paper-faint: #8d8c8c;
+    --good: #7fd3a4;
+    --bad: #ff8d78;
+    --warn: #ffc46b;
+    color: var(--paper);
+    font-family: var(--font-sans);
+  }
+
+  .display {
+    font-family: var(--font-marcellus), Georgia, serif;
+    letter-spacing: 0.01em;
+  }
+
+  .caps {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--brass);
+  }
+
+  .plate {
+    position: relative;
+    background: linear-gradient(180deg, rgba(17, 25, 48, 0.9), rgba(8, 12, 24, 0.94));
+    border: 1px solid var(--brass-dim);
+    border-radius: 3px;
+    box-shadow: 0 18px 50px -18px rgba(0, 0, 0, 0.75);
+  }
+  @supports (backdrop-filter: blur(1px)) {
+    .plate {
+      background: linear-gradient(180deg, rgba(17, 25, 48, 0.8), rgba(8, 12, 24, 0.88));
+      backdrop-filter: blur(14px) saturate(1.2);
+    }
+  }
+  .plate::before {
+    content: '';
+    position: absolute;
+    inset: 3px;
+    border: 1px solid rgba(230, 189, 114, 0.12);
+    border-radius: 1px;
+    pointer-events: none;
+  }
+  /* Four engraved corners. */
+  .plate::after {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    pointer-events: none;
+    --c: var(--brass);
+    background:
+      linear-gradient(var(--c), var(--c)) 0 0 / 14px 1px,
+      linear-gradient(var(--c), var(--c)) 0 0 / 1px 14px,
+      linear-gradient(var(--c), var(--c)) 100% 0 / 14px 1px,
+      linear-gradient(var(--c), var(--c)) 100% 0 / 1px 14px,
+      linear-gradient(var(--c), var(--c)) 0 100% / 14px 1px,
+      linear-gradient(var(--c), var(--c)) 0 100% / 1px 14px,
+      linear-gradient(var(--c), var(--c)) 100% 100% / 14px 1px,
+      linear-gradient(var(--c), var(--c)) 100% 100% / 1px 14px;
+    background-repeat: no-repeat;
+  }
+
+  .rule {
+    height: 1px;
+    background: linear-gradient(90deg, var(--brass-dim), rgba(230, 189, 114, 0.06));
+  }
+
+  .button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 8px 16px;
+    border-radius: 3px;
+    border: 1px solid var(--brass-dim);
+    background: rgba(230, 189, 114, 0.07);
+    color: var(--paper);
+    font-size: 14px;
+    font-weight: 600;
+    transition:
+      background 140ms,
+      border-color 140ms,
+      color 140ms,
+      transform 140ms;
+  }
+  .button:hover:not(:disabled) {
+    background: rgba(230, 189, 114, 0.18);
+    border-color: var(--brass);
+  }
+  .button:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+  .button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .primary {
+    background: linear-gradient(180deg, #f6d38c, #d9a650);
+    border-color: #ffe3ab;
+    color: #1c1405;
+  }
+  .primary:hover:not(:disabled) {
+    background: linear-gradient(180deg, #ffe2a6, #e6b661);
+  }
+  .danger {
+    border-color: rgba(255, 141, 120, 0.5);
+    color: #ffc0b3;
+    background: rgba(255, 141, 120, 0.08);
+  }
+  .danger:hover:not(:disabled) {
+    background: rgba(255, 141, 120, 0.2);
+    border-color: var(--bad);
+  }
+
+  .icon {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 3px;
+    color: var(--paper-dim);
+    transition:
+      background 140ms,
+      color 140ms;
+  }
+  .icon:hover {
+    background: rgba(230, 189, 114, 0.14);
+    color: var(--paper);
+  }
+  .icon[aria-pressed='true'],
+  .icon[aria-current='page'] {
+    color: #1c1405;
+    background: var(--brass);
+  }
+
+  .root :focus-visible {
+    outline: 2px solid var(--lamp);
+    outline-offset: 2px;
+  }
+
+  .card {
+    display: block;
+    width: 100%;
+    text-align: left;
+    border: 1px solid rgba(230, 189, 114, 0.16);
+    border-radius: 3px;
+    background: rgba(255, 255, 255, 0.025);
+    transition:
+      background 140ms,
+      border-color 140ms;
+  }
+  button.card:hover:not(:disabled) {
+    background: rgba(230, 189, 114, 0.09);
+    border-color: var(--brass-dim);
+  }
+  .cardOn {
+    background: rgba(230, 189, 114, 0.12);
+    border-color: var(--brass);
+  }
+
+  .thumb {
+    background: radial-gradient(
+      ellipse at 50% 78%,
+      rgba(120, 164, 98, 0.42),
+      rgba(50, 84, 112, 0.24) 52%,
+      transparent 76%
+    );
+  }
+
+  .bar {
+    height: 5px;
+    border-radius: 3px;
+    background: rgba(255, 255, 255, 0.1);
+    overflow: hidden;
+  }
+  .bar > span {
+    display: block;
+    height: 100%;
+    border-radius: 3px;
+    transition: width 400ms;
+  }
+
+  .label {
+    position: absolute;
+    left: 0;
+    top: 0;
+    white-space: nowrap;
+    pointer-events: none;
+    text-shadow:
+      0 0 6px rgba(0, 0, 0, 0.95),
+      0 1px 2px rgba(0, 0, 0, 0.95);
+    will-change: transform, opacity;
+    transition: opacity 200ms;
+  }
+
+  .veil {
+    background: radial-gradient(ellipse at 50% 40%, rgba(8, 12, 24, 0.72), rgba(4, 6, 13, 0.94));
+  }
+  @supports (backdrop-filter: blur(1px)) {
+    .veil {
+      backdrop-filter: blur(9px);
+    }
+  }
+
+  /* Chapters are told over the planet itself, not in front of a wall. */
+  .curtain {
+    background: linear-gradient(
+      180deg,
+      rgba(4, 6, 13, 0.35),
+      rgba(4, 6, 13, 0.9) 45%,
+      rgba(4, 6, 13, 0.96)
+    );
+  }
+  @media (min-width: 900px) {
+    .curtain {
+      background: linear-gradient(
+        90deg,
+        rgba(4, 6, 13, 0.95) 0%,
+        rgba(4, 6, 13, 0.84) 38%,
+        rgba(4, 6, 13, 0.3) 66%,
+        rgba(4, 6, 13, 0.06) 100%
+      );
+    }
+  }
+
+  .rise {
+    animation: rise 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  .slide {
+    animation: slide 320ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  .fade {
+    animation: fade 500ms ease both;
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes slide {
+    from {
+      opacity: 0;
+      transform: translateX(22px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes fade {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  .star {
+    transition: transform 160ms;
+  }
+  .star:hover {
+    transform: translate(-50%, -50%) scale(1.14);
+  }
+  .pulse {
+    animation: pulse 2.2s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    50% {
+      box-shadow:
+        0 0 0 7px rgba(255, 217, 143, 0),
+        0 0 22px rgba(255, 217, 143, 0.75);
+    }
+  }
+
+  .scroll {
+    scrollbar-width: thin;
+    scrollbar-color: var(--brass-dim) transparent;
+  }
+  .noscroll {
+    scrollbar-width: none;
+  }
+  .noscroll::-webkit-scrollbar {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .rise,
+    .slide,
+    .fade,
+    .pulse {
+      animation: none;
+    }
+    .bar > span,
+    .star {
+      transition: none;
+    }
+  }
+}

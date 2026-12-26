@@ -8,7 +8,7 @@ import { expect, test } from '@playwright/test';
 
 test.describe('i18n', () => {
   test('switches locale via the language switcher', async ({ page }) => {
-    await page.goto('/it');
+    await page.goto('/it/atlante');
 
     // Italian baseline.
     await expect(page.getByRole('link', { name: 'Nuova partita' })).toBeVisible();

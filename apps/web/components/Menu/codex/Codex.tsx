@@ -35,6 +35,7 @@ import { KardashevLadder } from './KardashevLadder';
 import { ScreenDiagram } from './ScreenDiagram';
 
 const SECTIONS = [
+  { id: 'world', icon: Globe2 },
   { id: 'goal', icon: Target },
   { id: 'modes', icon: Compass },
   { id: 'screen', icon: LayoutDashboard },
@@ -60,7 +61,16 @@ const SYSTEMS: readonly { id: string; icon: LucideIcon }[] = [
 
 const PILLARS = ['glance', 'levers', 'long'] as const;
 const LOSSES = ['popularity', 'bankruptcy', 'capital', 'factions'] as const;
-const COSMOS_RULES = ['cost', 'time', 'sites', 'tech', 'colonies', 'land', 'rivals', 'cancel'] as const;
+const COSMOS_RULES = [
+  'cost',
+  'time',
+  'sites',
+  'tech',
+  'colonies',
+  'land',
+  'rivals',
+  'cancel',
+] as const;
 const SHORTCUTS: readonly { id: string; keys: readonly string[] }[] = [
   { id: 'pause', keys: ['space'] },
   { id: 'systems', keys: ['1', '…', '8'] },
@@ -68,6 +78,8 @@ const SHORTCUTS: readonly { id: string; keys: readonly string[] }[] = [
   { id: 'zoom', keys: ['+', '−'] },
   { id: 'escape', keys: ['Esc'] },
 ];
+
+const WORLD_STEPS = ['land', 'link', 'balance', 'others', 'ruin', 'sky'] as const;
 
 export function Codex() {
   const t = useTranslations('guide');
@@ -117,6 +129,27 @@ export function Codex() {
         </nav>
 
         <div className="flex min-w-0 flex-col gap-5">
+          <Section id="world" title={t('world.title')} lead={t('world.lead')}>
+            <ol className="grid gap-3 md:grid-cols-2">
+              {WORLD_STEPS.map((id, i) => (
+                <li key={id}>
+                  <Card className="h-full">
+                    <h3 className="flex gap-2 text-sm font-semibold text-fg">
+                      <span aria-hidden className="font-mono text-accent">
+                        {i + 1}
+                      </span>
+                      {t(`world.step.${id}.title`)}
+                    </h3>
+                    <p className="mt-1 text-pretty text-[13px] leading-relaxed text-fg-muted">
+                      {t(`world.step.${id}.body`)}
+                    </p>
+                  </Card>
+                </li>
+              ))}
+            </ol>
+            <Tip>{t('world.keys')}</Tip>
+          </Section>
+
           <Section id="goal" title={t('goal.title')}>
             <p className="max-w-3xl text-pretty text-[15px] leading-relaxed text-fg">
               {t('goal.body')}

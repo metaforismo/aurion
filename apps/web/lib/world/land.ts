@@ -8,7 +8,23 @@
 // DOM/WebGL only.
 import * as THREE from 'three/webgpu';
 import {
-  abs, attribute, cameraPosition, float, max, mix, normalLocal, normalize, positionLocal, positionWorld, pow, saturate, sin, smoothstep, transformNormalToView, vec3, vertexColor,
+  abs,
+  attribute,
+  cameraPosition,
+  float,
+  max,
+  mix,
+  normalLocal,
+  normalize,
+  positionLocal,
+  positionWorld,
+  pow,
+  saturate,
+  sin,
+  smoothstep,
+  transformNormalToView,
+  vec3,
+  vertexColor,
 } from 'three/tsl';
 import { icosphere, type Planet } from '@aurion/engine/genesis';
 
@@ -30,7 +46,13 @@ const SAND = new THREE.Color('#dcc592');
 const ROCK = new THREE.Color('#8a7f74');
 const HIGH_ROCK = new THREE.Color('#8f8b8c');
 
-function landColor(out: THREE.Color, height: number, warmth: number, rain: number, shore: number): THREE.Color {
+function landColor(
+  out: THREE.Color,
+  height: number,
+  warmth: number,
+  rain: number,
+  shore: number,
+): THREE.Color {
   const r = Math.min(2.999, Math.max(0, warmth * 3.6 - 0.35));
   const c = Math.min(2.999, Math.max(0, (rain - 0.18) * 4.6));
   const r0 = Math.floor(r);
@@ -81,7 +103,11 @@ export function hazeColor(): N {
   return mix(day, vec3(0.98, 0.46, 0.2), ember.mul(0.75)) as N;
 }
 
-export async function buildLand(planet: Planet, level: number, tick: (done: number) => Promise<void>): Promise<Land> {
+export async function buildLand(
+  planet: Planet,
+  level: number,
+  tick: (done: number) => Promise<void>,
+): Promise<Land> {
   const { positions: unit, faces } = icosphere(level);
   const n = unit.length / 3;
   const pos = new Float32Array(n * 3);
@@ -135,7 +161,8 @@ export async function buildLand(planet: Planet, level: number, tick: (done: numb
       const x = unit[i * 3]!;
       const y = unit[i * 3 + 1]!;
       const z = unit[i * 3 + 2]!;
-      const dot = (k: number) => centers[k * 3]! * x + centers[k * 3 + 1]! * y + centers[k * 3 + 2]! * z;
+      const dot = (k: number) =>
+        centers[k * 3]! * x + centers[k * 3 + 1]! * y + centers[k * 3 + 2]! * z;
       let best = dot(at);
       for (;;) {
         let next = at;
@@ -186,13 +213,25 @@ export async function buildLand(planet: Planet, level: number, tick: (done: numb
     let angle = 0;
     for (let k = 0; k < index.length; k += 7) {
       const v = index[k]!;
-      angle = Math.max(angle, Math.acos(Math.min(1, unit[v * 3]! * center.x + unit[v * 3 + 1]! * center.y + unit[v * 3 + 2]! * center.z)));
+      angle = Math.max(
+        angle,
+        Math.acos(
+          Math.min(
+            1,
+            unit[v * 3]! * center.x + unit[v * 3 + 1]! * center.y + unit[v * 3 + 2]! * center.z,
+          ),
+        ),
+      );
     }
     const cut = (source: THREE.BufferGeometry, mat: THREE.Material, isSea: boolean) => {
       const g = new THREE.BufferGeometry();
-      for (const [name, a] of Object.entries(source.attributes)) g.setAttribute(name, a as THREE.BufferAttribute);
+      for (const [name, a] of Object.entries(source.attributes))
+        g.setAttribute(name, a as THREE.BufferAttribute);
       g.setIndex(new THREE.BufferAttribute(index, 1));
-      g.boundingSphere = new THREE.Sphere(center.clone().multiplyScalar(R), R * Math.sin(angle + 0.05) + RELIEF);
+      g.boundingSphere = new THREE.Sphere(
+        center.clone().multiplyScalar(R),
+        R * Math.sin(angle + 0.05) + RELIEF,
+      );
       const mesh = new THREE.Mesh(g, mat);
       mesh.receiveShadow = !isSea;
       mesh.castShadow = false;
@@ -255,21 +294,46 @@ function landMaterial(): THREE.MeshStandardNodeMaterial {
 
   let base = vertexColor().rgb as unknown as N;
   // Broad patches of light and dark, then a fine tooth.
-  base = base.mul(mix(float(0.72), float(1.24), g.x)).mul(mix(float(0.84), float(1.14), fine.y)).mul(mix(float(0.86), float(1.12), tooth.x)) as N;
+  base = base
+    .mul(mix(float(0.72), float(1.24), g.x))
+    .mul(mix(float(0.84), float(1.14), fine.y))
+    .mul(mix(float(0.86), float(1.12), tooth.x)) as N;
   const rock = mix(rgb(0x6f655c), rgb(0xa39a90), fine.x);
-  base = mix(base, rock, smoothstep(0.34, 0.8, slope.add(fine.x.sub(0.5).mul(0.3))).mul(smoothstep(0.03, 0.09, climate.x))) as N;
+  base = mix(
+    base,
+    rock,
+    smoothstep(0.34, 0.8, slope.add(fine.x.sub(0.5).mul(0.3))).mul(
+      smoothstep(0.03, 0.09, climate.x),
+    ),
+  ) as N;
 
   // Heath, clover and dry grass in drifts, so no field of one colour.
   const drift = grainAt(positionLocal as N, up, 0.011);
-  const green = smoothstep(0.02, 0.05, climate.x).mul(smoothstep(0.3, 0.16, climate.x)).mul(smoothstep(0.3, 0.46, climate.z));
-  base = mix(base, base.mul(vec3(0.66, 0.92, 0.74)), green.mul(smoothstep(0.46, 0.66, drift.x)).mul(0.9)) as N;
-  base = mix(base, base.mul(vec3(1.26, 1.12, 0.78)), green.mul(smoothstep(0.52, 0.7, drift.y)).mul(0.7)) as N;
-  base = mix(base, rgb(0xb8a0cc), green.mul(smoothstep(0.66, 0.74, fine.x.mul(0.55).add(drift.x.mul(0.5)))).mul(0.14)) as N;
+  const green = smoothstep(0.02, 0.05, climate.x)
+    .mul(smoothstep(0.3, 0.16, climate.x))
+    .mul(smoothstep(0.3, 0.46, climate.z));
+  base = mix(
+    base,
+    base.mul(vec3(0.66, 0.92, 0.74)),
+    green.mul(smoothstep(0.46, 0.66, drift.x)).mul(0.9),
+  ) as N;
+  base = mix(
+    base,
+    base.mul(vec3(1.26, 1.12, 0.78)),
+    green.mul(smoothstep(0.52, 0.7, drift.y)).mul(0.7),
+  ) as N;
+  base = mix(
+    base,
+    rgb(0xb8a0cc),
+    green.mul(smoothstep(0.66, 0.74, fine.x.mul(0.55).add(drift.x.mul(0.5)))).mul(0.14),
+  ) as N;
 
   // Autumn and spring wash over the temperate belt.
   const warm = seasonalWarmth(climate.y as N, up);
   const turn = world.season.mul(up.y).negate();
-  const temperate = smoothstep(0.24, 0.4, climate.y).mul(smoothstep(0.76, 0.6, climate.y)).mul(smoothstep(0.3, 0.5, climate.z));
+  const temperate = smoothstep(0.24, 0.4, climate.y)
+    .mul(smoothstep(0.76, 0.6, climate.y))
+    .mul(smoothstep(0.3, 0.5, climate.z));
   base = mix(base, base.mul(vec3(1.35, 0.92, 0.55)), temperate.mul(saturate(turn.mul(1.6)))) as N;
 
   // Snow lies where it is cold now, first on the flat.
@@ -279,15 +343,26 @@ function landMaterial(): THREE.MeshStandardNodeMaterial {
   // The ash of the Dark: violet-black, cracked, the cracks still faintly lit.
   const crack = smoothstep(0.075, 0.0, abs(grainAt(positionLocal as N, up, 0.09).y.sub(0.5)));
   const ash = smoothstep(0.12, 0.62, climate.w.add(g.y.sub(0.5).mul(0.35)));
-  base = mix(base, mix(rgb(0x39323f), rgb(0x5a5058), fine.x).mul(float(1).sub(crack.mul(0.45))), ash) as N;
+  base = mix(
+    base,
+    mix(rgb(0x39323f), rgb(0x5a5058), fine.x).mul(float(1).sub(crack.mul(0.45))),
+    ash,
+  ) as N;
 
   // A lens lays its data over a quieter land.
   const grey = base.dot(vec3(0.3, 0.55, 0.15));
   base = mix(base, mix(vec3(grey).mul(0.5), lens.rgb, lens.a.mul(0.82)), world.lens) as N;
 
   m.colorNode = base.mul(cloudShade(up));
-  const pulse = sin(world.time.mul(0.7).add(g.x.mul(30))).mul(0.5).add(0.5);
-  m.emissiveNode = rgb(0xff7a3c).mul(crack.mul(ash).mul(float(1).sub(dayAt(up))).mul(pulse.mul(0.35).add(0.12)));
+  const pulse = sin(world.time.mul(0.7).add(g.x.mul(30)))
+    .mul(0.5)
+    .add(0.5);
+  m.emissiveNode = rgb(0xff7a3c).mul(
+    crack
+      .mul(ash)
+      .mul(float(1).sub(dayAt(up)))
+      .mul(pulse.mul(0.35).add(0.12)),
+  );
   m.roughnessNode = mix(float(0.95), float(0.62), snow);
   return m;
 }
@@ -307,8 +382,16 @@ function seaMaterial(): THREE.MeshStandardNodeMaterial {
   const lens = attribute('lens', 'vec4') as unknown as N;
   const up = normalize(positionLocal) as N;
   const depth = saturate(climate.x.negate()) as N;
-  const slow = grainAt(positionLocal.add(vec3(world.time.mul(0.22), world.time.mul(0.1), 0)) as N, up, 0.05);
-  const quick = grainAt(positionLocal.sub(vec3(world.time.mul(0.3), 0, world.time.mul(0.24))) as N, up, 0.13);
+  const slow = grainAt(
+    positionLocal.add(vec3(world.time.mul(0.22), world.time.mul(0.1), 0)) as N,
+    up,
+    0.05,
+  );
+  const quick = grainAt(
+    positionLocal.sub(vec3(world.time.mul(0.3), 0, world.time.mul(0.24))) as N,
+    up,
+    0.13,
+  );
 
   const shallow = rgb(0x3fc0b4);
   const middle = rgb(0x1a7fa6);
@@ -318,11 +401,21 @@ function seaMaterial(): THREE.MeshStandardNodeMaterial {
   c = c.mul(mix(float(0.88), float(1.14), quick.x)) as N;
   // Foam: two lines breathing along the shore.
   const wave = sin(depth.mul(150).sub(world.time.mul(0.9)).add(slow.y.mul(9)));
-  const foam = smoothstep(0.55, 1, wave).mul(smoothstep(0.055, 0.004, depth)).mul(smoothstep(0.32, 0.62, quick.y));
+  const foam = smoothstep(0.55, 1, wave)
+    .mul(smoothstep(0.055, 0.004, depth))
+    .mul(smoothstep(0.32, 0.62, quick.y));
   c = mix(c, vec3(0.93, 0.98, 1), foam.mul(0.75)) as N;
   // Pack ice towards the poles, breaking up in summer.
   const warm = seasonalWarmth(climate.y as N, up);
-  const floes = smoothstep(0.1, 0.03, warm.add(grainAt(positionLocal as N, up, 0.075).x.sub(0.5).mul(0.2)));
+  const floes = smoothstep(
+    0.1,
+    0.03,
+    warm.add(
+      grainAt(positionLocal as N, up, 0.075)
+        .x.sub(0.5)
+        .mul(0.2),
+    ),
+  );
   c = mix(c, rgb(0xe8f2f8), floes) as N;
   c = mix(c, mix(vec3(0.02, 0.04, 0.07), lens.rgb, lens.a.mul(0.6)), world.lens.mul(0.8)) as N;
 

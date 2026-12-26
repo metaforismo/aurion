@@ -9,14 +9,24 @@ import { cellRandom, type Planet } from '@aurion/engine/genesis';
 import type { Ground } from './ground';
 import { grainAt, rgb, world, type N } from './shared';
 
-export type Rivers = { mesh: THREE.Mesh | null; near(dir: THREE.Vector3, reach: number): boolean; dispose(): void };
+export type Rivers = {
+  mesh: THREE.Mesh | null;
+  near(dir: THREE.Vector3, reach: number): boolean;
+  dispose(): void;
+};
 
 export function buildRivers(planet: Planet, land: Ground): Rivers {
   const { grid, terrain } = planet;
-  const node = (cell: number) => {
-    const v = new THREE.Vector3().fromArray(grid.centers, cell * 3);
-    const e = new THREE.Vector3(cellRandom(terrain.seed, cell, 61) - 0.5, cellRandom(terrain.seed, cell, 62) - 0.5, cellRandom(terrain.seed, cell, 63) - 0.5);
-    return v.addScaledVector(e, grid.spacing * 0.75).normalize();
+  const center = (cell: number) => new THREE.Vector3().fromArray(grid.centers, cell * 3);
+  // Water keeps to the borders between cells, bank by bank, so that towns
+  // (which grow round the middle of theirs) stand beside it and not on it.
+  const bend = (course: readonly number[], i: number, bank: number) => {
+    const v = center(course[i]!);
+    const from = center(course[Math.max(0, i - 1)]!);
+    const to = center(course[Math.min(course.length - 1, i + 1)]!);
+    const side = new THREE.Vector3().crossVectors(v, to.sub(from)).normalize();
+    const drift = (cellRandom(terrain.seed, course[i]!, 61) - 0.5) * 0.26;
+    return v.addScaledVector(side, grid.spacing * bank * (0.52 + drift)).normalize();
   };
   // Each course starts where no river flows in, and stops where it joins one already drawn.
   const inflow = new Set<number>();
@@ -27,7 +37,9 @@ export function buildRivers(planet: Planet, land: Ground): Rivers {
   const along: number[] = [];
   const idx: number[] = [];
   const spine: THREE.Vector3[] = [];
-  const heads = [...Array(grid.count).keys()].filter((c) => planet.flow[c]! > 0 && !inflow.has(c)).sort((a, b) => planet.height[b]! - planet.height[a]!);
+  const heads = [...Array(grid.count).keys()]
+    .filter((c) => planet.flow[c]! > 0 && !inflow.has(c))
+    .sort((a, b) => planet.height[b]! - planet.height[a]!);
   for (const head of heads) {
     const course = [head];
     let c = head;
@@ -37,7 +49,12 @@ export function buildRivers(planet: Planet, land: Ground): Rivers {
       course.push(c);
     }
     if (course.length < 3) continue;
-    const curve = new THREE.CatmullRomCurve3(course.map(node), false, 'centripetal');
+    const bank = cellRandom(terrain.seed, head, 62) < 0.5 ? -1 : 1;
+    const curve = new THREE.CatmullRomCurve3(
+      course.map((_, i) => bend(course, i, bank)),
+      false,
+      'centripetal',
+    );
     const steps = course.length * 9;
     const base = pos.length / 3;
     let kept = 0;
@@ -59,7 +76,10 @@ export function buildRivers(planet: Planet, land: Ground): Rivers {
       last.copy(q);
       spine.push(p.clone());
       for (const s of [-1, 1]) {
-        const e = q.clone().addScaledVector(side, s * width).normalize();
+        const e = q
+          .clone()
+          .addScaledVector(side, s * width)
+          .normalize();
         const r = Math.max(land.radius(e.x, e.y, e.z), land.radius(p.x, p.y, p.z)) + 0.06;
         pos.push(e.x * r, e.y * r, e.z * r);
         nor.push(p.x, p.y, p.z);
@@ -67,7 +87,7 @@ export function buildRivers(planet: Planet, land: Ground): Rivers {
       }
       if (kept > 0) {
         const a = base + (kept - 1) * 2;
-        idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2);
+        idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3);
       }
       kept += 1;
     }
@@ -82,13 +102,25 @@ export function buildRivers(planet: Planet, land: Ground): Rivers {
   g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
   g.setAttribute('course', new THREE.Float32BufferAttribute(along, 3));
   g.setIndex(idx);
-  const m = new THREE.MeshStandardNodeMaterial({ roughness: 0.25, metalness: 0, transparent: true, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -6 });
+  const m = new THREE.MeshStandardNodeMaterial({
+    roughness: 0.25,
+    metalness: 0,
+    transparent: true,
+    side: THREE.DoubleSide,
+    polygonOffset: true,
+    polygonOffsetFactor: -2,
+    polygonOffsetUnits: -6,
+  });
   const course = attribute('course', 'vec3') as unknown as N;
   const up = normalize(positionWorld) as N;
   const ripple = grainAt(positionWorld.add(vec3(world.time.mul(0.25))) as N, up, 0.16).x;
-  const glint = sin(course.x.mul(2.4).sub(world.time.mul(1.7)).add(ripple.mul(9))).mul(0.5).add(0.5);
+  const glint = sin(course.x.mul(2.4).sub(world.time.mul(1.7)).add(ripple.mul(9)))
+    .mul(0.5)
+    .add(0.5);
   m.colorNode = mix(rgb(0x1d7fa0), rgb(0x54c4cc), glint.mul(0.35).add(ripple.mul(0.4)));
-  m.opacityNode = smoothstep(1, 0.72, course.y.abs().add(ripple.sub(0.5).mul(0.25))).mul(0.94) as unknown as THREE.Node;
+  m.opacityNode = smoothstep(1, 0.72, course.y.abs().add(ripple.sub(0.5).mul(0.25))).mul(
+    0.94,
+  ) as unknown as THREE.Node;
   const mesh = new THREE.Mesh(g, m);
   mesh.renderOrder = 2;
   mesh.receiveShadow = true;

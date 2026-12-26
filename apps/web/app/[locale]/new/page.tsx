@@ -9,7 +9,7 @@ import { Wizard } from '../../../components/Menu/wizard/Wizard';
 export default function NewGamePage() {
   return (
     <MenuFrame planet={{ body: 'earth', lon: -40, lat: 18, distance: 2.3, offsetX: 0.3 }}>
-      <MenuTopBar />
+      <MenuTopBar backHref="/atlante" />
       <Wizard />
     </MenuFrame>
   );
