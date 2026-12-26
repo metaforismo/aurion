@@ -1,0 +1,291 @@
+// The living planet on screen: owns the scene, the light, the camera and
+// the frame loop, and turns the state of the world into what stands on it.
+//
+// DOM/WebGL only — import it dynamically from a client component.
+import * as THREE from 'three/webgpu';
+import { fog, mix, normalize, pass, positionWorld, smoothstep, uniform, vec3 } from 'three/tsl';
+import { bloom } from 'three/addons/tsl/display/BloomNode.js';
+import { buildGrid, cellAt, season, type Planet, type World } from '@aurion/engine/genesis';
+
+import { isSoftwareRenderer } from '../globe/planet-renderer';
+import { GlobeCamera } from './camera';
+import { buildFlora, type Flora } from './flora';
+import { buildLand, hazeColor, hazeFactor, type Land } from './land';
+import { buildNetwork, type Network } from './network';
+import { buildOverlay, type Overlay } from './overlay';
+import { buildSettlements, type Settlements } from './settle';
+import { R, world } from './shared';
+import { buildSky, type Sky } from './sky';
+import { buildRivers, type Rivers } from './water';
+
+export type Quality = 'low' | 'medium' | 'high';
+
+export type WorldRendererOptions = {
+  canvas: HTMLCanvasElement;
+  planet: Planet;
+  quality?: Quality;
+  forceWebGL?: boolean;
+  reducedMotion?: boolean;
+  /** Menu backdrop: no input, slow turn. */
+  decorative?: boolean;
+  offsetX?: number;
+  onProgress?: (share: number) => void;
+};
+
+const breathe = () => new Promise<void>((r) => setTimeout(r, 0));
+
+export class WorldRenderer {
+  readonly planet: Planet;
+  readonly view = new GlobeCamera();
+  readonly software: boolean;
+  readonly quality: Quality;
+  private readonly canvas: HTMLCanvasElement;
+  private readonly renderer: THREE.WebGPURenderer;
+  readonly scene = new THREE.Scene();
+  private post: THREE.PostProcessing | null = null;
+  private readonly sun = new THREE.DirectionalLight(0xfff1da, 3.5);
+  private land!: Land;
+  private sky!: Sky;
+  private flora!: Flora;
+  private rivers!: Rivers;
+  private towns!: Settlements;
+  private ways!: Network;
+  overlay!: Overlay;
+  private healed = -1;
+  private raf = 0;
+  private last = 0;
+  private cost = 0;
+  private disposed = false;
+  private readonly reducedMotion: boolean;
+  private readonly onProgress: (share: number) => void;
+  /** Turn of the sun round the planet, in radians, and its yearly tilt. */
+  sunAngle = 0.5;
+  sunSpeed = 0.012;
+  onFrame: ((dt: number) => void) | null = null;
+  onDeviceLost: ((reason: string) => void) | null = null;
+
+  constructor(opts: WorldRendererOptions) {
+    this.canvas = opts.canvas;
+    this.planet = opts.planet;
+    this.software = isSoftwareRenderer();
+    this.quality = opts.quality ?? (this.software ? 'low' : 'high');
+    this.reducedMotion = opts.reducedMotion ?? false;
+    this.onProgress = opts.onProgress ?? (() => undefined);
+    this.renderer = new THREE.WebGPURenderer({ canvas: opts.canvas, antialias: this.quality !== 'low', forceWebGL: opts.forceWebGL === true });
+    this.renderer.onDeviceLost = (info) => {
+      if (!this.disposed) this.onDeviceLost?.(String(info?.message ?? 'device lost'));
+    };
+    this.renderer.toneMapping = THREE.NeutralToneMapping;
+    this.renderer.toneMappingExposure = 1.05;
+    this.renderer.shadowMap.enabled = this.quality !== 'low';
+    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    this.view.offsetX = opts.offsetX ?? 0;
+    this.view.interactive = !opts.decorative;
+    if (opts.decorative) this.view.autoSpin = 0.012;
+
+    this.scene.background = new THREE.Color(0x010207);
+    this.scene.fogNode = fog(hazeColor(), hazeFactor());
+    // The planet stands in its own light: past the terminator the sun is gone,
+    // for a wall or a tree as much as for the ground.
+    const sunlight = uniform(new THREE.Color(0xfff1da).multiplyScalar(3.5));
+    const s = normalize(positionWorld).dot(world.sun);
+    (this.sun as THREE.DirectionalLight & { colorNode?: THREE.Node }).colorNode = sunlight.mul(smoothstep(-0.06, 0.16, s)).mul(mix(vec3(1, 0.55, 0.3), vec3(1), smoothstep(0, 0.34, s)));
+    this.scene.add(this.sun, this.sun.target);
+    const shadow = this.sun.shadow;
+    this.sun.castShadow = this.renderer.shadowMap.enabled;
+    shadow.mapSize.setScalar(this.quality === 'high' ? 3072 : 1536);
+    shadow.camera.near = 20;
+    shadow.camera.far = 420;
+    // Night is dark blue, not black: the player still has to work there.
+    this.scene.add(new THREE.AmbientLight(0x7d9be0, 0.78));
+  }
+
+  async init(): Promise<'webgpu' | 'webgl2'> {
+    await this.renderer.init();
+    this.onProgress(0.04);
+    this.sky = buildSky(this.planet, this.quality === 'low');
+    this.scene.add(this.sky.group);
+    await breathe();
+    this.land = await buildLand(this.planet, this.quality === 'low' ? 6 : 7, async (done) => {
+      this.onProgress(0.1 + done * 0.5);
+      await breathe();
+    });
+    this.scene.add(this.land.group);
+    const centers = [...new Set(this.land.patches.map((p) => p.center))];
+    let step = 0;
+    this.flora = await buildFlora(this.planet, this.land.ground, this.quality === 'high' ? 1 : this.quality === 'medium' ? 0.7 : 0.4, centers, async () => {
+      step += 1;
+      this.onProgress(0.6 + Math.min(1, step / 10) * 0.3);
+      await breathe();
+    });
+    this.scene.add(this.flora.group);
+    this.rivers = buildRivers(this.planet, this.land.ground);
+    if (this.rivers.mesh) this.scene.add(this.rivers.mesh);
+    const detail = this.quality === 'high' ? 1 : this.quality === 'medium' ? 0.7 : 0.35;
+    this.towns = buildSettlements(this.planet, this.land.ground, detail);
+    this.ways = buildNetwork(this.planet, this.land.ground, detail);
+    this.overlay = buildOverlay(this.planet, this.land.ground);
+    this.scene.add(this.ways.group, this.towns.group, this.overlay.group);
+    this.resize();
+    if (this.quality !== 'low') {
+      const post = new THREE.PostProcessing(this.renderer);
+      const scenePass = pass(this.scene, this.view.camera);
+      const color = scenePass.getTextureNode('output');
+      post.outputNode = color.add(bloom(color, 0.34, 0.5, 0.82));
+      this.post = post;
+    }
+    this.step(0);
+    this.onProgress(1);
+    return (this.renderer.backend as { isWebGPUBackend?: boolean }).isWebGPUBackend ? 'webgpu' : 'webgl2';
+  }
+
+  /** Show a new state of the world. */
+  sync(state: World): void {
+    world.season.value = season(state.tick);
+    this.towns.sync(state);
+    if (this.ways.sync(state)) {
+      const lines = this.ways.lines();
+      this.towns.setRoads(lines);
+      this.flora.setRoads(lines);
+    }
+    this.flora.setClearings(this.towns.clearings());
+    this.overlay.hazards(state.hazards);
+    // Repainting the ash touches every vertex: only when it has moved on.
+    const healed = Object.values(state.healed).reduce((a, v) => a + v, 0);
+    if (Math.abs(healed - this.healed) > 0.35) {
+      this.healed = healed;
+      this.land.setAsh(Float32Array.from(this.planet.ash, (a, c) => a * (1 - (state.healed[c] ?? 0))));
+    }
+  }
+
+  launch(cell: number): void {
+    this.towns.launch(cell);
+  }
+
+  /** Lay data over the land: rgba per cell, or null for the plain world. */
+  setLens(data: Float32Array | null): void {
+    this.land.setLens(data);
+    this.lensGoal = data ? 1 : 0;
+  }
+  private lensGoal = 0;
+
+  start(): void {
+    this.last = performance.now();
+    document.addEventListener('visibilitychange', this.onVisibility);
+    this.raf = requestAnimationFrame(this.frame);
+  }
+
+  private readonly onVisibility = () => {
+    cancelAnimationFrame(this.raf);
+    if (document.hidden || this.disposed) return;
+    this.last = performance.now();
+    this.raf = requestAnimationFrame(this.frame);
+  };
+
+  private readonly frame = (now: number): void => {
+    if (this.disposed) return;
+    this.raf = requestAnimationFrame(this.frame);
+    const elapsed = now - this.last;
+    if (this.software) {
+      // Leave the machine as long a rest as the frame took (see base-renderer).
+      if (this.cost === 0) this.cost = Math.min(elapsed, 1200);
+      if (elapsed < Math.max(48, this.cost * 2)) return;
+      this.cost = 0;
+    }
+    this.last = now;
+    this.step(Math.min(0.1, elapsed / 1000));
+    if (this.post) this.post.render();
+    else this.renderer.render(this.scene, this.view.camera);
+  };
+
+  /** Move everything on by `dt` seconds. */
+  private step(dt: number): void {
+    this.onFrame?.(dt);
+    if (!this.reducedMotion) world.time.value += dt;
+    world.drift.value += dt * 0.00055;
+    this.sunAngle += this.sunSpeed * dt;
+    const tilt = world.season.value * 0.34;
+    world.sun.value.set(Math.cos(this.sunAngle) * Math.cos(tilt), Math.sin(tilt), Math.sin(this.sunAngle) * Math.cos(tilt)).normalize();
+    this.view.update(dt, this.reducedMotion);
+    const cam = this.view.camera.position;
+    this.placeSun();
+    this.sky.update(cam, this.view.altitude, this.view.focus);
+    this.flora.update(cam, this.view.altitude);
+    this.towns.update(cam, this.view.altitude, dt);
+    this.ways.update(cam, this.view.altitude, dt);
+    world.lens.value += (this.lensGoal - world.lens.value) * (this.reducedMotion ? 1 : 1 - Math.exp(-dt * 6));
+    const eye = cam.clone().normalize();
+    const horizon = Math.acos(Math.min(1, R / Math.max(R + 0.1, cam.length()))) + 0.4;
+    for (const p of this.land.patches) p.mesh.visible = p.center.angleTo(eye) - p.angle < horizon;
+  }
+
+  /** Sunlight, and the part of the globe its shadows are worked out for. */
+  private placeSun(): void {
+    const reach = THREE.MathUtils.clamp(this.view.altitude * 0.72, 16, 92);
+    const at = this.view.focus.clone().multiplyScalar(R);
+    const cam = this.sun.shadow.camera;
+    if (Math.abs(cam.right - reach) > reach * 0.04) {
+      cam.left = -reach;
+      cam.right = reach;
+      cam.top = reach;
+      cam.bottom = -reach;
+      cam.updateProjectionMatrix();
+      this.sun.shadow.normalBias = (reach / this.sun.shadow.mapSize.x) * 3.2;
+      this.sun.shadow.bias = -0.0006;
+    }
+    // Snap to the shadow map's own grid so edges do not swim.
+    const texel = (reach * 2) / this.sun.shadow.mapSize.x;
+    at.set(Math.round(at.x / texel) * texel, Math.round(at.y / texel) * texel, Math.round(at.z / texel) * texel);
+    this.sun.target.position.copy(at);
+    this.sun.position.copy(at).addScaledVector(world.sun.value, 200);
+  }
+
+  resize(): void {
+    const w = this.canvas.clientWidth || 1;
+    const h = this.canvas.clientHeight || 1;
+    const scale = this.software ? 0.6 : 1;
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, this.quality === 'high' ? 2 : 1.25) * scale);
+    this.renderer.setSize(w, h, false);
+    this.view.setAspect(w, h);
+  }
+
+  private readonly ray = new THREE.Raycaster();
+  /** The direction of the ground under a point of the canvas, if any. */
+  groundAt(x: number, y: number): THREE.Vector3 | null {
+    const rect = this.canvas.getBoundingClientRect();
+    this.ray.setFromCamera(new THREE.Vector2((x / rect.width) * 2 - 1, -(y / rect.height) * 2 + 1), this.view.camera);
+    const hit = new THREE.Vector3();
+    for (const r of [R + 1.2, R]) {
+      if (this.ray.ray.intersectSphere(new THREE.Sphere(new THREE.Vector3(), r), hit)) return hit.normalize();
+    }
+    return null;
+  }
+
+  cellUnder(x: number, y: number): number | null {
+    const dir = this.groundAt(x, y);
+    return dir ? cellAt(buildGrid(4), [dir.x, dir.y, dir.z]) : null;
+  }
+
+  /** Where a point above the globe shows on screen, in CSS pixels. */
+  project(dir: THREE.Vector3, lift = 1.5): { x: number; y: number; visible: boolean } {
+    const p = dir.clone().multiplyScalar(R + lift);
+    const facing = p.clone().sub(this.view.camera.position).dot(dir) < 0;
+    p.project(this.view.camera);
+    return { x: ((p.x + 1) / 2) * this.canvas.clientWidth, y: ((1 - p.y) / 2) * this.canvas.clientHeight, visible: facing && Math.abs(p.x) < 1.05 && Math.abs(p.y) < 1.05 };
+  }
+
+  dispose(): void {
+    this.disposed = true;
+    cancelAnimationFrame(this.raf);
+    document.removeEventListener('visibilitychange', this.onVisibility);
+    this.sky?.dispose();
+    this.land?.dispose();
+    this.flora?.dispose();
+    this.rivers?.dispose();
+    this.towns?.dispose();
+    this.ways?.dispose();
+    this.overlay?.dispose();
+    this.post?.dispose();
+    this.renderer.dispose();
+  }
+}

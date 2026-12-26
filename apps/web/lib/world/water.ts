@@ -1,0 +1,103 @@
+// Rivers: ribbons that wander from the hills to the sea along the courses
+// the planet worked out, widening as they gather water.
+//
+// DOM/WebGL only.
+import * as THREE from 'three/webgpu';
+import { attribute, mix, normalize, positionWorld, sin, smoothstep, vec3 } from 'three/tsl';
+import { cellRandom, type Planet } from '@aurion/engine/genesis';
+
+import type { Ground } from './ground';
+import { grainAt, rgb, world, type N } from './shared';
+
+export type Rivers = { mesh: THREE.Mesh | null; near(dir: THREE.Vector3, reach: number): boolean; dispose(): void };
+
+export function buildRivers(planet: Planet, land: Ground): Rivers {
+  const { grid, terrain } = planet;
+  const node = (cell: number) => {
+    const v = new THREE.Vector3().fromArray(grid.centers, cell * 3);
+    const e = new THREE.Vector3(cellRandom(terrain.seed, cell, 61) - 0.5, cellRandom(terrain.seed, cell, 62) - 0.5, cellRandom(terrain.seed, cell, 63) - 0.5);
+    return v.addScaledVector(e, grid.spacing * 0.75).normalize();
+  };
+  // Each course starts where no river flows in, and stops where it joins one already drawn.
+  const inflow = new Set<number>();
+  for (let c = 0; c < grid.count; c += 1) if (planet.flow[c]! > 0) inflow.add(planet.river[c]!);
+  const drawn = new Set<number>();
+  const pos: number[] = [];
+  const nor: number[] = [];
+  const along: number[] = [];
+  const idx: number[] = [];
+  const spine: THREE.Vector3[] = [];
+  const heads = [...Array(grid.count).keys()].filter((c) => planet.flow[c]! > 0 && !inflow.has(c)).sort((a, b) => planet.height[b]! - planet.height[a]!);
+  for (const head of heads) {
+    const course = [head];
+    let c = head;
+    while (planet.flow[c]! > 0 && !drawn.has(c)) {
+      drawn.add(c);
+      c = planet.river[c]!;
+      course.push(c);
+    }
+    if (course.length < 3) continue;
+    const curve = new THREE.CatmullRomCurve3(course.map(node), false, 'centripetal');
+    const steps = course.length * 9;
+    const base = pos.length / 3;
+    let kept = 0;
+    let length = 0;
+    const last = new THREE.Vector3();
+    for (let i = 0; i <= steps; i += 1) {
+      const t = i / steps;
+      const p = curve.getPoint(t).normalize();
+      const h = land.height(p.x, p.y, p.z);
+      // Out to sea: the river is over.
+      if (h < -0.004) break;
+      const at = Math.min(course.length - 1, Math.floor(t * (course.length - 1)));
+      const f = Math.max(planet.flow[course[at]!]!, 0.1);
+      const width = (0.1 + f * 0.34) * Math.min(1, t * 6 + 0.25);
+      const dir = curve.getTangent(t).normalize();
+      const side = new THREE.Vector3().crossVectors(p, dir).normalize();
+      const q = p.clone().multiplyScalar(100);
+      length += kept > 0 ? q.distanceTo(last) : 0;
+      last.copy(q);
+      spine.push(p.clone());
+      for (const s of [-1, 1]) {
+        const e = q.clone().addScaledVector(side, s * width).normalize();
+        const r = Math.max(land.radius(e.x, e.y, e.z), land.radius(p.x, p.y, p.z)) + 0.06;
+        pos.push(e.x * r, e.y * r, e.z * r);
+        nor.push(p.x, p.y, p.z);
+        along.push(length, s, f);
+      }
+      if (kept > 0) {
+        const a = base + (kept - 1) * 2;
+        idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2);
+      }
+      kept += 1;
+    }
+  }
+  const near = (dir: THREE.Vector3, reach: number) => {
+    const cos = Math.cos(reach);
+    return spine.some((p) => p.dot(dir) > cos);
+  };
+  if (idx.length === 0) return { mesh: null, near, dispose: () => undefined };
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+  g.setAttribute('course', new THREE.Float32BufferAttribute(along, 3));
+  g.setIndex(idx);
+  const m = new THREE.MeshStandardNodeMaterial({ roughness: 0.25, metalness: 0, transparent: true, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -6 });
+  const course = attribute('course', 'vec3') as unknown as N;
+  const up = normalize(positionWorld) as N;
+  const ripple = grainAt(positionWorld.add(vec3(world.time.mul(0.25))) as N, up, 0.16).x;
+  const glint = sin(course.x.mul(2.4).sub(world.time.mul(1.7)).add(ripple.mul(9))).mul(0.5).add(0.5);
+  m.colorNode = mix(rgb(0x1d7fa0), rgb(0x54c4cc), glint.mul(0.35).add(ripple.mul(0.4)));
+  m.opacityNode = smoothstep(1, 0.72, course.y.abs().add(ripple.sub(0.5).mul(0.25))).mul(0.94) as unknown as THREE.Node;
+  const mesh = new THREE.Mesh(g, m);
+  mesh.renderOrder = 2;
+  mesh.receiveShadow = true;
+  return {
+    mesh,
+    near,
+    dispose() {
+      g.dispose();
+      m.dispose();
+    },
+  };
+}

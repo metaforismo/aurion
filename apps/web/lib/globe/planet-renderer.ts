@@ -86,7 +86,7 @@ function loadTexture(url: string, color = true): THREE.Texture {
 }
 
 /** Deterministic star field painted once into an equirectangular canvas. */
-function makeStarTexture(): THREE.CanvasTexture {
+export function makeStarTexture(): THREE.CanvasTexture {
   const w = 4096;
   const h = 2048;
   const c = document.createElement('canvas');
