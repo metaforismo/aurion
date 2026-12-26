@@ -166,7 +166,7 @@ export function buildBaseModel(state: GameState, body: ColonyBody): BaseModel | 
 
   const buildings: Building[] = [
     { kind: 'hub', x: 0, z: 0, rot: 0 },
-    { kind: 'pad', x: 0, z: -29, rot: 0 },
+    { kind: 'pad', x: 0, z: -29, rot: Math.PI / 2 },
     { kind: 'tower', x: 19, z: 14, rot: 0 },
   ];
   let outer = 0;

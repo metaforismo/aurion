@@ -102,6 +102,7 @@ export default function BaseView({ body, onLeave }: { body: BaseBody; onLeave: (
         model: first,
         forceWebGL,
         reducedMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+        fine: new URLSearchParams(window.location.search).get('quality') === 'high',
       });
       renderer.onDeviceLost = () => setGlFallback(true);
       try {
