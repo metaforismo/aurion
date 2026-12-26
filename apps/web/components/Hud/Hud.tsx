@@ -4,13 +4,19 @@
 // it, how much can I spend, do people still back me, how far has my
 // civilisation climbed, what am I aiming for — then the clock controls.
 
-import { Coins, Heart, Pause, Play } from 'lucide-react';
+import { Coins, Heart, Pause, Play } from '../icons';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 
 import { cn } from '../../lib/cn';
 import { money, signed } from '../../lib/format';
-import { selectActiveDifficulty, selectIronMan, selectPlayerCountry, useGameStore, type Speed } from '../../lib/store';
+import {
+  selectActiveDifficulty,
+  selectIronMan,
+  selectPlayerCountry,
+  useGameStore,
+  type Speed,
+} from '../../lib/store';
 import { useTicker } from '../../lib/ticker';
 import { useSfx } from '../Audio';
 import { incomeBreakdown } from '../Panels/economy/model';
@@ -28,7 +34,20 @@ export type HudProps = {
   onNotify?: (message: string) => void;
 };
 
-const MONTH_KEYS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'] as const;
+const MONTH_KEYS = [
+  'jan',
+  'feb',
+  'mar',
+  'apr',
+  'may',
+  'jun',
+  'jul',
+  'aug',
+  'sep',
+  'oct',
+  'nov',
+  'dec',
+] as const;
 
 /** Calendar year a real-world scenario opens in; fictional worlds count from 1. */
 const SCENARIO_BASE_YEAR: Readonly<Record<string, number>> = {
@@ -74,10 +93,16 @@ export function Hud({ onNotify }: HudProps) {
   return (
     <header className="glass-panel pointer-events-auto relative z-20 flex h-14 shrink-0 items-center gap-0.5 rounded-2xl px-2 text-sm sm:gap-1 md:gap-2 md:px-3">
       <div className="mr-1 hidden flex-col leading-none sm:flex md:mr-2">
-        <span aria-label={tApp('name')} className="select-none text-[13px] font-semibold uppercase tracking-[0.22em] text-fg">
+        <span
+          aria-label={tApp('name')}
+          className="select-none font-display text-[21px] font-normal leading-none text-accent-strong [font-size-adjust:none]"
+        >
           {tApp('name')}
         </span>
-        <span className="mt-1 hidden text-[10px] font-medium uppercase tracking-[0.14em] text-accent sm:block" data-testid="hud-mode">
+        <span
+          className="mt-1 hidden text-[12px] font-medium text-fg-muted sm:block"
+          data-testid="hud-mode"
+        >
           {t(`mode.${mode}`)}
         </span>
       </div>
@@ -108,7 +133,7 @@ export function Hud({ onNotify }: HudProps) {
             role="status"
             aria-live="polite"
             title={t('autoPausedHint')}
-            className="hidden items-center gap-1.5 rounded-full border border-warning/50 bg-warning/10 px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-warning sm:flex"
+            className="hidden items-center gap-1.5 rounded-full border border-warning/50 bg-warning/10 px-2 py-1 text-[12px] font-semibold uppercase tracking-wider text-warning sm:flex"
           >
             <span
               aria-label={t('autoPausedDotLabel')}
@@ -137,7 +162,12 @@ export function Hud({ onNotify }: HudProps) {
 }
 
 function Divider() {
-  return <span aria-hidden className="mx-0.5 hidden h-7 w-px bg-white/10 md:block" />;
+  return (
+    <span
+      aria-hidden
+      className="mx-0.5 hidden h-8 w-px bg-[linear-gradient(180deg,transparent,rgba(230,189,114,0.5),transparent)] md:block"
+    />
+  );
 }
 
 function DateReadout() {
@@ -148,10 +178,14 @@ function DateReadout() {
   const week = (tick % 52) + 1;
   const month = MONTH_KEYS[Math.min(11, Math.floor(((week - 1) / 52) * 12))] ?? 'jan';
   const base = scenarioId ? SCENARIO_BASE_YEAR[scenarioId] : undefined;
-  const yearLabel = base !== undefined ? String(base + yearIndex) : t('dateFictional', { year: yearIndex + 1 });
+  const yearLabel =
+    base !== undefined ? String(base + yearIndex) : t('dateFictional', { year: yearIndex + 1 });
 
   return (
-    <div className="flex flex-col gap-1 rounded-lg px-2 py-1 leading-none" title={t('dateTooltip', { week })}>
+    <div
+      className="flex flex-col gap-1 rounded-lg px-2 py-1 leading-none"
+      title={t('dateTooltip', { week })}
+    >
       <span className="sr-only">{t('dateLabel')}</span>
       <span className="whitespace-nowrap text-[13px] font-medium text-fg" aria-hidden>
         <span className="hidden sm:inline">{t(`monthsLong.${month}`)} · </span>
@@ -159,8 +193,11 @@ function DateReadout() {
       </span>
       {/* The long form screen readers (and the e2e tick parser) rely on. */}
       <span className="sr-only">{t('dateValue', { week, year: yearIndex + 1 })}</span>
-      <span aria-hidden className="block h-[3px] w-full min-w-12 overflow-hidden rounded-full bg-white/10">
-        <span className="block h-full rounded-full bg-white/50" style={{ width: `${(week / 52) * 100}%` }} />
+      <span
+        aria-hidden
+        className="block h-[3px] w-full min-w-12 overflow-hidden rounded-full bg-white/10"
+      >
+        <span className="block h-full bg-accent" style={{ width: `${(week / 52) * 100}%` }} />
       </span>
     </div>
   );
@@ -176,7 +213,9 @@ function TreasuryReadout() {
   if (!player) return null;
   const { treasury } = player.economy;
   // The same sum the economy panel shows: taxes, policies and colonies.
-  const weeklyIncome = state ? incomeBreakdown(player, state, difficulty?.modifiers.playerIncome ?? 1).net : player.economy.weeklyIncome;
+  const weeklyIncome = state
+    ? incomeBreakdown(player, state, difficulty?.modifiers.playerIncome ?? 1).net
+    : player.economy.weeklyIncome;
   const negative = treasury < 0;
   return (
     <button
@@ -186,16 +225,24 @@ function TreasuryReadout() {
       title={t('treasuryTooltip')}
       className="flex items-center gap-1.5 rounded-lg px-1 py-1 text-left sm:gap-2 sm:px-2 transition-colors hover:bg-white/[0.07] focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
     >
-      <Coins aria-hidden className={cn('h-4 w-4 max-[380px]:hidden', negative ? 'text-[#ff8a7d]' : 'text-accent')} />
+      <Coins
+        aria-hidden
+        className={cn('h-4 w-4 max-[380px]:hidden', negative ? 'text-danger' : 'text-accent')}
+      />
       <span className="flex flex-col gap-0.5 leading-none">
         <span className="sr-only">{t('treasury')}</span>
-        <span className={cn('numeric-tabular whitespace-nowrap font-mono text-sm', negative ? 'text-[#ff8a7d]' : 'text-fg')}>
+        <span
+          className={cn(
+            'numeric-tabular whitespace-nowrap font-mono text-sm',
+            negative ? 'text-danger' : 'text-fg',
+          )}
+        >
           {money(treasury, locale)}
         </span>
         <span
           className={cn(
-            'numeric-tabular hidden whitespace-nowrap font-mono text-[10px] sm:block',
-            weeklyIncome >= 0 ? 'text-success' : 'text-[#ff8a7d]',
+            'numeric-tabular hidden whitespace-nowrap font-mono text-[11px] sm:block',
+            weeklyIncome >= 0 ? 'text-success' : 'text-danger',
           )}
         >
           {t('weekly', { value: signed(weeklyIncome, locale) })}
@@ -225,7 +272,14 @@ function PopularityReadout() {
     >
       <span className="relative grid h-6 w-6 place-items-center">
         <svg viewBox="0 0 24 24" className="absolute inset-0 -rotate-90" aria-hidden>
-          <circle cx="12" cy="12" r={r} fill="none" stroke="rgba(255,255,255,0.12)" strokeWidth="2.5" />
+          <circle
+            cx="12"
+            cy="12"
+            r={r}
+            fill="none"
+            stroke="rgba(255,255,255,0.12)"
+            strokeWidth="2.5"
+          />
           <circle
             cx="12"
             cy="12"
@@ -265,7 +319,7 @@ function SpeedControl() {
     <div
       role="group"
       aria-label={t('label')}
-      className="flex items-center gap-0.5 rounded-xl border border-white/10 bg-black/30 p-0.5"
+      className="flex items-center gap-0.5 rounded-xl border border-accent/20 bg-black/30 p-0.5"
     >
       {/* Narrates speed changes; aria-pressed alone is not re-read reliably. */}
       <span aria-live="polite" className="sr-only">
@@ -278,11 +332,15 @@ function SpeedControl() {
         aria-label={t('paused')}
         title={t('pauseHint')}
         className={cn(
-          'grid h-8 w-8 place-items-center rounded-[10px] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent',
+          'grid h-8 w-8 place-items-center rounded-md transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent',
           paused ? 'bg-warning/20 text-warning' : 'text-fg-muted hover:bg-white/10 hover:text-fg',
         )}
       >
-        {paused ? <Pause aria-hidden className="h-3.5 w-3.5" /> : <Play aria-hidden className="h-3.5 w-3.5" />}
+        {paused ? (
+          <Pause aria-hidden className="h-3.5 w-3.5" />
+        ) : (
+          <Play aria-hidden className="h-3.5 w-3.5" />
+        )}
       </button>
       {/* Phones: one button that cycles 1× → 2× → 4×. */}
       <button
@@ -290,7 +348,7 @@ function SpeedControl() {
         onClick={() => select(ticker.speed === 1 ? 2 : ticker.speed === 2 ? 4 : 1)}
         aria-label={t('cycle', { n: paused ? 1 : ticker.speed })}
         className={cn(
-          'numeric-tabular h-8 rounded-[10px] px-2.5 font-mono text-xs transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent sm:hidden',
+          'numeric-tabular h-8 rounded-md px-2.5 font-mono text-xs transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent sm:hidden',
           paused ? 'text-fg-muted' : 'bg-accent text-black',
         )}
       >
@@ -308,7 +366,7 @@ function SpeedControl() {
               aria-label={t(`x${s}` as 'x1' | 'x2' | 'x4')}
               title={t('speedHint', { n: s })}
               className={cn(
-                'numeric-tabular h-8 rounded-[10px] px-2 font-mono text-xs transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent',
+                'numeric-tabular h-8 rounded-md px-2 font-mono text-xs transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent',
                 active ? 'bg-accent text-black' : 'text-fg-muted hover:bg-white/10 hover:text-fg',
               )}
             >

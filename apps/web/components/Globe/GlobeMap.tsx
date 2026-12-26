@@ -25,14 +25,20 @@ import {
   Swords,
   Unlink,
   Zap,
-  type LucideIcon,
-} from 'lucide-react';
+  type Glyph,
+} from '../icons';
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { claimableTerritories, COSMOS_PROJECTS } from '@aurion/engine';
 import type { Country, CountryId, GameState, IntelLevel } from '@aurion/engine';
 
-import { buildGeoCountries, countryAt, greatCircle, midpoint, type GeoCountry } from '../../lib/globe/geo';
+import {
+  buildGeoCountries,
+  countryAt,
+  greatCircle,
+  midpoint,
+  type GeoCountry,
+} from '../../lib/globe/geo';
 import { loadWorld, type WorldCollection } from '../../lib/geo/world';
 import type { ScenarioId } from '../../lib/scenarios';
 import { selectOpenEvent, useGameStore } from '../../lib/store';
@@ -43,7 +49,13 @@ import { IconButton } from '../ui';
 import { CapitalMarker, NewsPill, type MarkerTone } from './markers';
 import BaseView from './BaseView';
 import TerritoryCard from './TerritoryCard';
-import { BLOC_HEX, OverlaySwitch, computeIntelMask, type BlocColorKey, type OverlayMode } from './overlay';
+import {
+  BLOC_HEX,
+  OverlaySwitch,
+  computeIntelMask,
+  type BlocColorKey,
+  type OverlayMode,
+} from './overlay';
 import { useWideStage, type StageInsets } from './useStageInsets';
 import PlanetView, { type PlanetMarker, type PlanetViewHandle } from './PlanetView';
 
@@ -51,7 +63,7 @@ const GOLD = '#E8B45A';
 
 /** How long a diplomatic headline stays pinned to the globe, in weeks. */
 /** The icon each Earth megaproject leaves on the map once built. */
-const EARTH_STRUCTURE_ICON: Readonly<Record<string, LucideIcon>> = {
+const EARTH_STRUCTURE_ICON: Readonly<Record<string, Glyph>> = {
   earth_smart_grid: Zap,
   earth_quantum_net: Cpu,
   earth_arcologies: Building2,
@@ -63,7 +75,7 @@ const EARTH_STRUCTURE_ICON: Readonly<Record<string, LucideIcon>> = {
 const NEWS_WEEKS = 20;
 /** How long the outcome of a covert operation stays pinned on the globe. */
 const SPY_NEWS_WEEKS = 8;
-const NEWS_STYLE: Record<WorldNewsKind, { icon: LucideIcon; tone: MarkerTone }> = {
+const NEWS_STYLE: Record<WorldNewsKind, { icon: Glyph; tone: MarkerTone }> = {
   warStart: { icon: Swords, tone: 'danger' },
   peace: { icon: HeartHandshake, tone: 'success' },
   alliance: { icon: Handshake, tone: 'success' },
@@ -127,7 +139,8 @@ function paintFor(
   }
   if (overlay === 'intel') {
     const level = isPlayer ? 'full' : (intel.get(country.id) ?? 'none');
-    const a = level === 'full' ? 0.46 : level === 'partial' ? 0.32 : level === 'rumors' ? 0.18 : 0.04;
+    const a =
+      level === 'full' ? 0.46 : level === 'partial' ? 0.32 : level === 'rumors' ? 0.18 : 0.04;
     fill = `rgba(92,200,255,${a})`;
     stroke = 'rgba(140,215,255,0.8)';
   }
@@ -301,7 +314,13 @@ export default function GlobeMap({ insets }: { insets: StageInsets | undefined }
       // integrated and the ones within reach as dashed outlines.
       if (land) {
         const byIso = new Map(geo.map((g) => [g.iso, g]));
-        const outline = (iso: string, style: string, width: number, dash: number[], fill?: string) => {
+        const outline = (
+          iso: string,
+          style: string,
+          width: number,
+          dash: number[],
+          fill?: string,
+        ) => {
           const g = byIso.get(iso);
           if (!g || g.countryId) return;
           ctx.beginPath();
@@ -322,9 +341,16 @@ export default function GlobeMap({ insets }: { insets: StageInsets | undefined }
         for (const [iso, owner] of land.held) {
           const mine = owner === playerId;
           const color = mine ? '#f5b450' : (state?.countries[owner]?.color ?? '#9aa7b5');
-          outline(iso, hexToRgba(color, 0.95), mine ? 3 : 2.4, [], hexToRgba(color, mine ? 0.3 : 0.28));
+          outline(
+            iso,
+            hexToRgba(color, 0.95),
+            mine ? 3 : 2.4,
+            [],
+            hexToRgba(color, mine ? 0.3 : 0.28),
+          );
         }
-        if (land.working) outline(land.working, 'rgba(245,180,80,0.95)', 3.4, [14, 9], 'rgba(245,180,80,0.1)');
+        if (land.working)
+          outline(land.working, 'rgba(245,180,80,0.95)', 3.4, [14, 9], 'rgba(245,180,80,0.1)');
         if (selectedTerritory) outline(selectedTerritory, 'rgba(255,255,255,0.95)', 3, []);
       }
 
@@ -348,7 +374,14 @@ export default function GlobeMap({ insets }: { insets: StageInsets | undefined }
         ctx.shadowBlur = 0;
       }
 
-      const arc = (a: CountryId, b: CountryId, color: string, glow: string, dash: number[], width = 3.2) => {
+      const arc = (
+        a: CountryId,
+        b: CountryId,
+        color: string,
+        glow: string,
+        dash: number[],
+        width = 3.2,
+      ) => {
         const ga = geoById.get(a);
         const gb = geoById.get(b);
         if (!ga || !gb) return;
@@ -363,12 +396,14 @@ export default function GlobeMap({ insets }: { insets: StageInsets | undefined }
         ctx.setLineDash([]);
         ctx.shadowBlur = 0;
       };
-      for (const al of alliances) arc(al.a, al.b, 'rgba(130,240,185,0.75)', 'rgba(95,224,160,0.8)', []);
+      for (const al of alliances)
+        arc(al.a, al.b, 'rgba(130,240,185,0.75)', 'rgba(95,224,160,0.8)', []);
       for (const sp of spyArcs) {
         if (sp.hostile) arc(sp.a, sp.b, 'rgba(255,160,130,1)', 'rgba(255,90,70,1)', [6, 9], 3);
         else arc(sp.a, sp.b, 'rgba(150,225,255,1)', 'rgba(92,200,255,1)', [6, 9], 3);
       }
-      for (const war of wars) arc(war.a, war.b, 'rgba(255,110,95,0.95)', 'rgba(255,70,55,1)', [14, 10]);
+      for (const war of wars)
+        arc(war.a, war.b, 'rgba(255,110,95,0.95)', 'rgba(255,70,55,1)', [14, 10]);
     });
     // The signature captures every input of the draw closure.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -418,8 +453,11 @@ export default function GlobeMap({ insets }: { insets: StageInsets | undefined }
       const hit = countryAt(geo, lon, lat);
       selectCountry(hit?.countryId ?? null);
       // An unaligned country opens its own card (where the scenario has map data).
-      const unaligned = hit && !hit.countryId && scenario?.homeTerritories && hit.iso && hit.iso !== '010';
-      setSelectedTerritory((current) => (unaligned ? (current === hit.iso ? null : hit.iso) : null));
+      const unaligned =
+        hit && !hit.countryId && scenario?.homeTerritories && hit.iso && hit.iso !== '010';
+      setSelectedTerritory((current) =>
+        unaligned ? (current === hit.iso ? null : hit.iso) : null,
+      );
     },
     [geo, selectCountry, scenario],
   );
@@ -486,7 +524,10 @@ export default function GlobeMap({ insets }: { insets: StageInsets | undefined }
         lon: g.anchor.lon,
         lat: g.anchor.lat,
         kind: 'label',
-        priority: (isPlayer ? 1000 : 0) + (c.id === selectedCountryId ? 900 : 0) + (c.economy.gdp / maxGdp) * 100,
+        priority:
+          (isPlayer ? 1000 : 0) +
+          (c.id === selectedCountryId ? 900 : 0) +
+          (c.economy.gdp / maxGdp) * 100,
         width: name.length * 6.6 + (isPlayer ? 62 : 34),
         node: (
           <CapitalMarker
@@ -537,7 +578,8 @@ export default function GlobeMap({ insets }: { insets: StageInsets | undefined }
       const ga = geoById.get(r.countryA);
       const gb = geoById.get(r.countryB);
       if (!ga || !gb) continue;
-      const involvesPlayer = r.countryA === state.playerCountryId || r.countryB === state.playerCountryId;
+      const involvesPlayer =
+        r.countryA === state.playerCountryId || r.countryB === state.playerCountryId;
       pill(
         `news:war:${r.countryA}:${r.countryB}`,
         midpoint(ga.anchor, gb.anchor),
@@ -578,7 +620,8 @@ export default function GlobeMap({ insets }: { insets: StageInsets | undefined }
       if (mine) {
         const g = geoById.get(op.targetCountryId);
         if (!g) continue;
-        const outcome = op.status === 'completed' ? 'completed' : op.status === 'failed' ? 'failed' : 'detected';
+        const outcome =
+          op.status === 'completed' ? 'completed' : op.status === 'failed' ? 'failed' : 'detected';
         pill(`news:spy:${op.id}`, g.anchor, 3100, tGlobe(`news.spyDone.${outcome}`), {
           icon: outcome === 'detected' ? ShieldAlert : Eye,
           tone: outcome === 'completed' ? 'success' : outcome === 'failed' ? 'neutral' : 'danger',
@@ -588,12 +631,18 @@ export default function GlobeMap({ insets }: { insets: StageInsets | undefined }
       } else if (op.status === 'detected') {
         const g = geoById.get(op.ownerCountryId);
         if (!g) continue;
-        pill(`news:spy:${op.id}`, g.anchor, 3600, tGlobe('news.spyCaught', { name: nameOf(op.ownerCountryId) }), {
-          icon: ShieldAlert,
-          tone: 'danger',
-          age: ageLabel(endedAt),
-          onClick: openSpies,
-        });
+        pill(
+          `news:spy:${op.id}`,
+          g.anchor,
+          3600,
+          tGlobe('news.spyCaught', { name: nameOf(op.ownerCountryId) }),
+          {
+            icon: ShieldAlert,
+            tone: 'danger',
+            age: ageLabel(endedAt),
+            onClick: openSpies,
+          },
+        );
       } else if (op.result?.success && playerGeo) {
         // It worked and nobody was caught: the damage shows, the hand does not.
         pill(`news:spy:${op.id}`, playerGeo.anchor, 3600, tGlobe(`news.spyHit.${op.type}`), {
@@ -779,7 +828,10 @@ export default function GlobeMap({ insets }: { insets: StageInsets | undefined }
         onReady={() => setReady(true)}
       />
 
-      <div className="pointer-events-none absolute bottom-3 z-10 -translate-x-1/2" style={{ left: 'var(--stage-center, 50%)' }}>
+      <div
+        className="pointer-events-none absolute bottom-3 z-10 -translate-x-1/2"
+        style={{ left: 'var(--stage-center, 50%)' }}
+      >
         <div className="pointer-events-auto">
           <OverlaySwitch
             mode={overlay}
@@ -799,11 +851,21 @@ export default function GlobeMap({ insets }: { insets: StageInsets | undefined }
       </div>
 
       <div
-        className="glass-panel pointer-events-auto absolute bottom-[7.25rem] z-10 flex flex-col rounded-xl p-0.5 lg:bottom-3"
+        className="glass-panel pointer-events-auto absolute bottom-[7.25rem] z-10 flex flex-col rounded-lg p-0.5 lg:bottom-3"
         style={{ right: wide && insets ? insets.right + 4 : 12 }}
       >
-        <IconButton icon={Plus} label={tGlobe('zoomIn')} onClick={() => viewRef.current?.zoomBy(0.78)} disabled={zoomDistance <= 1.3} />
-        <IconButton icon={Minus} label={tGlobe('zoomOut')} onClick={() => viewRef.current?.zoomBy(1.28)} disabled={zoomDistance >= 4.15} />
+        <IconButton
+          icon={Plus}
+          label={tGlobe('zoomIn')}
+          onClick={() => viewRef.current?.zoomBy(0.78)}
+          disabled={zoomDistance <= 1.3}
+        />
+        <IconButton
+          icon={Minus}
+          label={tGlobe('zoomOut')}
+          onClick={() => viewRef.current?.zoomBy(1.28)}
+          disabled={zoomDistance >= 4.15}
+        />
         <IconButton icon={LocateFixed} label={tGlobe('home')} onClick={goHome} />
         <IconButton
           icon={Building2}
@@ -835,7 +897,7 @@ export default function GlobeMap({ insets }: { insets: StageInsets | undefined }
           style={{ left: Math.min(hover.x + 16, 9999), top: hover.y + 16 }}
         >
           <p className="font-semibold text-fg">{nameOf(tooltipCountry.id)}</p>
-          <p className="mt-0.5 text-[11px] text-fg-faint">
+          <p className="mt-0.5 text-[13px] text-fg-faint">
             {tooltipCountry.id === state.playerCountryId
               ? t('tooltip.player')
               : tooltipRel?.atWar
@@ -844,7 +906,10 @@ export default function GlobeMap({ insets }: { insets: StageInsets | undefined }
                   ? t('tooltip.alliance')
                   : `${t('tooltip.attitude')} ${tooltipRel ? Math.round(tooltipRel.attitude) : 0}`}
             {' · '}
-            {t('tooltip.intel')}: {t(`intel.${tooltipCountry.id === state.playerCountryId ? 'full' : (intelMask.get(tooltipCountry.id) ?? 'none')}`)}
+            {t('tooltip.intel')}:{' '}
+            {t(
+              `intel.${tooltipCountry.id === state.playerCountryId ? 'full' : (intelMask.get(tooltipCountry.id) ?? 'none')}`,
+            )}
           </p>
         </div>
       ) : null}

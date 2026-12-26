@@ -179,13 +179,13 @@ function model(kind: Species, tier: Tier): THREE.BufferGeometry {
     case 'blossom':
       parts.push(
         trunk(0.32, 0.04),
-        paint(crown(near ? 0.22 : 0.27, d, 9, 0.86, 0, 0.51, 0), '#eeb0c2', 0.4, 0.4),
+        paint(crown(near ? 0.22 : 0.27, d, 9, 0.86, 0, 0.51, 0), '#ffc4d3', 0.4, 0.4),
       );
       if (near)
         parts.push(
-          paint(crown(0.18, 1, 4, 0.86, -0.16, 0.41, 0.07), '#e294ae', 0.4, 0.4),
-          paint(crown(0.17, 1, 7, 0.86, 0.14, 0.4, 0.1), '#e7a0b8', 0.4, 0.4),
-          paint(crown(0.15, 1, 3, 0.86, 0.04, 0.38, -0.15), '#d9869f', 0.4, 0.4),
+          paint(crown(0.18, 1, 4, 0.86, -0.16, 0.41, 0.07), '#f8adc2', 0.4, 0.4),
+          paint(crown(0.17, 1, 7, 0.86, 0.14, 0.4, 0.1), '#fbb6c9', 0.4, 0.4),
+          paint(crown(0.15, 1, 3, 0.86, 0.04, 0.38, -0.15), '#f29cb4', 0.4, 0.4),
         );
       break;
     case 'jungle':
@@ -288,8 +288,8 @@ export function foliageMaterial(fancy = false): THREE.MeshStandardNodeMaterial {
     c = mix(c, rgb(0xf2f6fb), capped.mul(0.92)) as N;
     m.colorNode = c;
     m.emissiveNode = c
-      .mul(vec3(1.15, 1.1, 0.6))
-      .mul(behind.mul(0.32).add(0.05))
+      .mul(mix(vec3(1), vec3(1.15, 1.1, 0.6), leaf.x))
+      .mul(behind.mul(0.32).add(0.09))
       .mul(max(world.sun.dot(up), 0).add(smoothstep(-0.05, 0.1, world.sun.dot(up)).mul(0.25)));
     return m;
   }

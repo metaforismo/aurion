@@ -3,7 +3,7 @@
 // HUD readout for the long game: the civilisation's Kardashev rating with a
 // thin bar toward the next type. Clicking it opens the Cosmos panel.
 
-import { Orbit } from 'lucide-react';
+import { Orbit } from '../icons';
 import { useTranslations } from 'next-intl';
 import { kardashevType } from '@aurion/engine';
 
@@ -32,18 +32,18 @@ export function KardashevBadge() {
     >
       <Orbit
         aria-hidden
-        className={`h-4 w-4 text-[#8ad8ff] ${building > 0 ? 'motion-safe:animate-[spin_6s_linear_infinite]' : ''}`}
+        className={`h-4 w-4 text-info ${building > 0 ? 'motion-safe:animate-[spin_6s_linear_infinite]' : ''}`}
       />
       <span className="flex flex-col items-start gap-1 leading-none">
         <span className="flex items-baseline gap-1.5">
-          <span className="hidden text-[10px] font-semibold uppercase tracking-[0.14em] text-fg-faint xl:inline">
+          <span className="hidden text-[12px] font-semibold uppercase tracking-[0.14em] text-fg-faint xl:inline">
             {t('short')}
           </span>
           <span className="numeric-tabular font-mono text-sm text-fg">{rating.toFixed(2)}</span>
         </span>
         <span aria-hidden className="block h-[3px] w-14 overflow-hidden rounded-full bg-white/10">
           <span
-            className="block h-full rounded-full bg-gradient-to-r from-[#5cc8ff] to-accent transition-[width] duration-700"
+            className="block h-full rounded-full bg-gradient-to-r from-info to-accent transition-[width] duration-700"
             style={{ width: `${progress * 100}%` }}
           />
         </span>

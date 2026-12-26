@@ -2,7 +2,7 @@
 
 // Step 2 — the world: which map, which nations, which rules are in play.
 
-import { Earth, GraduationCap, Radiation, Sparkles, type LucideIcon } from 'lucide-react';
+import { Earth, GraduationCap, Radiation, Sparkles, type Glyph } from '../../icons';
 import { useTranslations } from 'next-intl';
 
 import { Chip } from '../../ui';
@@ -11,7 +11,7 @@ import { worldFacts, worldHasEras } from './insight';
 import { OptionCard, RadioCards } from './OptionCard';
 import { RECOMMENDED_WORLD, type StepProps } from './plan';
 
-const WORLD_ICON: Record<ScenarioId, LucideIcon> = {
+const WORLD_ICON: Record<ScenarioId, Glyph> = {
   'quick-start': GraduationCap,
   'ascesa-aurion': Sparkles,
   'mondo-contemporaneo': Earth,
@@ -76,7 +76,7 @@ export function WorldStep({ plan, resolved, worlds, failed, update }: StepProps)
                     className="mt-2 block h-[22px] w-2/3 animate-pulse rounded-full bg-white/[0.06] motion-reduce:animate-none"
                   />
                 )}
-                <span className="mt-2 block text-[11px] leading-relaxed text-fg-faint">
+                <span className="mt-2 block text-[13px] leading-relaxed text-fg-faint">
                   {t(`worlds.${meta.id}.feel`)}
                 </span>
               </span>

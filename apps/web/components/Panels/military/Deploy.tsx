@@ -4,17 +4,13 @@
 // region, see where they stand, raise new ones.
 
 import type { RegionId } from '@aurion/engine';
-import { Coins, MapPin, Send, Swords } from 'lucide-react';
+import { Coins, MapPin, Send, Swords } from '../../icons';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 import { compactNumber, percent } from '../../../lib/format';
 import { Button, Card, Chip, EmptyState, Row, SectionTitle, Segmented, Slider } from '../../ui';
-import {
-  cash,
-  useCommit,
-  type World,
-} from '../diplomacy/world';
+import { cash, useCommit, type World } from '../diplomacy/world';
 
 import { hostileUnitsIn, regionAccess, regionsOf, unitsIn } from './forces';
 
@@ -57,9 +53,13 @@ export function DeployOrders({
   };
 
   return (
-    <section id="military-deploy" aria-label={t('title')} className="flex scroll-mt-4 flex-col gap-2">
+    <section
+      id="military-deploy"
+      aria-label={t('title')}
+      className="flex scroll-mt-4 flex-col gap-2"
+    >
       <SectionTitle>{t('title')}</SectionTitle>
-      <p className="text-[11px] leading-snug text-fg-faint">{t('intro')}</p>
+      <p className="text-[13px] leading-snug text-fg-faint">{t('intro')}</p>
 
       <ul aria-label={t('regionLabel')} className="flex flex-col gap-1">
         {regionsOf(w).map((id) => {
@@ -77,7 +77,12 @@ export function DeployOrders({
             <li key={id}>
               <Row
                 testId={`military-region-${id}`}
-                leading={<MapPin aria-hidden className={a.ok ? 'h-4 w-4 text-fg-muted' : 'h-4 w-4 text-fg-faint'} />}
+                leading={
+                  <MapPin
+                    aria-hidden
+                    className={a.ok ? 'h-4 w-4 text-fg-muted' : 'h-4 w-4 text-fg-faint'}
+                  />
+                }
                 title={w.regionName(id)}
                 subtitle={how}
                 selected={region === id}
@@ -104,7 +109,10 @@ export function DeployOrders({
         <div className="flex items-baseline justify-between gap-2 text-xs">
           <span className="text-fg-muted">{t('howMany')}</span>
           <span className="numeric-tabular font-mono text-fg">
-            {t('unitsOf', { n: compactNumber(units, w.locale), total: compactNumber(garrison, w.locale) })}
+            {t('unitsOf', {
+              n: compactNumber(units, w.locale),
+              total: compactNumber(garrison, w.locale),
+            })}
           </span>
         </div>
         <Segmented
@@ -126,8 +134,8 @@ export function DeployOrders({
             ? t('cta', { n: compactNumber(units, w.locale), region: w.regionName(region) })
             : t('ctaIdle')}
         </Button>
-        {blocked ? <p className="text-[11px] leading-snug text-warning">{blocked}</p> : null}
-        <p role="status" aria-live="polite" className="text-[11px] text-success empty:hidden">
+        {blocked ? <p className="text-[13px] leading-snug text-warning">{blocked}</p> : null}
+        <p role="status" aria-live="polite" className="text-[13px] text-success empty:hidden">
           {done}
         </p>
       </Card>
@@ -163,7 +171,7 @@ export function Deployments({ w }: { w: World }) {
                       {t('units', { n: compactNumber(d.units, w.locale) })}
                     </span>
                   }
-                  className={foes > 0 ? 'border-[#ff5d4d]/35 bg-[#ff5d4d]/[0.06] py-1.5' : 'py-1.5'}
+                  className={foes > 0 ? 'border-danger/35 bg-danger/[0.06] py-1.5' : 'py-1.5'}
                 />
               </li>
             );
@@ -197,7 +205,9 @@ export function Recruit({ w, onErrors }: { w: World; onErrors?: (errors: string[
 
   return (
     <section aria-label={t('title')} className="flex flex-col gap-2">
-      <SectionTitle aside={t('rate', { cost: cash(COST_PER_UNIT, w.locale, 0) })}>{t('title')}</SectionTitle>
+      <SectionTitle aside={t('rate', { cost: cash(COST_PER_UNIT, w.locale, 0) })}>
+        {t('title')}
+      </SectionTitle>
       <Card className="flex flex-col gap-3">
         <Slider
           label={t('budget')}
@@ -209,11 +219,19 @@ export function Recruit({ w, onErrors }: { w: World; onErrors?: (errors: string[
           onChange={(e) => setPct(Number(e.target.value))}
           disabled={treasury < COST_PER_UNIT}
         />
-        <Button icon={Coins} block disabled={Boolean(blocked)} onClick={() => void recruit()} data-testid="military-recruit-submit">
-          {blocked ? t('ctaIdle') : t('cta', { n: compactNumber(units, w.locale), cost: cash(amount, w.locale) })}
+        <Button
+          icon={Coins}
+          block
+          disabled={Boolean(blocked)}
+          onClick={() => void recruit()}
+          data-testid="military-recruit-submit"
+        >
+          {blocked
+            ? t('ctaIdle')
+            : t('cta', { n: compactNumber(units, w.locale), cost: cash(amount, w.locale) })}
         </Button>
-        {blocked ? <p className="text-[11px] leading-snug text-warning">{blocked}</p> : null}
-        <p role="status" aria-live="polite" className="text-[11px] text-success empty:hidden">
+        {blocked ? <p className="text-[13px] leading-snug text-warning">{blocked}</p> : null}
+        <p role="status" aria-live="polite" className="text-[13px] text-success empty:hidden">
           {done}
         </p>
       </Card>

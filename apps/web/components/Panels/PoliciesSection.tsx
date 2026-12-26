@@ -4,7 +4,7 @@
 // Politics panel. Up to three (four from Kardashev Type I) can be in force;
 // each card states exactly what it gives and what it takes before the click.
 
-import { Check, Clock, Lock, ScrollText } from 'lucide-react';
+import { Check, Clock, Lock, ScrollText } from '../icons';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
 import {
@@ -56,16 +56,37 @@ export function PoliciesSection({ onErrors }: { onErrors?: (errors: string[]) =>
   const effectsOf = (def: PolicyDef): Fx[] => {
     const fx = def.effects;
     const out: Fx[] = [];
-    if (fx.incomeMul) out.push({ label: t('fx.income', { v: pct(fx.incomeMul) }), tone: fx.incomeMul > 0 ? 'success' : 'danger' });
-    if (fx.gdpGrowth) out.push({ label: t('fx.gdp', { v: (((1 + fx.gdpGrowth) ** 52 - 1) * 100).toFixed(1) }), tone: 'success' });
-    if (fx.researchMul) out.push({ label: t('fx.research', { v: Math.round(fx.researchMul * 100) }), tone: 'success' });
-    if (fx.projectCostMul) out.push({ label: t('fx.projectCost', { v: pct(fx.projectCostMul) }), tone: 'success' });
-    if (fx.projectSpeed) out.push({ label: t('fx.projectSpeed', { v: Math.round(fx.projectSpeed * 100) }), tone: 'success' });
-    if (fx.armyGrowth) out.push({ label: t('fx.army', { v: (fx.armyGrowth * 100).toFixed(1) }), tone: 'success' });
+    if (fx.incomeMul)
+      out.push({
+        label: t('fx.income', { v: pct(fx.incomeMul) }),
+        tone: fx.incomeMul > 0 ? 'success' : 'danger',
+      });
+    if (fx.gdpGrowth)
+      out.push({
+        label: t('fx.gdp', { v: (((1 + fx.gdpGrowth) ** 52 - 1) * 100).toFixed(1) }),
+        tone: 'success',
+      });
+    if (fx.researchMul)
+      out.push({
+        label: t('fx.research', { v: Math.round(fx.researchMul * 100) }),
+        tone: 'success',
+      });
+    if (fx.projectCostMul)
+      out.push({ label: t('fx.projectCost', { v: pct(fx.projectCostMul) }), tone: 'success' });
+    if (fx.projectSpeed)
+      out.push({
+        label: t('fx.projectSpeed', { v: Math.round(fx.projectSpeed * 100) }),
+        tone: 'success',
+      });
+    if (fx.armyGrowth)
+      out.push({ label: t('fx.army', { v: (fx.armyGrowth * 100).toFixed(1) }), tone: 'success' });
     if (fx.counterIntel) out.push({ label: t('fx.counterIntel'), tone: 'success' });
     if (fx.popularity) {
       const v = `${fx.popularity > 0 ? '+' : '−'}${Math.abs(fx.popularity).toFixed(2)}`;
-      out.push({ label: t('fx.popularity', { v }), tone: fx.popularity > 0 ? 'success' : 'danger' });
+      out.push({
+        label: t('fx.popularity', { v }),
+        tone: fx.popularity > 0 ? 'success' : 'danger',
+      });
     }
     for (const [fid, delta] of Object.entries(fx.factions ?? {})) {
       const name = t(`faction.${fid}`);
@@ -75,7 +96,8 @@ export function PoliciesSection({ onErrors }: { onErrors?: (errors: string[]) =>
           : { label: t('fx.factionDown', { name }), tone: 'danger' },
       );
     }
-    if (fx.upkeep) out.push({ label: t('fx.upkeep', { v: Math.round(fx.upkeep * 100) }), tone: 'warning' });
+    if (fx.upkeep)
+      out.push({ label: t('fx.upkeep', { v: Math.round(fx.upkeep * 100) }), tone: 'warning' });
     return out.sort((a, b) => Number(a.tone !== 'success') - Number(b.tone !== 'success'));
   };
 
@@ -92,7 +114,9 @@ export function PoliciesSection({ onErrors }: { onErrors?: (errors: string[]) =>
   const reasonOf = (status: PolicyStatus): string | null => {
     if (status.status === 'cooldown') return t('status.cooldown', { weeks: status.weeksLeft });
     if (status.status === 'excluded') {
-      return t('status.excluded', { list: status.by.map((id) => t(`items.${id}.name`)).join(', ') });
+      return t('status.excluded', {
+        list: status.by.map((id) => t(`items.${id}.name`)).join(', '),
+      });
     }
     if (status.status === 'noSlot') return t('status.noSlot', { total });
     return null;
@@ -103,7 +127,7 @@ export function PoliciesSection({ onErrors }: { onErrors?: (errors: string[]) =>
   return (
     <section aria-label={t('title')} data-testid="policies-section" className="flex flex-col gap-3">
       <SectionTitle aside={t('slots', { used: active.length, total })}>{t('title')}</SectionTitle>
-      <p className="-mt-1 text-[11px] leading-snug text-fg-faint">{t('intro')}</p>
+      <p className="-mt-1 text-[13px] leading-snug text-fg-faint">{t('intro')}</p>
 
       {active.length === 0 ? (
         <EmptyState icon={ScrollText}>{t('none')}</EmptyState>
@@ -153,10 +177,14 @@ export function PoliciesSection({ onErrors }: { onErrors?: (errors: string[]) =>
             <li key={def.id} data-testid={`policy-${def.id}`} data-status={status.status}>
               <Card tone={isActive ? 'accent' : 'neutral'} className={cn(reason && 'opacity-70')}>
                 <div className="flex items-start justify-between gap-2">
-                  <h4 className="text-[13px] font-semibold leading-tight text-fg">{t(`items.${def.id}.name`)}</h4>
+                  <h4 className="text-[13px] font-semibold leading-tight text-fg">
+                    {t(`items.${def.id}.name`)}
+                  </h4>
                   {isActive ? <Chip tone="accent">{t('active')}</Chip> : null}
                 </div>
-                <p className="mt-0.5 text-[11px] leading-snug text-fg-faint">{t(`items.${def.id}.desc`)}</p>
+                <p className="mt-0.5 text-[13px] leading-snug text-fg-faint">
+                  {t(`items.${def.id}.desc`)}
+                </p>
                 <ul className="mt-2 flex flex-wrap gap-1">
                   {effectsOf(def).map((fx) => (
                     <li key={fx.label}>
@@ -165,7 +193,7 @@ export function PoliciesSection({ onErrors }: { onErrors?: (errors: string[]) =>
                   ))}
                 </ul>
                 {reason ? (
-                  <p className="mt-2 flex items-center gap-1.5 text-[11px] text-warning">
+                  <p className="mt-2 flex items-center gap-1.5 text-[13px] text-warning">
                     {status.status === 'cooldown' ? (
                       <Clock aria-hidden className="h-3 w-3" />
                     ) : (
@@ -176,7 +204,7 @@ export function PoliciesSection({ onErrors }: { onErrors?: (errors: string[]) =>
                 ) : null}
                 {status.status === 'available' ? (
                   <div className="mt-2.5 flex items-center justify-between gap-2">
-                    <span className="text-[11px] text-fg-faint">
+                    <span className="text-[13px] text-fg-faint">
                       {t('enactCost', { n: POLICY_ENACT_POPULARITY_COST })}
                     </span>
                     <Button
@@ -194,7 +222,7 @@ export function PoliciesSection({ onErrors }: { onErrors?: (errors: string[]) =>
           );
         })}
       </ul>
-      {total < 4 ? <p className="text-[11px] text-fg-faint">{t('slotHint')}</p> : null}
+      {total < 4 ? <p className="text-[13px] text-fg-faint">{t('slotHint')}</p> : null}
     </section>
   );
 }

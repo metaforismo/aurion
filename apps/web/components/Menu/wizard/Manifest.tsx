@@ -3,7 +3,7 @@
 // The expedition manifest: every choice so far, which ones are still the
 // recommended default, and the Start button — visible on every step.
 
-import { Rocket } from 'lucide-react';
+import { Rocket } from '../../icons';
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 
@@ -91,7 +91,7 @@ export function Manifest({
 
   return (
     <Glass className="p-4" data-testid="wizard-manifest">
-      <h2 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-fg-muted">
+      <h2 className="text-[13px] font-semibold uppercase tracking-[0.16em] text-fg-muted">
         {t('manifest.title')}
       </h2>
       <ul className="mt-3 flex flex-col gap-1">
@@ -108,21 +108,21 @@ export function Manifest({
               )}
             >
               <span className="min-w-0 flex-1">
-                <span className="block text-[10px] font-medium uppercase tracking-[0.12em] text-fg-faint">
+                <span className="block text-[12px] font-medium uppercase tracking-[0.12em] text-fg-faint">
                   {t(`steps.${step}.label`)}
                 </span>
                 <span className="block truncate text-sm font-medium text-fg">{value[step]}</span>
               </span>
               {touched.has(step) ? null : (
-                <span className="shrink-0 text-[10px] text-fg-faint">{t('manifest.default')}</span>
+                <span className="shrink-0 text-[12px] text-fg-faint">{t('manifest.default')}</span>
               )}
             </button>
           </li>
         ))}
       </ul>
 
-      <div className="mt-3 rounded-xl border border-white/[0.08] bg-white/[0.03] p-3">
-        <p className="text-[10px] font-medium uppercase tracking-[0.12em] text-fg-faint">
+      <div className="mt-3 rounded-xl border border-accent/20 bg-white/[0.03] p-3">
+        <p className="text-[12px] font-medium uppercase tracking-[0.12em] text-fg-faint">
           {t('manifest.goal')}
         </p>
         <p className="mt-1 text-pretty text-xs leading-relaxed text-fg-muted">
@@ -146,7 +146,7 @@ export function Manifest({
       </Button>
       <p
         id="wizard-start-note"
-        className="mt-2 text-pretty text-center text-[11px] leading-relaxed text-fg-faint"
+        className="mt-2 text-pretty text-center text-[13px] leading-relaxed text-fg-faint"
       >
         {blocker ?? t('manifest.hint')}
       </p>

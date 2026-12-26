@@ -16,8 +16,8 @@ import {
   Play,
   Save,
   Upload,
-  type LucideIcon,
-} from 'lucide-react';
+  type Glyph,
+} from '../icons';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useRef, useState, type ChangeEvent, type ReactNode } from 'react';
 
@@ -202,7 +202,13 @@ export function MenuButton({ onNotify }: MenuButtonProps) {
 
   return (
     <div ref={containerRef}>
-      <IconButton icon={Menu} label={t('menu')} onClick={openMenu} aria-haspopup="menu" aria-expanded={open} />
+      <IconButton
+        icon={Menu}
+        label={t('menu')}
+        onClick={openMenu}
+        aria-haspopup="menu"
+        aria-expanded={open}
+      />
       <input
         ref={fileInputRef}
         type="file"
@@ -235,9 +241,15 @@ export function MenuButton({ onNotify }: MenuButtonProps) {
             )}
             style={{ animation: 'rise-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1) both' }}
           >
-            <header className="border-b border-white/10 px-5 py-4">
-              <h2 className="text-lg font-semibold text-fg">{tMenu('title')}</h2>
-              {saveName ? <p className="mt-0.5 truncate text-xs text-fg-faint">{tMenu('savedAs', { name: saveName })}</p> : null}
+            <header className="border-b border-accent/20 px-5 py-4">
+              <h2 className="font-display font-normal [font-size-adjust:none] text-[25px] leading-tight text-fg">
+                {tMenu('title')}
+              </h2>
+              {saveName ? (
+                <p className="mt-0.5 truncate text-xs text-fg-faint">
+                  {tMenu('savedAs', { name: saveName })}
+                </p>
+              ) : null}
             </header>
 
             <div className="thin-scroll flex flex-col gap-1 overflow-y-auto p-2">
@@ -262,7 +274,11 @@ export function MenuButton({ onNotify }: MenuButtonProps) {
                       <p className="px-3 py-2 text-xs text-fg-faint">{t('noSaves')}</p>
                     ) : (
                       saves.map((s) => (
-                        <MenuItem key={s.id} icon={FolderOpen} onClick={() => void handleLoad(s.id)}>
+                        <MenuItem
+                          key={s.id}
+                          icon={FolderOpen}
+                          onClick={() => void handleLoad(s.id)}
+                        >
                           <span className="truncate">{s.name}</span>
                         </MenuItem>
                       ))
@@ -313,23 +329,40 @@ export function MenuButton({ onNotify }: MenuButtonProps) {
                   >
                     <BookOpen aria-hidden className="h-4 w-4 text-fg-faint" />
                     <span className="flex-1">{tMenu('guide')}</span>
-                    <span className="text-[10px] text-fg-faint">{tMenu('guideHint')}</span>
+                    <span className="text-[12px] text-fg-faint">{tMenu('guideHint')}</span>
                   </a>
 
-                  <section aria-label={tMenu('shortcuts')} className="mx-1 my-1 rounded-xl border border-white/[0.08] bg-white/[0.03] p-3">
-                    <h3 className="text-[10px] font-semibold uppercase tracking-[0.16em] text-fg-faint">{tMenu('shortcuts')}</h3>
+                  <section
+                    aria-label={tMenu('shortcuts')}
+                    className="mx-1 my-1 rounded-xl border border-accent/20 bg-white/[0.03] p-3"
+                  >
+                    <h3 className="text-[12px] font-semibold uppercase tracking-[0.16em] text-fg-faint">
+                      {tMenu('shortcuts')}
+                    </h3>
                     <dl className="mt-2 grid grid-cols-[auto_1fr] items-center gap-x-3 gap-y-1.5 text-xs text-fg-muted">
-                      <dt><Kbd>{tMenu('space')}</Kbd></dt>
+                      <dt>
+                        <Kbd>{tMenu('space')}</Kbd>
+                      </dt>
                       <dd>{tMenu('keys.pause')}</dd>
-                      <dt><Kbd>1</Kbd>–<Kbd>8</Kbd></dt>
+                      <dt>
+                        <Kbd>1</Kbd>–<Kbd>8</Kbd>
+                      </dt>
                       <dd>{tMenu('keys.panels')}</dd>
-                      <dt><Kbd>{tMenu('arrows')}</Kbd></dt>
+                      <dt>
+                        <Kbd>{tMenu('arrows')}</Kbd>
+                      </dt>
                       <dd>{tMenu('keys.map')}</dd>
-                      <dt><Kbd>+</Kbd> <Kbd>−</Kbd></dt>
+                      <dt>
+                        <Kbd>+</Kbd> <Kbd>−</Kbd>
+                      </dt>
                       <dd>{tMenu('keys.zoom')}</dd>
-                      <dt><Kbd>1</Kbd>–<Kbd>3</Kbd></dt>
+                      <dt>
+                        <Kbd>1</Kbd>–<Kbd>3</Kbd>
+                      </dt>
                       <dd>{tMenu('keys.choice')}</dd>
-                      <dt><Kbd>Esc</Kbd></dt>
+                      <dt>
+                        <Kbd>Esc</Kbd>
+                      </dt>
                       <dd>{tMenu('keys.deselect')}</dd>
                     </dl>
                   </section>
@@ -360,7 +393,7 @@ function MenuItem({
   danger,
   autoFocus,
 }: {
-  icon: LucideIcon;
+  icon: Glyph;
   children: ReactNode;
   onClick: () => void;
   disabled?: boolean;
@@ -381,13 +414,21 @@ function MenuItem({
       className={cn(
         ITEM_CLASS,
         primary && 'bg-accent font-semibold text-black hover:bg-accent-strong',
-        danger && 'text-[#ff8a7d] hover:bg-[#ff5d4d]/15',
+        danger && 'text-danger hover:bg-danger/15',
       )}
     >
-      <Icon aria-hidden className={cn('h-4 w-4 shrink-0', primary ? 'text-black' : danger ? 'text-[#ff8a7d]' : 'text-fg-faint')} />
+      <Icon
+        aria-hidden
+        className={cn(
+          'h-4 w-4 shrink-0',
+          primary ? 'text-black' : danger ? 'text-danger' : 'text-fg-faint',
+        )}
+      />
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="flex items-center gap-2">{children}</span>
-        {disabled && hint ? <span className="text-[11px] font-normal text-fg-faint">{hint}</span> : null}
+        {disabled && hint ? (
+          <span className="text-[13px] font-normal text-fg-faint">{hint}</span>
+        ) : null}
       </span>
     </button>
   );

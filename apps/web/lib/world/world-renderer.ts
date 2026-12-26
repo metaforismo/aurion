@@ -211,8 +211,8 @@ export class WorldRenderer {
         shade.radius.value = 0.5;
         shade.thickness.value = 1.2;
         shade.scale.value = 1.25;
-        const far = smoothstep(120, 45, scenePass.getViewZNode().negate());
-        lit = lit.mul(mix(float(1), shade.getTextureNode().r, far.mul(0.85))) as N;
+        const far = smoothstep(66, 26, scenePass.getViewZNode().negate());
+        lit = lit.mul(mix(float(1), shade.getTextureNode().r, far.mul(0.72))) as N;
       }
       const graded = renderOutput(lit.add(bloom(color, 0.34, 0.5, 0.82).rgb)).rgb;
       post.outputColorTransform = false;

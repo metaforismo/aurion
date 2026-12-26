@@ -3,7 +3,7 @@
 // Space branch briefing: how much of the branch is researched, which
 // megaprojects that share unlocks, and who holds each "first in the world".
 
-import { Check, Lock, Rocket, Star } from 'lucide-react';
+import { Check, Lock, Rocket, Star } from '../../icons';
 import { useTranslations } from 'next-intl';
 import type { SpaceMilestoneState, TechDefinition, TechId } from '@aurion/engine';
 
@@ -45,7 +45,7 @@ export function SpaceBrief({
       <div>
         <div className="flex items-baseline justify-between gap-2">
           <p className="text-[13px] font-medium text-fg">{t('title')}</p>
-          <p className="numeric-tabular font-mono text-[13px] text-[#8ad8ff]">
+          <p className="numeric-tabular font-mono text-[13px] text-info">
             {t('count', { done, total })}
           </p>
         </div>
@@ -61,17 +61,17 @@ export function SpaceBrief({
           {Array.from({ length: total }, (_, i) => (
             <span
               key={i}
-              className={cn('h-1.5 flex-1 rounded-full', i < done ? 'bg-[#5cc8ff]' : 'bg-white/10')}
+              className={cn('h-1.5 flex-1 rounded-full', i < done ? 'bg-info' : 'bg-white/10')}
             />
           ))}
         </div>
-        <p className="mt-2 text-[11px] leading-snug text-fg-muted">
+        <p className="mt-2 text-[13px] leading-snug text-fg-muted">
           {t('why', { pct: Math.round(share * 100) })}
         </p>
       </div>
 
       {gates.length > 0 ? (
-        <ul className="flex flex-col gap-1.5 border-t border-white/10 pt-3">
+        <ul className="flex flex-col gap-1.5 border-t border-accent/20 pt-3">
           {gates.map((gate) => (
             <li key={gate.projectId} className="flex items-center gap-2 text-[12px]">
               {gate.reached ? (
@@ -79,7 +79,12 @@ export function SpaceBrief({
               ) : (
                 <Lock aria-hidden className="h-3.5 w-3.5 shrink-0 text-fg-faint" />
               )}
-              <span className={cn('min-w-0 flex-1 truncate', gate.reached ? 'text-fg' : 'text-fg-muted')}>
+              <span
+                className={cn(
+                  'min-w-0 flex-1 truncate',
+                  gate.reached ? 'text-fg' : 'text-fg-muted',
+                )}
+              >
                 {tCosmos(`projects.${gate.projectId}.name`)}
               </span>
               <span className="numeric-tabular shrink-0 font-mono text-[11px] text-fg-faint">
@@ -93,7 +98,7 @@ export function SpaceBrief({
             <button
               type="button"
               onClick={onOpenCosmos}
-              className="mt-1 inline-flex items-center gap-1.5 rounded text-[11px] font-medium text-[#8ad8ff] underline decoration-[#5cc8ff]/40 underline-offset-2 transition-colors hover:text-fg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              className="mt-1 inline-flex items-center gap-1.5 rounded text-[13px] font-medium text-info underline decoration-info/40 underline-offset-2 transition-colors hover:text-fg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               <Rocket aria-hidden className="h-3 w-3" />
               {t('openCosmos')}
@@ -103,9 +108,9 @@ export function SpaceBrief({
       ) : null}
 
       {milestoneTechs.length > 0 ? (
-        <div className="border-t border-white/10 pt-3">
+        <div className="border-t border-accent/20 pt-3">
           <p className="mb-1 text-[13px] font-medium text-fg">{t('firsts.title')}</p>
-          <p className="mb-2 text-[11px] leading-snug text-fg-muted">{t('firsts.intro')}</p>
+          <p className="mb-2 text-[13px] leading-snug text-fg-muted">{t('firsts.intro')}</p>
           <ul className="flex flex-col gap-1">
             {milestoneTechs.map((tech) => {
               const first = milestones?.[tech.id]?.firstAchieverCountryId ?? null;
@@ -119,11 +124,16 @@ export function SpaceBrief({
                   >
                     <Star
                       aria-hidden
-                      className={cn('h-3.5 w-3.5 shrink-0', mine ? 'fill-accent text-accent' : 'text-fg-faint')}
+                      className={cn(
+                        'h-3.5 w-3.5 shrink-0',
+                        mine ? 'fill-accent text-accent' : 'text-fg-faint',
+                      )}
                     />
                     <span className="min-w-0 flex-1 truncate text-fg">{nameOf(tech.id)}</span>
                     {first === null ? (
-                      <Chip tone="info">{t('firsts.open', { points: tech.prestigeFirst ?? 0 })}</Chip>
+                      <Chip tone="info">
+                        {t('firsts.open', { points: tech.prestigeFirst ?? 0 })}
+                      </Chip>
                     ) : mine ? (
                       <Chip tone="accent">{t('firsts.yours')}</Chip>
                     ) : (

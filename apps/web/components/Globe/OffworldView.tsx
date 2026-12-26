@@ -4,10 +4,17 @@
 // project sites. Until the player has a presence there it explains the next
 // step instead of showing an empty rock.
 
-import { Check, Hammer, MapPin, Orbit } from 'lucide-react';
+import { Check, Hammer, MapPin, Orbit } from '../icons';
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { COSMOS_PROJECTS, SECTOR_SLOTS, getProjectStatus, getSectorStatus, sectorAt, sectorCentre } from '@aurion/engine';
+import {
+  COSMOS_PROJECTS,
+  SECTOR_SLOTS,
+  getProjectStatus,
+  getSectorStatus,
+  sectorAt,
+  sectorCentre,
+} from '@aurion/engine';
 
 import { PROJECT_SITES, type SurfaceBody } from '../../lib/globe/sites';
 import type { ScenarioId } from '../../lib/scenarios';
@@ -51,7 +58,10 @@ export default function OffworldView({ body }: { body: SurfaceBody }) {
   const sectors = useMemo(() => (state ? getSectorStatus(state, body) : []), [state, body]);
   const hasColony = Boolean(state?.cosmos?.colonies?.[body]);
   const playerId = state?.playerCountryId;
-  const colorOf = useCallback((id: string) => state?.countries[id]?.color ?? '#9aa7b5', [state?.countries]);
+  const colorOf = useCallback(
+    (id: string) => state?.countries[id]?.color ?? '#9aa7b5',
+    [state?.countries],
+  );
   const sectorSignature = useMemo(
     () =>
       JSON.stringify([
@@ -70,7 +80,12 @@ export default function OffworldView({ body }: { body: SurfaceBody }) {
       const x = (lon: number) => ((lon + 180) / 360) * w;
       const y = (lat: number) => ((90 - lat) / 180) * h;
       const cell = (s: (typeof sectors)[number]) =>
-        [x(s.def.lon0), y(s.def.lat1), x(s.def.lon1) - x(s.def.lon0), y(s.def.lat0) - y(s.def.lat1)] as const;
+        [
+          x(s.def.lon0),
+          y(s.def.lat1),
+          x(s.def.lon1) - x(s.def.lon0),
+          y(s.def.lat0) - y(s.def.lat1),
+        ] as const;
       // The grid, faintly: the surface stays the hero.
       ctx.lineWidth = 2;
       ctx.strokeStyle = 'rgba(255,255,255,0.14)';
@@ -118,7 +133,9 @@ export default function OffworldView({ body }: { body: SurfaceBody }) {
     return projects.map((def) => ({ def, status: getProjectStatus(state, def, techCatalog) }));
   }, [state, projects, techCatalog]);
 
-  const hasPresence = sites.some((s) => s.status.status === 'done' || s.status.status === 'building');
+  const hasPresence = sites.some(
+    (s) => s.status.status === 'done' || s.status.status === 'building',
+  );
   const nextStep = sites.find((s) => s.status.status !== 'done');
 
   useEffect(() => {
@@ -234,10 +251,15 @@ export default function OffworldView({ body }: { body: SurfaceBody }) {
       {!hasPresence && nextStep ? (
         <div
           className="glass-panel absolute bottom-28 z-10 w-[min(26rem,calc(100%-2rem))] -translate-x-1/2 rounded-2xl p-4 text-center lg:bottom-20"
-          style={{ left: 'var(--stage-center, 50%)', animation: 'rise-in 320ms cubic-bezier(0.2, 0.8, 0.2, 1) both' }}
+          style={{
+            left: 'var(--stage-center, 50%)',
+            animation: 'rise-in 320ms cubic-bezier(0.2, 0.8, 0.2, 1) both',
+          }}
         >
-          <Orbit aria-hidden className="mx-auto mb-2 h-5 w-5 text-[#8ad8ff]" />
-          <h3 className="text-sm font-semibold text-fg">{t('offworld.locked.title', { body: bodyName })}</h3>
+          <Orbit aria-hidden className="mx-auto mb-2 h-5 w-5 text-info" />
+          <h3 className="font-display font-normal [font-size-adjust:none] text-[19px] leading-tight text-fg">
+            {t('offworld.locked.title', { body: bodyName })}
+          </h3>
           <p className="mt-1 text-xs leading-relaxed text-fg-muted">
             {t('offworld.locked.body', { project: tCosmos(`projects.${nextStep.def.id}.name`) })}
           </p>

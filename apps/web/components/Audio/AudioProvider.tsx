@@ -101,27 +101,23 @@ export function AudioProvider({ children }: AudioProviderProps) {
   // -------------------------------------------------------------------------
   useEffect(() => {
     let cancelled = false;
-    void Promise.allSettled([loadManifest(), getAudioVolumes()]).then(
-      (results) => {
-        if (cancelled) return;
-        const prefsResult = results[1];
-        const prefs =
-          prefsResult.status === 'fulfilled'
-            ? prefsResult.value
-            : { ...DEFAULT_AUDIO_VOLUMES };
-        latestPrefsRef.current = prefs;
-        manager.setVolume('music', prefs.music);
-        manager.setVolume('sfx', prefs.sfx);
-        manager.setMuted('music', prefs.mutedMusic === true);
-        manager.setMuted('sfx', prefs.mutedSfx === true);
-        setVolumesState({ music: prefs.music, sfx: prefs.sfx });
-        setMutesState({
-          music: prefs.mutedMusic === true,
-          sfx: prefs.mutedSfx === true,
-        });
-        setHydrating(false);
-      },
-    );
+    void Promise.allSettled([loadManifest(), getAudioVolumes()]).then((results) => {
+      if (cancelled) return;
+      const prefsResult = results[1];
+      const prefs =
+        prefsResult.status === 'fulfilled' ? prefsResult.value : { ...DEFAULT_AUDIO_VOLUMES };
+      latestPrefsRef.current = prefs;
+      manager.setVolume('music', prefs.music);
+      manager.setVolume('sfx', prefs.sfx);
+      manager.setMuted('music', prefs.mutedMusic === true);
+      manager.setMuted('sfx', prefs.mutedSfx === true);
+      setVolumesState({ music: prefs.music, sfx: prefs.sfx });
+      setMutesState({
+        music: prefs.mutedMusic === true,
+        sfx: prefs.mutedSfx === true,
+      });
+      setHydrating(false);
+    });
     return () => {
       cancelled = true;
     };
@@ -182,8 +178,7 @@ export function AudioProvider({ children }: AudioProviderProps) {
         if (prev[category] === muted) return prev;
         return { ...prev, [category]: muted };
       });
-      const flagKey: keyof AudioVolumePrefs =
-        category === 'music' ? 'mutedMusic' : 'mutedSfx';
+      const flagKey: keyof AudioVolumePrefs = category === 'music' ? 'mutedMusic' : 'mutedSfx';
       latestPrefsRef.current = {
         ...latestPrefsRef.current,
         [flagKey]: muted,
@@ -193,10 +188,7 @@ export function AudioProvider({ children }: AudioProviderProps) {
     [manager, schedulePersist],
   );
 
-  const play = useCallback(
-    (id: AudioId, opts?: PlayOptions) => manager.play(id, opts),
-    [manager],
-  );
+  const play = useCallback((id: AudioId, opts?: PlayOptions) => manager.play(id, opts), [manager]);
   const playMusic = useCallback(
     (id: AudioId, opts?: MusicOptions) => manager.playMusic(id, opts),
     [manager],

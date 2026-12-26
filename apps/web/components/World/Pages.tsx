@@ -25,7 +25,7 @@ import { Powers } from './Powers';
 import { Science } from './Science';
 import { Sky } from './Sky';
 import { Trend } from './Trend';
-import css from './world.module.css';
+import css from '../ui/astrolabe.module.css';
 
 export function PageOverlay({ world, page }: { world: World; page: PageId }) {
   const t = useTranslations('world');
@@ -37,6 +37,7 @@ export function PageOverlay({ world, page }: { world: World; page: PageId }) {
     set({ page: null });
   };
   useModal(ref, close);
+  const Mark = PAGE_ICON[page];
   return (
     <div
       ref={ref}
@@ -54,18 +55,32 @@ export function PageOverlay({ world, page }: { world: World; page: PageId }) {
     >
       <div className="mx-auto flex min-h-full w-full max-w-[1240px] flex-col px-4 pb-10 pt-4 sm:px-8 sm:pt-7">
         <header className="flex items-center justify-between gap-3">
-          <h1 className={cn(css.display, 'text-[34px] leading-none sm:text-[46px]')}>
-            {t(`page.${page}`)}
-          </h1>
+          <div className="flex min-w-0 items-center gap-4 sm:gap-5">
+            <span
+              aria-hidden
+              className={cn(css.seal, css.sealOn, 'h-14 w-14 sm:h-[76px] sm:w-[76px]')}
+            >
+              <Mark className="h-7 w-7 sm:h-10 sm:w-10" strokeWidth={1.2} />
+            </span>
+            <h1 className={cn(css.display, 'text-[36px] leading-none sm:text-[54px]')}>
+              {t(`page.${page}`)}
+            </h1>
+          </div>
           <div className="flex items-center gap-1">
-            <nav aria-label={t('hud.pages')} className="hidden items-center md:flex">
+            <nav
+              aria-label={t('hud.pages')}
+              className={cn(css.plate, 'mr-2 hidden items-center md:flex')}
+            >
               {PAGES.map((id) => {
                 const Icon = PAGE_ICON[id];
                 return (
                   <button
                     key={id}
                     type="button"
-                    className={css.icon}
+                    className={cn(
+                      css.icon,
+                      '!h-[50px] !w-[52px] first:rounded-l-[9px] last:rounded-r-[9px]',
+                    )}
                     aria-current={id === page ? 'page' : undefined}
                     aria-label={t(`page.${id}`)}
                     title={t(`page.${id}`)}
@@ -74,7 +89,7 @@ export function PageOverlay({ world, page }: { world: World; page: PageId }) {
                       set({ page: id });
                     }}
                   >
-                    <Icon aria-hidden className="h-[18px] w-[18px]" />
+                    <Icon aria-hidden className="h-6 w-6" />
                   </button>
                 );
               })}
@@ -82,7 +97,7 @@ export function PageOverlay({ world, page }: { world: World; page: PageId }) {
             <CloseAct label={t('hud.close')} onClick={close} />
           </div>
         </header>
-        <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-[color:var(--paper-dim)]">
+        <p className="mt-4 max-w-2xl text-[18px] leading-relaxed text-[color:var(--paper-dim)]">
           {page === 'log' ? null : t(`${page}.lead`)}
         </p>
         <div className={cn(css.rule, 'my-5')} />
@@ -135,7 +150,7 @@ function Treasury({ world }: { world: World }) {
             {delta(f.coins)}
           </span>
         </Fact>
-        <label className="mt-5 block text-sm font-semibold" htmlFor="tax">
+        <label className="mt-5 block text-[16px] font-bold" htmlFor="tax">
           {t('treasury.rate')}
         </label>
         <input
@@ -149,11 +164,11 @@ function Treasury({ world }: { world: World }) {
           className="mt-2 w-full accent-[#e6bd72]"
           aria-describedby="tax-hint"
         />
-        <div className="flex justify-between text-xs text-[color:var(--paper-dim)]">
+        <div className="flex justify-between text-[14px] text-[color:var(--paper-dim)]">
           <span>{t('treasury.rateLow')}</span>
           <span>{t('treasury.rateHigh')}</span>
         </div>
-        <p id="tax-hint" className="mt-2 text-[13px] leading-relaxed text-[color:var(--paper-dim)]">
+        <p id="tax-hint" className="mt-2 text-[15px] leading-relaxed text-[color:var(--paper-dim)]">
           {t('treasury.rateHint')}
         </p>
       </section>
@@ -171,8 +186,8 @@ function Treasury({ world }: { world: World }) {
                 <li key={id} className={cn(css.card, 'p-3.5')}>
                   <div className="flex items-center gap-2">
                     <Icon aria-hidden className="h-4 w-4 text-[color:var(--brass)]" />
-                    <span className="flex-1 font-semibold">{t(`hud.${id}`)}</span>
-                    <span className="font-mono text-xs text-[color:var(--paper-dim)]">
+                    <span className="flex-1 font-bold">{t(`hud.${id}`)}</span>
+                    <span className="font-mono text-[14px] text-[color:var(--paper-dim)]">
                       {short(n.stocks[id])}/{short(limit)}
                     </span>
                   </div>
@@ -186,7 +201,7 @@ function Treasury({ world }: { world: World }) {
                       onClick={() => sfx(act((w) => market(w, id, lot)) ? 'sfx.coin' : 'sfx.error')}
                     >
                       <span>{t('treasury.buy', { n: lot })}</span>
-                      <span className="font-mono text-xs font-normal text-[color:var(--paper-dim)]">
+                      <span className="font-mono text-[14px] font-normal text-[color:var(--paper-dim)]">
                         −{whole(buy)} {t('hud.coins').toLowerCase()}
                       </span>
                     </Act>
@@ -198,7 +213,7 @@ function Treasury({ world }: { world: World }) {
                       }
                     >
                       <span>{t('treasury.sell', { n: lot })}</span>
-                      <span className="font-mono text-xs font-normal text-[color:var(--paper-dim)]">
+                      <span className="font-mono text-[14px] font-normal text-[color:var(--paper-dim)]">
                         +{whole(sell)} {t('hud.coins').toLowerCase()}
                       </span>
                     </Act>
@@ -208,7 +223,7 @@ function Treasury({ world }: { world: World }) {
             })}
           </ul>
           {error ? (
-            <p role="alert" className="mt-2 text-sm text-[color:var(--bad)]">
+            <p role="alert" className="mt-2 text-[16px] text-[color:var(--bad)]">
               {t(`error.${error.id}`)}
             </p>
           ) : null}
@@ -216,7 +231,7 @@ function Treasury({ world }: { world: World }) {
         <section>
           <h2 className={cn(css.display, 'mb-3 text-2xl')}>{t('treasury.trend')}</h2>
           {world.history.length < 3 ? (
-            <p className="text-sm text-[color:var(--paper-dim)]">{t('treasury.trendWait')}</p>
+            <p className="text-[16px] text-[color:var(--paper-dim)]">{t('treasury.trendWait')}</p>
           ) : (
             <div className="grid gap-4 sm:grid-cols-2">
               <Trend
@@ -259,13 +274,13 @@ function Chronicle({ world }: { world: World }) {
                   aria-hidden
                   className="absolute -left-[4px] top-[15px] h-[7px] w-[7px] rotate-45 bg-[color:var(--brass)]"
                 />
-                <span className="mr-3 font-mono text-xs text-[color:var(--paper-faint)]">
+                <span className="mr-3 font-mono text-[14px] text-[color:var(--paper-faint)]">
                   {t('hud.year', { n: Math.floor(e.tick / 48) + 1 })}.{(e.tick % 48) + 1}
                 </span>
                 {e.cell !== undefined ? (
                   <button
                     type="button"
-                    className="text-left text-[15px] hover:text-[color:var(--lamp)]"
+                    className="text-left text-[17px] hover:text-[color:var(--lamp)]"
                     onClick={() => {
                       set({ page: null });
                       fly(e.cell!, 40);
@@ -274,7 +289,7 @@ function Chronicle({ world }: { world: World }) {
                     {tell(world, e)}
                   </button>
                 ) : (
-                  <span className="text-[15px]">{tell(world, e)}</span>
+                  <span className="text-[17px]">{tell(world, e)}</span>
                 )}
               </li>
             ))}
@@ -285,7 +300,7 @@ function Chronicle({ world }: { world: World }) {
         {Array.from({ length: Math.min(open, 7) }, (_, i) => (
           <blockquote key={i} className={cn(css.plate, 'p-5')}>
             <p className={css.caps}>{t('ruin.fragment', { n: i + 1 })}</p>
-            <p className={cn(css.display, 'mt-2 text-[17px] leading-relaxed')}>
+            <p className={cn(css.display, 'mt-2 text-[19px] leading-relaxed')}>
               {t(`fragment.${i + 1}`)}
             </p>
           </blockquote>

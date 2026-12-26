@@ -3,15 +3,16 @@
 // The title-screen menu: a short vertical list where every row says where
 // it leads. Rows are real links/buttons; arrow keys walk the list.
 
-import { ChevronRight, Loader2, type LucideIcon } from 'lucide-react';
+import { ChevronRight, Loader2, type Glyph } from '../../icons';
 import type { ReactNode } from 'react';
 
 import { Link } from '../../../i18n/navigation';
 import { cn } from '../../../lib/cn';
+import css from '../../ui/astrolabe.module.css';
 
 export type MenuItem = {
   id: string;
-  icon: LucideIcon;
+  icon: Glyph;
   label: string;
   hint: string;
   /** Small figure on the right (save count, trophy progress). */
@@ -20,10 +21,8 @@ export type MenuItem = {
 } & ({ href: string; onSelect?: undefined } | { href?: undefined; onSelect: () => void });
 
 const ROW = cn(
-  'group relative flex w-full items-center gap-3.5 rounded-xl px-3 py-2 text-left transition-colors',
-  'hover:bg-white/[0.06] focus-visible:bg-white/[0.06]',
-  'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
-  'disabled:cursor-progress',
+  css.way,
+  'group flex w-full items-center gap-3.5 px-3 py-1.5 text-left disabled:cursor-progress',
 );
 
 export function MainMenu({ items, label }: { items: readonly MenuItem[]; label: string }) {
@@ -76,26 +75,23 @@ function RowBody({ item }: { item: MenuItem }) {
   const Icon = item.busy ? Loader2 : item.icon;
   return (
     <>
-      {/* Gold rule that grows in on hover/focus: the "cursor" of the menu. */}
       <span
         aria-hidden
         className={cn(
-          'absolute inset-y-2 left-0 w-0.5 origin-center scale-y-0 rounded-full bg-accent transition-transform duration-200',
-          'group-hover:scale-y-100 group-focus-visible:scale-y-100 motion-reduce:transition-none',
-        )}
-      />
-      <span
-        aria-hidden
-        className={cn(
-          'grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-white/10 bg-white/[0.04] text-fg-muted transition-colors',
-          'group-hover:border-accent/40 group-hover:text-accent group-focus-visible:border-accent/40 group-focus-visible:text-accent',
+          css.seal,
+          'h-[42px] w-[42px] [@media(max-height:800px)]:h-9 [@media(max-height:800px)]:w-9',
         )}
       >
-        <Icon className={cn('h-4 w-4', item.busy && 'animate-spin')} />
+        <Icon className={cn('h-[22px] w-[22px]', item.busy && 'animate-spin')} strokeWidth={1.35} />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-[15px] font-semibold text-fg">{item.label}</span>
-        <span id={`menu-hint-${item.id}`} className="block truncate text-xs text-fg-faint [@media(max-height:800px)]:hidden">
+        <span className="block truncate font-display font-normal [font-size-adjust:none] text-[22px] leading-tight text-fg">
+          {item.label}
+        </span>
+        <span
+          id={`menu-hint-${item.id}`}
+          className="block truncate text-xs text-fg-faint [@media(max-height:800px)]:hidden"
+        >
           {item.hint}
         </span>
       </span>

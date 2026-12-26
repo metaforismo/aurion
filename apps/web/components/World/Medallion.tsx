@@ -6,7 +6,7 @@
 import { biomeAt, generatePlanet, type Planet } from '@aurion/engine/genesis';
 import { useEffect, useRef } from 'react';
 
-import css from './world.module.css';
+import css from '../ui/astrolabe.module.css';
 
 const PAINT: Record<string, [number, number, number]> = {
   ocean: [22, 66, 104],

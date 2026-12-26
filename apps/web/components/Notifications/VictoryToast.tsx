@@ -70,7 +70,7 @@ export function VictoryToast() {
       }}
       className={cn(
         'fixed bottom-4 right-4 z-50 w-80 max-w-[calc(100vw-2rem)]',
-        'rounded-xl border border-white/10 border-l-2 border-l-accent bg-bg',
+        'rounded-xl border border-accent/20 border-l-2 border-l-accent bg-bg',
       )}
     >
       <div className="flex items-start gap-3 px-4 py-3">
@@ -83,7 +83,7 @@ export function VictoryToast() {
           {'\u{1F3C6}'}
         </span>
         <div className="flex-1 min-w-0">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-accent">
+          <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-accent">
             {t('unlocked')}
           </p>
           <p className="text-sm font-semibold text-fg">{conditionName}</p>

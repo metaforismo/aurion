@@ -4,7 +4,7 @@
 // with everyone else, the wars under way, and the orders that move troops.
 // The nuclear arsenal sits last, set apart, for scenarios that have one.
 
-import { Shield, Swords } from 'lucide-react';
+import { Shield, Swords } from '../icons';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
 
@@ -14,14 +14,7 @@ import { Card, Chip, Meter, SectionTitle, Stat } from '../ui';
 
 import { CountryPicker, type PickerItem } from './diplomacy/CountryPicker';
 import { PanelLink, StanceChip, TargetHeader } from './diplomacy/parts';
-import {
-  cash,
-  combatPower,
-  knowsFigures,
-  stanceOf,
-  useWorld,
-  type World,
-} from './diplomacy/world';
+import { cash, combatPower, knowsFigures, stanceOf, useWorld, type World } from './diplomacy/world';
 import { DeployOrders, Deployments, Recruit } from './military/Deploy';
 import { Fronts } from './military/Fronts';
 import { NuclearArsenalSection } from './military/Nuclear';
@@ -53,7 +46,13 @@ export function MilitaryPanel({ onErrors }: { onErrors?: (errors: string[]) => v
         subtitle: (
           <span className="mt-1 block h-1 overflow-hidden rounded-full bg-white/10">
             <span
-              className={isPlayer ? 'block h-full rounded-full bg-accent' : stance === 'war' ? 'block h-full rounded-full bg-[#ff5d4d]' : 'block h-full rounded-full bg-white/50'}
+              className={
+                isPlayer
+                  ? 'block h-full rounded-full bg-accent'
+                  : stance === 'war'
+                    ? 'block h-full rounded-full bg-danger'
+                    : 'block h-full rounded-full bg-white/50'
+              }
               style={{ width: `${Math.max(2, (power / top) * 100)}%` }}
             />
           </span>
@@ -75,7 +74,9 @@ export function MilitaryPanel({ onErrors }: { onErrors?: (errors: string[]) => v
 
   const enemies = enemiesOf(w);
   const region =
-    picked && picked.forTarget === (w.target?.id ?? null) ? picked.region : (w.target?.regionId ?? null);
+    picked && picked.forTarget === (w.target?.id ?? null)
+      ? picked.region
+      : (w.target?.regionId ?? null);
 
   return (
     <div className="flex flex-col gap-4 p-4" data-testid="military-panel">
@@ -84,9 +85,12 @@ export function MilitaryPanel({ onErrors }: { onErrors?: (errors: string[]) => v
       <section aria-label={t('wars.title')} className="flex flex-col gap-2">
         <SectionTitle aside={enemies.length}>{t('wars.title')}</SectionTitle>
         {enemies.length === 0 ? (
-          <p className="rounded-xl border border-dashed border-white/15 px-3 py-3 text-[11px] leading-relaxed text-fg-faint">
-            <span className="font-medium text-fg-muted">{t('wars.emptyTitle')}.</span> {t('wars.empty')}{' '}
-            <PanelLink onClick={() => setSelectedPanel('diplomacy')}>{t('wars.toDiplomacy')}</PanelLink>
+          <p className="rounded-xl border border-dashed border-accent/20 px-3 py-3 text-[13px] leading-relaxed text-fg-faint">
+            <span className="font-medium text-fg-muted">{t('wars.emptyTitle')}.</span>{' '}
+            {t('wars.empty')}{' '}
+            <PanelLink onClick={() => setSelectedPanel('diplomacy')}>
+              {t('wars.toDiplomacy')}
+            </PanelLink>
           </p>
         ) : (
           <Fronts
@@ -120,7 +124,7 @@ export function MilitaryPanel({ onErrors }: { onErrors?: (errors: string[]) => v
           ]}
           limit={6}
         />
-        <p className="text-[11px] leading-snug text-fg-faint">{t('balance.hint')}</p>
+        <p className="text-[13px] leading-snug text-fg-faint">{t('balance.hint')}</p>
       </section>
 
       <DeployOrders
@@ -132,7 +136,9 @@ export function MilitaryPanel({ onErrors }: { onErrors?: (errors: string[]) => v
       <Deployments w={w} />
       <Recruit w={w} onErrors={onErrors} />
 
-      {w.player.nuclear ? <NuclearArsenalSection w={w} arsenal={w.player.nuclear} onErrors={onErrors} /> : null}
+      {w.player.nuclear ? (
+        <NuclearArsenalSection w={w} arsenal={w.player.nuclear} onErrors={onErrors} />
+      ) : null}
     </div>
   );
 }
@@ -152,8 +158,8 @@ function Forces({ w, enemies }: { w: World; enemies: number }) {
       aria-label={t('hero.label')}
       className={
         enemies > 0
-          ? 'rounded-xl border border-[#ff5d4d]/30 bg-gradient-to-br from-[#ff5d4d]/[0.10] via-transparent to-accent/[0.05] p-4'
-          : 'rounded-xl border border-accent/25 bg-gradient-to-br from-accent/[0.09] via-transparent to-[#5cc8ff]/[0.05] p-4'
+          ? 'rounded-xl border border-danger/30 bg-gradient-to-br from-danger/[0.10] via-transparent to-accent/[0.05] p-4'
+          : 'rounded-xl border border-accent/25 bg-gradient-to-br from-accent/[0.09] via-transparent to-info/[0.05] p-4'
       }
     >
       <div className="flex items-start justify-between gap-3">
@@ -161,7 +167,11 @@ function Forces({ w, enemies }: { w: World; enemies: number }) {
           size="lg"
           label={t('hero.garrison')}
           value={compactNumber(m.armySize, w.locale)}
-          hint={deployed > 0 ? t('hero.deployed', { n: compactNumber(deployed, w.locale) }) : t('hero.ready')}
+          hint={
+            deployed > 0
+              ? t('hero.deployed', { n: compactNumber(deployed, w.locale) })
+              : t('hero.ready')
+          }
         />
         {enemies > 0 ? (
           <Chip tone="danger" icon={Swords}>
@@ -182,13 +192,18 @@ function Forces({ w, enemies }: { w: World; enemies: number }) {
         valueLabel={percent(m.doctrineLevel, w.locale)}
       />
 
-      <dl className="mt-3 grid grid-cols-3 gap-2 border-t border-white/10 pt-3">
+      <dl className="mt-3 grid grid-cols-3 gap-2 border-t border-accent/20 pt-3">
         <Stat size="sm" label={t('hero.navy')} value={compactNumber(m.navy, w.locale)} />
         <Stat size="sm" label={t('hero.airforce')} value={compactNumber(m.airforce, w.locale)} />
-        <Stat size="sm" label={t('hero.rank')} value={t('hero.rankValue', { rank, total: ranked.length })} tone="accent" />
+        <Stat
+          size="sm"
+          label={t('hero.rank')}
+          value={t('hero.rankValue', { rank, total: ranked.length })}
+          tone="accent"
+        />
       </dl>
       {upkeep > 0 ? (
-        <p className="mt-2 text-[11px] leading-snug text-warning">
+        <p className="mt-2 text-[13px] leading-snug text-warning">
           {t('hero.upkeep', { cost: cash(upkeep, w.locale) })}
         </p>
       ) : null}
@@ -208,7 +223,11 @@ function Matchup({ w }: { w: World }) {
   const ratio = theirs > 0 ? mine / theirs : Infinity;
   const name = w.nameOf(target.id);
   const verdict =
-    ratio >= 1.5 ? t('matchup.stronger', { name }) : ratio <= 0.67 ? t('matchup.weaker', { name }) : t('matchup.even', { name });
+    ratio >= 1.5
+      ? t('matchup.stronger', { name })
+      : ratio <= 0.67
+        ? t('matchup.weaker', { name })
+        : t('matchup.even', { name });
 
   return (
     <Card data-testid="military-matchup" className="flex flex-col gap-2.5">
@@ -220,18 +239,29 @@ function Matchup({ w }: { w: World }) {
         onClear={() => w.selectTarget(null)}
       />
       <div>
-        <div className="flex h-2 overflow-hidden rounded-full bg-white/10" role="img" aria-label={verdict}>
-          <span className="h-full bg-accent transition-[width] duration-500" style={{ width: `${share * 100}%` }} />
+        <div
+          className="flex h-2 overflow-hidden rounded-full bg-white/10"
+          role="img"
+          aria-label={verdict}
+        >
+          <span
+            className="h-full bg-accent transition-[width] duration-500"
+            style={{ width: `${share * 100}%` }}
+          />
           <span className="h-full flex-1 bg-white/40" />
         </div>
         <div className="mt-1 flex justify-between font-mono text-[11px]">
-          <span className="text-accent">{t('matchup.you', { n: compactNumber(mine, w.locale) })}</span>
+          <span className="text-accent">
+            {t('matchup.you', { n: compactNumber(mine, w.locale) })}
+          </span>
           <span className="text-fg-muted">
-            {t('matchup.them', { n: exact ? compactNumber(theirs, w.locale) : approx(theirs, w.locale) })}
+            {t('matchup.them', {
+              n: exact ? compactNumber(theirs, w.locale) : approx(theirs, w.locale),
+            })}
           </span>
         </div>
       </div>
-      <p className="text-[11px] leading-snug text-fg-muted">
+      <p className="text-[13px] leading-snug text-fg-muted">
         {verdict}
         {exact ? '' : ` ${t('matchup.estimate')}`}
       </p>

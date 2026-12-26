@@ -4,7 +4,7 @@
 // dropdown: each row already shows the fact that matters for the panel it
 // sits in (attitude, strength, intel), so choosing is also reading.
 
-import { Search } from 'lucide-react';
+import { Search } from '../../icons';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState, type ReactNode } from 'react';
 
@@ -73,7 +73,8 @@ export function CountryPicker({
       const av = a.sort[sortId];
       const bv = b.sort[sortId];
       if (typeof av === 'number' && typeof bv === 'number' && av !== bv) return bv - av;
-      if (typeof av === 'string' && typeof bv === 'string' && av !== bv) return av.localeCompare(bv);
+      if (typeof av === 'string' && typeof bv === 'string' && av !== bv)
+        return av.localeCompare(bv);
       return a.name.localeCompare(b.name);
     });
   }, [items, query, sortId, filterId]);
@@ -90,7 +91,10 @@ export function CountryPicker({
   return (
     <div className="flex flex-col gap-2">
       <div className="relative">
-        <Search aria-hidden className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-fg-faint" />
+        <Search
+          aria-hidden
+          className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-fg-faint"
+        />
         <TextInput
           type="search"
           value={query}
@@ -108,7 +112,10 @@ export function CountryPicker({
             label={t('filterLabel')}
             value={filterId}
             onChange={setFilterId}
-            options={[{ value: 'all', label: t('all') }, ...filters.map((f) => ({ value: f.id, label: f.label }))]}
+            options={[
+              { value: 'all', label: t('all') },
+              ...filters.map((f) => ({ value: f.id, label: f.label })),
+            ]}
             className="flex-1"
           />
         ) : null}
@@ -124,7 +131,7 @@ export function CountryPicker({
         ) : null}
       </div>
       {rows.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-white/15 px-3 py-4 text-center text-xs text-fg-faint">
+        <p className="rounded-xl border border-dashed border-accent/20 px-3 py-4 text-center text-xs text-fg-faint">
           {t('noMatch')}
         </p>
       ) : (
@@ -146,7 +153,12 @@ export function CountryPicker({
         </ul>
       )}
       {limit !== undefined && query.trim() === '' && visible.length > limit ? (
-        <Button size="sm" variant="ghost" onClick={() => setExpanded((v) => !v)} aria-expanded={expanded}>
+        <Button
+          size="sm"
+          variant="ghost"
+          onClick={() => setExpanded((v) => !v)}
+          aria-expanded={expanded}
+        >
           {expanded ? t('showLess') : t('showAll', { n: visible.length })}
         </Button>
       ) : null}

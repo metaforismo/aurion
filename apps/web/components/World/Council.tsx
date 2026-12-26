@@ -23,7 +23,7 @@ import { cn } from '../../lib/cn';
 import { useWorld } from '../../lib/world/store';
 import { useSfx } from '../Audio';
 import { Act, Bar } from './kit';
-import css from './world.module.css';
+import css from '../ui/astrolabe.module.css';
 
 export const VOICE_COLOR: Record<Voice, string> = {
   hearth: '#d95926',
@@ -100,7 +100,7 @@ export function Council({ world }: { world: World }) {
               {support ? `${Math.round(support.total * 100)}%` : `${world.laws.length}/${slots}`}
             </text>
           </svg>
-          <p className="text-center text-sm text-[color:var(--paper-dim)]">
+          <p className="text-center text-[16px] text-[color:var(--paper-dim)]">
             {support
               ? t(`law.${hot!}.name`)
               : t('council.slots', { used: world.laws.length, total: slots })}
@@ -113,11 +113,11 @@ export function Council({ world }: { world: World }) {
               className={cn(css.card, 'flex flex-col p-3.5')}
               style={{ borderTopColor: VOICE_COLOR[v], borderTopWidth: 2 }}
             >
-              <p className={cn(css.display, 'text-lg')}>{t(`council.voice.${v}`)}</p>
-              <p className="mt-0.5 flex-1 text-[13px] leading-snug text-[color:var(--paper-dim)]">
+              <p className={cn(css.display, 'text-[20px]')}>{t(`council.voice.${v}`)}</p>
+              <p className="mt-0.5 flex-1 text-[15px] leading-snug text-[color:var(--paper-dim)]">
                 {t(`council.who.${v}`)}
               </p>
-              <p className="mb-1.5 mt-2 flex justify-between text-xs text-[color:var(--paper-dim)]">
+              <p className="mb-1.5 mt-2 flex justify-between text-[14px] text-[color:var(--paper-dim)]">
                 <span>{t('council.seats', { n: Math.round(vs[v].weight * 100) })}</span>
                 <span>
                   {t('hud.morale')} {Math.round(vs[v].mood * 100)}%
@@ -125,7 +125,7 @@ export function Council({ world }: { world: World }) {
               </p>
               <Bar value={vs[v].mood} />
               <Act
-                className="mt-2.5 !min-h-9 !text-[13px]"
+                className="mt-2.5 !min-h-9 !text-[15px]"
                 disabled={n.coins < FAVOUR_PRICE || (world.favour[v] ?? 0) >= 0.3}
                 onClick={() => sfx(act((w) => court(w, v)) ? 'sfx.coin' : 'sfx.error')}
               >
@@ -160,12 +160,12 @@ export function Council({ world }: { world: World }) {
                   <h2 className={cn(css.display, 'text-xl')}>
                     {t(`law.${law.id}.name`)}
                     {on ? (
-                      <span className="ml-2 align-middle font-sans text-xs font-semibold text-[color:var(--lamp)]">
+                      <span className="ml-2 align-middle font-sans text-[14px] font-bold text-[color:var(--lamp)]">
                         {t('council.inForce')}
                       </span>
                     ) : null}
                   </h2>
-                  <p className="text-sm text-[color:var(--paper-dim)]">
+                  <p className="text-[16px] text-[color:var(--paper-dim)]">
                     {t(`law.${law.id}.what`)}
                     {law.cost > 0
                       ? ` · ${t('council.cost', { n: Math.round(law.cost * n.flow.pop * 10) / 10 })}`
@@ -175,7 +175,7 @@ export function Council({ world }: { world: World }) {
                 <div className="flex items-center gap-4 sm:w-[300px]">
                   {!on ? (
                     <div className="flex-1">
-                      <p className="mb-1 text-[13px]">
+                      <p className="mb-1 text-[15px]">
                         {t('council.support', { n: Math.round(s.total * 100) })}
                       </p>
                       <div className="relative">
@@ -214,7 +214,7 @@ export function Council({ world }: { world: World }) {
                   </Act>
                 </div>
                 {wait > 0 && !on ? (
-                  <p className="text-xs text-[color:var(--paper-dim)] sm:hidden">
+                  <p className="text-[14px] text-[color:var(--paper-dim)] sm:hidden">
                     {t('council.wait', { n: wait })}
                   </p>
                 ) : null}
@@ -223,7 +223,7 @@ export function Council({ world }: { world: World }) {
           })}
         </ul>
         {error ? (
-          <p role="alert" className="mt-3 text-sm text-[color:var(--bad)]">
+          <p role="alert" className="mt-3 text-[16px] text-[color:var(--bad)]">
             {t(`error.${error.id}`)}
           </p>
         ) : null}

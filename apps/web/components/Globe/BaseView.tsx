@@ -3,7 +3,7 @@
 // Down on the surface: the colony in 3D. Drag to look around, scroll or
 // pinch to go from the whole base down to the people walking through it.
 
-import { ArrowUp, ChevronDown, ChevronUp, Crosshair, Minus, Moon, Plus, Sun } from 'lucide-react';
+import { ArrowUp, ChevronDown, ChevronUp, Crosshair, Minus, Moon, Plus, Sun } from '../icons';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
@@ -218,7 +218,9 @@ export default function BaseView({ body, onLeave }: { body: BaseBody; onLeave: (
 
       <div className="glass-panel absolute bottom-[9.25rem] left-4 z-10 w-[min(30rem,calc(100%-5.5rem))] rounded-2xl px-4 py-3 lg:bottom-20 lg:left-[var(--stage-center,50%)] lg:-translate-x-1/2">
         <div className="flex items-center justify-between gap-2">
-          <h3 className="text-sm font-semibold text-fg">{t(`label.${body}`)}</h3>
+          <h3 className="font-display font-normal [font-size-adjust:none] text-[19px] leading-tight text-fg">
+            {t(`label.${body}`)}
+          </h3>
           <button
             type="button"
             onClick={() => setCaptionOpen((v) => !v)}
@@ -237,7 +239,7 @@ export default function BaseView({ body, onLeave }: { body: BaseBody; onLeave: (
         </div>
         <div hidden={!captionOpen}>
           <ul
-            className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-fg-muted"
+            className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-[13px] text-fg-muted"
             data-testid="base-counts"
           >
             {counts.map(({ kind, n }) => (
@@ -259,10 +261,10 @@ export default function BaseView({ body, onLeave }: { body: BaseBody; onLeave: (
                       type="button"
                       onClick={() => rendererRef.current?.focusWork(w.id)}
                       className={cn(
-                        'whitespace-nowrap rounded-full border px-2 py-0.5 text-[11px] transition-colors',
+                        'whitespace-nowrap rounded-full border px-2 py-0.5 text-[13px] transition-colors',
                         w.building !== null
                           ? 'border-accent/50 bg-accent/10 text-fg hover:bg-accent/20'
-                          : 'border-white/10 bg-white/[0.04] text-fg-muted hover:text-fg',
+                          : 'border-accent/20 bg-white/[0.04] text-fg-muted hover:text-fg',
                       )}
                     >
                       {t(`name.work_${w.id}`)}{' '}
@@ -280,7 +282,7 @@ export default function BaseView({ body, onLeave }: { body: BaseBody; onLeave: (
               })}
             </ul>
           ) : null}
-          <p className="mt-1.5 text-[11px] leading-snug text-fg-faint">
+          <p className="mt-1.5 text-[13px] leading-snug text-fg-faint">
             {ready ? t(body === 'earth' ? 'hintEarth' : 'hint') : t('loading')}
           </p>
         </div>

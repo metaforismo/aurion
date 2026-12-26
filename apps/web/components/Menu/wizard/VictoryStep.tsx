@@ -12,8 +12,8 @@ import {
   Rocket,
   Sword,
   Target,
-  type LucideIcon,
-} from 'lucide-react';
+  type Glyph,
+} from '../../icons';
 import { useTranslations } from 'next-intl';
 
 import { Chip } from '../../ui';
@@ -23,7 +23,7 @@ import { victoryTarget, type VictoryTarget } from './insight';
 import { OptionCard, RadioCards } from './OptionCard';
 import { RECOMMENDED_VICTORY, type StepProps } from './plan';
 
-export const VICTORY_ICON: Record<VictoryConditionId, LucideIcon> = {
+export const VICTORY_ICON: Record<VictoryConditionId, Glyph> = {
   economic: Coins,
   military: Sword,
   scientific: Microscope,

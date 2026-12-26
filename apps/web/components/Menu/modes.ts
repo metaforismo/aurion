@@ -2,20 +2,13 @@
 // internal; menus use the player-facing names under the `modes` namespace.
 
 import { KARDASHEV_START, type GameMode, type VictoryConditionId } from '@aurion/engine';
-import {
-  BookOpen,
-  Crown,
-  Flag,
-  Infinity as InfinityIcon,
-  Rocket,
-  type LucideIcon,
-} from 'lucide-react';
+import { BookOpen, Crown, Flag, InfinityIcon, Rocket, type Glyph } from '../icons';
 
 export type ModeMeta = {
   id: GameMode;
   /** Key under the `modes` i18n namespace. */
   key: 'odyssey' | 'campaign' | 'spaceRace' | 'throne' | 'chronicles';
-  icon: LucideIcon;
+  icon: Glyph;
   /** Only Campaign lets the player choose how the game is won. */
   choosesVictory: boolean;
   /**

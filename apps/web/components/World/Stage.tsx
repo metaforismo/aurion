@@ -12,7 +12,7 @@ import { lensData } from '../../lib/world/lens';
 import { NATION_COLORS } from '../../lib/world/settle';
 import { useWorld } from '../../lib/world/store';
 import { WorldRenderer } from '../../lib/world/world-renderer';
-import css from './world.module.css';
+import css from '../ui/astrolabe.module.css';
 
 const MOVES = new Set([
   'KeyW',
@@ -199,7 +199,7 @@ export default function Stage({
       if (el.dataset.text !== text + color) {
         el.dataset.text = text + color;
         el.textContent = text;
-        el.style.fontSize = big ? '19px' : '14px';
+        el.style.fontSize = big ? '21px' : '16px';
         el.style.color = caps ? color : '#fbf4e4';
         el.style.borderBottom = `2px solid ${color}`;
       }

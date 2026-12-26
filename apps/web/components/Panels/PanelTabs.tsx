@@ -26,8 +26,8 @@ import {
   Shield,
   UserSearch,
   X,
-  type LucideIcon,
-} from 'lucide-react';
+  type Glyph,
+} from '../icons';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { cn } from '../../lib/cn';
@@ -48,7 +48,7 @@ import { ResearchPanel } from './ResearchPanel';
 import { SpiesPanel } from './SpiesPanel';
 import { UNPanel } from './UNPanel';
 
-const PANEL_ICONS: Record<PanelId, LucideIcon> = {
+const PANEL_ICONS: Record<PanelId, Glyph> = {
   economy: Coins,
   research: FlaskConical,
   military: Shield,
@@ -109,9 +109,7 @@ export function PanelTabs({ className, onErrors }: PanelTabsProps) {
   const panelOpen = useGameStore((s: GameStoreState) => s.panelOpen);
   const setPanelOpen = useGameStore((s: GameStoreState) => s.setPanelOpen);
   const selectedPanel = useGameStore((s: GameStoreState) => s.selectedPanel);
-  const setSelectedPanel = useGameStore(
-    (s: GameStoreState) => s.setSelectedPanel,
-  );
+  const setSelectedPanel = useGameStore((s: GameStoreState) => s.setSelectedPanel);
 
   // Pull the slices needed to compute badges. We subscribe to whole objects
   // here (rather than the derived booleans) because Zustand selectors must
@@ -181,7 +179,10 @@ export function PanelTabs({ className, onErrors }: PanelTabsProps) {
 
   return (
     <aside
-      className={cn('pointer-events-none flex min-h-0 flex-col gap-2 lg:h-full lg:flex-row lg:items-start', className)}
+      className={cn(
+        'pointer-events-none flex min-h-0 flex-col gap-2 lg:h-full lg:flex-row lg:items-start',
+        className,
+      )}
       aria-label={tRail('label')}
       data-stage-inset="left"
     >
@@ -192,59 +193,69 @@ export function PanelTabs({ className, onErrors }: PanelTabsProps) {
         role="tablist"
         aria-orientation="vertical"
         aria-label={tRail('tablistLabel')}
-        className="glass-panel pointer-events-auto flex shrink-0 flex-row gap-1 self-start overflow-x-auto rounded-2xl p-1.5 lg:flex-col lg:overflow-visible"
+        className="glass-panel pointer-events-auto max-w-full shrink-0 self-start rounded-2xl"
       >
-        {PANEL_IDS.map((id, index) => {
-          const Icon = PANEL_ICONS[id];
-          const active = id === selectedPanel && panelOpen;
-          const shortcut = index + 1;
-          const badge = badges[id];
-          return (
-            <button
-              key={id}
-              type="button"
-              role="tab"
-              aria-selected={active}
-              aria-controls={`panel-${id}`}
-              aria-keyshortcuts={`${shortcut}`}
-              id={`tab-${id}`}
-              onClick={() => {
-                if (active) setPanelOpen(false);
-                else setSelectedPanel(id);
-              }}
-              title={
-                badge
-                  ? `${t(id)} · ${badge.ariaLabel}`
-                  : `${t(id)} · ${tRail('shortcutHint', { key: shortcut })}`
-              }
-              className={cn(
-                'group relative flex h-[52px] w-[60px] shrink-0 flex-col items-center justify-center gap-1 rounded-xl text-[10px] font-medium leading-none transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent',
-                active
-                  ? 'bg-accent/15 text-accent'
-                  : 'text-fg-muted hover:bg-white/[0.07] hover:text-fg',
-                id === 'cosmos' && !active && 'text-[#8ad8ff] hover:text-[#b5e6ff]',
-              )}
-            >
-              <span className="relative inline-flex">
-                <Icon aria-hidden className="h-[18px] w-[18px]" />
-                {badge ? (
+        <div
+          role="presentation"
+          className="flex gap-1 overflow-x-auto p-1.5 [scrollbar-width:none] lg:flex-col lg:overflow-visible"
+        >
+          {PANEL_IDS.map((id, index) => {
+            const Icon = PANEL_ICONS[id];
+            const active = id === selectedPanel && panelOpen;
+            const shortcut = index + 1;
+            const badge = badges[id];
+            return (
+              <button
+                key={id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                aria-controls={`panel-${id}`}
+                aria-keyshortcuts={`${shortcut}`}
+                id={`tab-${id}`}
+                onClick={() => {
+                  if (active) setPanelOpen(false);
+                  else setSelectedPanel(id);
+                }}
+                title={
+                  badge
+                    ? `${t(id)} · ${badge.ariaLabel}`
+                    : `${t(id)} · ${tRail('shortcutHint', { key: shortcut })}`
+                }
+                className={cn(
+                  'group relative flex h-[56px] w-[66px] shrink-0 flex-col items-center justify-center gap-1 rounded-xl text-[12px] font-medium leading-none transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent',
+                  active
+                    ? 'bg-[linear-gradient(180deg,rgba(255,217,143,0.3),rgba(230,189,114,0.12))] text-accent-strong'
+                    : 'text-fg-muted hover:bg-accent/10 hover:text-accent-strong',
+                  id === 'cosmos' && !active && 'text-info hover:text-[#b5e6ff]',
+                )}
+              >
+                <span className="relative inline-flex">
+                  <Icon aria-hidden className="h-6 w-6" />
+                  {badge ? (
+                    <span
+                      aria-hidden
+                      className="absolute -right-1.5 -top-1 h-2 w-2 rounded-full ring-2 ring-black/70"
+                      style={{ backgroundColor: BADGE_COLOR[badge.tone] }}
+                    />
+                  ) : null}
+                </span>
+                <span aria-hidden className="max-w-full truncate px-0.5">
+                  {tShort(id)}
+                </span>
+                <span className="sr-only">{t(id)}</span>
+                {/* The dot is decorative; the reason is read after the name. */}
+                {badge ? <span className="sr-only"> — {badge.ariaLabel}</span> : null}
+                {active ? (
                   <span
                     aria-hidden
-                    className="absolute -right-1.5 -top-1 h-2 w-2 rounded-full ring-2 ring-black/70"
-                    style={{ backgroundColor: BADGE_COLOR[badge.tone] }}
+                    className="absolute inset-y-2 left-0 hidden w-0.5 rounded-full bg-accent lg:block"
                   />
                 ) : null}
-              </span>
-              <span aria-hidden className="max-w-full truncate px-0.5">{tShort(id)}</span>
-              <span className="sr-only">{t(id)}</span>
-              {/* The dot is decorative; the reason is read after the name. */}
-              {badge ? <span className="sr-only"> — {badge.ariaLabel}</span> : null}
-              {active ? (
-                <span aria-hidden className="absolute inset-y-2 left-0 hidden w-0.5 rounded-full bg-accent lg:block" />
-              ) : null}
-            </button>
-          );
-        })}
+              </button>
+            );
+          })}
+        </div>
       </nav>
 
       {panelOpen ? (
@@ -252,11 +263,13 @@ export function PanelTabs({ className, onErrors }: PanelTabsProps) {
           className="glass-panel pointer-events-auto flex max-h-full min-h-0 w-full flex-col overflow-hidden rounded-2xl lg:w-[23.5rem]"
           style={{ animation: 'drawer-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1) both' }}
         >
-          <header className="flex items-start gap-3 border-b border-white/10 px-4 py-3">
+          <header className="flex items-start gap-3 border-b border-accent/20 px-4 py-3">
             <div className="min-w-0 flex-1">
-              <h2 className="text-[15px] font-semibold leading-tight text-fg">{t(selectedPanel)}</h2>
+              <h2 className="font-display font-normal [font-size-adjust:none] text-[24px] leading-tight text-fg">
+                {t(selectedPanel)}
+              </h2>
               {/* One-line system explainer — answers "what is this for?". */}
-              <p className="mt-0.5 text-[11px] leading-snug text-fg-faint">{tIntro(selectedPanel)}</p>
+              <p className="mt-1 text-[13px] leading-snug text-fg-muted">{tIntro(selectedPanel)}</p>
             </div>
             <button
               type="button"
@@ -278,7 +291,7 @@ export function PanelTabs({ className, onErrors }: PanelTabsProps) {
             {inlineErrors.length > 0 ? (
               <ul
                 role="alert"
-                className="m-3 flex flex-col gap-1 rounded-md border-l-2 border-danger bg-danger/10 px-3 py-2 text-[11px] text-danger"
+                className="m-3 flex flex-col gap-1 rounded-md border-l-2 border-danger bg-danger/10 px-3 py-2 text-[13px] text-danger"
               >
                 {inlineErrors.map((err, i) => (
                   <li key={`${err}-${i}`}>{err}</li>
@@ -298,7 +311,6 @@ export function PanelTabs({ className, onErrors }: PanelTabsProps) {
     </aside>
   );
 }
-
 
 // ---------------------------------------------------------------------------
 // Badge derivation. Pure function over the slices we subscribe to above so
@@ -336,9 +348,7 @@ function computeBadges(args: {
   const completedSet = new Set(player.science.completedTechs);
   const techs = scenario?.techTree ?? [];
   const hasAvailable = techs.some(
-    (tech) =>
-      !completedSet.has(tech.id) &&
-      tech.prereqs.every((p) => completedSet.has(p)),
+    (tech) => !completedSet.has(tech.id) && tech.prereqs.every((p) => completedSet.has(p)),
   );
   if (activeResearch === null && hasAvailable) {
     out.research = {

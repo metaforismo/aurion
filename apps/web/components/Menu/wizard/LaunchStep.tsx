@@ -3,7 +3,7 @@
 // Last step — the whole expedition on one page before committing: what
 // you're setting out to do, how it can end, and under which rules.
 
-import { Clock, Gauge, Pencil, Skull, Trophy, type LucideIcon } from 'lucide-react';
+import { Clock, Gauge, Pencil, Skull, Trophy, type Glyph } from '../../icons';
 import { useTranslations } from 'next-intl';
 import { useId, type ReactNode } from 'react';
 
@@ -97,7 +97,7 @@ export function LaunchStep({
 
         <Brief
           icon={Skull}
-          tone="text-[#ff8a7d]"
+          tone="text-danger"
           title={t('modeField.lose')}
           edit={() => onJump('mode')}
         >
@@ -132,7 +132,7 @@ export function LaunchStep({
           <span className="mt-3 block">
             <label
               htmlFor={nameId}
-              className="mb-1 block text-[10px] font-semibold uppercase tracking-[0.14em] text-fg-faint"
+              className="mb-1 block text-[12px] font-semibold uppercase tracking-[0.14em] text-fg-faint"
             >
               {t('launch.saveName')}
             </label>
@@ -145,7 +145,7 @@ export function LaunchStep({
               }
               onChange={(e) => update('launch', (prev) => ({ ...prev, saveName: e.target.value }))}
             />
-            <span className="mt-1 block text-[11px] text-fg-faint">
+            <span className="mt-1 block text-[13px] text-fg-faint">
               {ironMan ? t('launch.saveNameIron') : t('launch.saveNameHint')}
             </span>
           </span>
@@ -162,7 +162,7 @@ function Brief({
   edit,
   children,
 }: {
-  icon: LucideIcon;
+  icon: Glyph;
   tone: string;
   title: string;
   /** Jump back to the step that owns this part of the plan. */
@@ -174,14 +174,14 @@ function Brief({
     <Card className="p-4">
       <div className="mb-2 flex items-center gap-2">
         <Icon aria-hidden className={`h-4 w-4 ${tone}`} />
-        <h3 className="flex-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-fg-muted">
+        <h3 className="flex-1 text-[13px] font-semibold uppercase tracking-[0.16em] text-fg-muted">
           {title}
         </h3>
         {edit ? (
           <button
             type="button"
             onClick={edit}
-            className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] text-fg-faint transition-colors hover:bg-white/[0.07] hover:text-fg focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+            className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[13px] text-fg-faint transition-colors hover:bg-white/[0.07] hover:text-fg focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
           >
             <Pencil aria-hidden className="h-3 w-3" />
             {t('launch.change')}

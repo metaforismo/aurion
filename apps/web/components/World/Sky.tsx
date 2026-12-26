@@ -4,14 +4,14 @@
 // planet, drawn as far as they have been built.
 
 import { ORBIT, launch, launchIssue, type World } from '@aurion/engine/genesis';
-import { Check, Rocket } from './icons';
+import { Check, Rocket } from '../icons';
 import { useTranslations } from 'next-intl';
 
 import { cn } from '../../lib/cn';
 import { useWorld } from '../../lib/world/store';
 import { useSfx } from '../Audio';
 import { Act } from './kit';
-import css from './world.module.css';
+import css from '../ui/astrolabe.module.css';
 
 const RADII = [92, 122, 152, 184, 220];
 
@@ -112,7 +112,7 @@ export function Sky({ world }: { world: World }) {
               >
                 <div className="flex items-baseline justify-between gap-3">
                   <h2 className={cn(css.display, 'text-xl')}>{t(`sky.${o.id}.name`)}</h2>
-                  <span className="shrink-0 text-xs text-[color:var(--paper-dim)]">
+                  <span className="shrink-0 text-[14px] text-[color:var(--paper-dim)]">
                     {done ? (
                       <span className="inline-flex items-center gap-1 text-[color:var(--good)]">
                         <Check aria-hidden className="h-3.5 w-3.5" />
@@ -125,12 +125,12 @@ export function Sky({ world }: { world: World }) {
                     )}
                   </span>
                 </div>
-                <p className="mt-0.5 text-sm text-[color:var(--paper-dim)]">
+                <p className="mt-0.5 text-[16px] text-[color:var(--paper-dim)]">
                   {t(`sky.${o.id}.what`)}
                 </p>
                 {now ? (
                   <>
-                    <p className="mt-3 text-[13px]">
+                    <p className="mt-3 text-[15px]">
                       {t('sky.each', { coins: o.coins, materials: o.materials, goods: o.goods })}
                     </p>
                     <Act
@@ -159,7 +159,7 @@ export function Sky({ world }: { world: World }) {
           })}
         </ol>
         {stage >= ORBIT.length ? (
-          <p className={cn(css.display, 'mt-4 text-lg text-[color:var(--lamp)]')}>
+          <p className={cn(css.display, 'mt-4 text-[20px] text-[color:var(--lamp)]')}>
             {t('sky.allDone')}
           </p>
         ) : null}

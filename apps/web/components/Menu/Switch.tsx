@@ -21,8 +21,7 @@ export function Switch({
   tone?: 'accent' | 'danger';
   testId?: string;
 }) {
-  const on =
-    tone === 'danger' ? 'border-[#ff5d4d]/60 bg-[#ff5d4d]/40' : 'border-accent/60 bg-accent/40';
+  const on = tone === 'danger' ? 'border-danger/60 bg-danger/40' : 'border-accent/60 bg-accent/40';
   return (
     <button
       type="button"

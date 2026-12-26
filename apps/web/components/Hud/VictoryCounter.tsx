@@ -29,7 +29,7 @@
 
 'use client';
 
-import { Trophy } from 'lucide-react';
+import { Trophy } from '../icons';
 import { useTranslations } from 'next-intl';
 import { useEffect, useId, useRef, useState } from 'react';
 import type { VictoryConditionDef, VictoryConditionId } from '@aurion/engine';
@@ -58,9 +58,7 @@ export function VictoryCounter() {
   // in the scenario side-car bundle, not in the global UI messages. We load
   // the side-car here so the popover can resolve them; the hook returns the
   // raw key on miss, which we degrade further to a sensible fallback below.
-  const scenarioId = useGameStore(
-    (s) => (s.scenario?.id ?? null) as ScenarioId | null,
-  );
+  const scenarioId = useGameStore((s) => (s.scenario?.id ?? null) as ScenarioId | null);
   const { t: tScenario } = useScenarioMessages(scenarioId);
 
   // Close on outside click while open.
@@ -99,8 +97,7 @@ export function VictoryCounter() {
   // reading in Eternal mode. We hide it when there's no condition to
   // measure (`total === 0`) so the chip never grows a rule under "0/0".
   const showProgress = total > 0;
-  const progressPct =
-    total > 0 ? Math.min(100, Math.max(0, (count / total) * 100)) : 0;
+  const progressPct = total > 0 ? Math.min(100, Math.max(0, (count / total) * 100)) : 0;
 
   return (
     <div ref={containerRef} className="relative flex items-center gap-2">
@@ -150,11 +147,7 @@ export function VictoryCounter() {
         </span>
       ) : null}
       {open && !popoverDisabled ? (
-        <VictoryPopover
-          conditions={conditionList}
-          unlocked={unlockedList}
-          tScenario={tScenario}
-        />
+        <VictoryPopover conditions={conditionList} unlocked={unlockedList} tScenario={tScenario} />
       ) : null}
     </div>
   );
@@ -172,11 +165,7 @@ type VictoryPopoverProps = {
   tScenario: (key: string | undefined | null) => string;
 };
 
-function VictoryPopover({
-  conditions,
-  unlocked,
-  tScenario,
-}: VictoryPopoverProps) {
+function VictoryPopover({ conditions, unlocked, tScenario }: VictoryPopoverProps) {
   const t = useTranslations('hud.victory');
   // We also keep the root translator as a fallback — generic victory keys
   // (`victory.economic.name`) are shipped in the global UI bundle and only
@@ -195,7 +184,7 @@ function VictoryPopover({
     >
       <h3
         id={titleId}
-        className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-fg-muted"
+        className="mb-2 text-[13px] font-semibold uppercase tracking-wider text-fg-muted"
       >
         {t('popoverTitle')}
       </h3>
@@ -214,7 +203,7 @@ function VictoryPopover({
                 'flex items-center justify-between gap-2 rounded-xl border px-2 py-1.5 text-xs',
                 isUnlocked
                   ? 'border-accent/40 bg-accent/10 text-fg'
-                  : 'border-white/10 bg-white/[0.04] text-fg-muted',
+                  : 'border-accent/20 bg-white/[0.04] text-fg-muted',
               )}
             >
               <span className="truncate">{label}</span>

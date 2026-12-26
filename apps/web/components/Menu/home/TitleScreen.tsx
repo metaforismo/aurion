@@ -4,7 +4,7 @@
 // a first visit, the one obvious way in) and the main menu.
 
 import { BUILTIN_ACHIEVEMENTS } from '@aurion/engine';
-import { BookOpen, Compass, FolderOpen, Settings, Trophy, Zap } from 'lucide-react';
+import { BookOpen, Compass, FolderOpen, Settings, Trophy, Zap } from '../../icons';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 
@@ -176,7 +176,7 @@ export function TitleScreen() {
             <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.28em] text-accent">
               {tApp('tagline')}
             </p>
-            <h1 className="mt-2 text-6xl font-bold leading-none tracking-tight text-fg sm:text-[clamp(3.5rem,8.5vh,4.5rem)]">
+            <h1 className="mt-2 font-display font-normal [font-size-adjust:none] text-6xl leading-none text-fg sm:text-[clamp(3.75rem,9vh,5rem)]">
               {t('title')}
             </h1>
             <p className="mt-2.5 max-w-sm text-pretty text-[15px] leading-relaxed text-fg-muted">
@@ -191,7 +191,7 @@ export function TitleScreen() {
               className="p-4 sm:p-5"
               style={{ animation: 'rise-in 420ms 60ms cubic-bezier(0, 0, 0.2, 1) both' }}
             >
-              <h2 className="text-[11px] font-semibold uppercase tracking-[0.2em] text-accent">
+              <h2 className="text-[13px] font-semibold uppercase tracking-[0.2em] text-accent">
                 {t('firstVisit.eyebrow')}
               </h2>
               <p
@@ -245,7 +245,7 @@ export function TitleScreen() {
             {error && !browserOpen ? (
               <p
                 role="alert"
-                className="rounded-lg border border-[#ff5d4d]/35 bg-[#ff5d4d]/[0.08] px-3 py-2 text-sm text-[#ffb0a6]"
+                className="rounded-lg border border-danger/35 bg-danger/[0.08] px-3 py-2 text-sm text-[#ffb0a6]"
               >
                 {error}
               </p>
@@ -277,7 +277,7 @@ export function TitleScreen() {
               />
               <span
                 className={
-                  stage === 0 ? 'text-[11px] font-medium text-fg' : 'text-[11px] text-fg-muted'
+                  stage === 0 ? 'text-[13px] font-medium text-fg' : 'text-[13px] text-fg-muted'
                 }
               >
                 {tCosmos(`stages.${stage}.name`)}

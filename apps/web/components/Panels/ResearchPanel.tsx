@@ -5,7 +5,7 @@
 // at a time. The engine researches a single technology at a time and keeps
 // no queue, so the panel says so and always names a sensible next pick.
 
-import { ArrowRight, FlaskConical, Sparkles, Trophy } from 'lucide-react';
+import { ArrowRight, FlaskConical, Sparkles, Trophy } from '../icons';
 import { useFormatter, useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
 import { policyModifiers, type TechBranch, type TechId } from '@aurion/engine';
@@ -17,7 +17,14 @@ import { Button, Card, Chip, EmptyState, Meter, SectionTitle, Segmented } from '
 import { useEngineAction } from './economy/useEngineAction';
 import { SpaceBrief } from './research/SpaceBrief';
 import { TechRow } from './research/TechRow';
-import { BRANCHES, buildTree, recommendNext, spaceGates, weeksFor, type TechNode } from './research/model';
+import {
+  BRANCHES,
+  buildTree,
+  recommendNext,
+  spaceGates,
+  weeksFor,
+  type TechNode,
+} from './research/model';
 import { useScenarioMessages } from './shared/useScenarioMessages';
 
 export function ResearchPanel({ onErrors }: { onErrors?: (errors: string[]) => void }) {
@@ -33,7 +40,10 @@ export function ResearchPanel({ onErrors }: { onErrors?: (errors: string[]) => v
   const techTree = useMemo(() => scenario?.techTree ?? [], [scenario]);
   const completed = player?.science.completedTechs;
   const activeId = player?.science.activeResearch ?? null;
-  const nodes = useMemo(() => buildTree(techTree, completed ?? [], activeId), [techTree, completed, activeId]);
+  const nodes = useMemo(
+    () => buildTree(techTree, completed ?? [], activeId),
+    [techTree, completed, activeId],
+  );
   const recommended = useMemo(() => recommendNext(nodes), [nodes]);
 
   const [pickedBranch, setPickedBranch] = useState<TechBranch | null>(null);
@@ -50,7 +60,8 @@ export function ResearchPanel({ onErrors }: { onErrors?: (errors: string[]) => v
   const openTech = pickedTech === undefined ? (focus?.tech.id ?? null) : pickedTech;
 
   // Research grants and the like add points on top of the base output.
-  const output = player.science.researchOutput * (1 + (state.policies ? policyModifiers(state).researchMul : 0));
+  const output =
+    player.science.researchOutput * (1 + (state.policies ? policyModifiers(state).researchMul : 0));
   const accumulated = state.techTreeProgress[player.id]?.accumulatedPoints ?? 0;
   const activeWeeks = active ? weeksFor(active.tech.cost - accumulated, output) : null;
   const doneCount = player.science.completedTechs.length;
@@ -70,7 +81,9 @@ export function ResearchPanel({ onErrors }: { onErrors?: (errors: string[]) => v
     setPickedBranch(node.tech.branch);
     setPickedTech(id);
     // The row may be in a branch that is not rendered yet: wait for it.
-    requestAnimationFrame(() => document.getElementById(`tech-${id}`)?.scrollIntoView({ block: 'nearest' }));
+    requestAnimationFrame(() =>
+      document.getElementById(`tech-${id}`)?.scrollIntoView({ block: 'nearest' }),
+    );
   };
 
   const start = async (node: TechNode) => {
@@ -91,7 +104,9 @@ export function ResearchPanel({ onErrors }: { onErrors?: (errors: string[]) => v
   const spaceNodes = [...nodes.values()].filter((n) => n.tech.branch === 'space');
   const spaceDone = spaceNodes.filter((n) => n.status === 'done').length;
   const milestoneTechs = state.spaceMilestones
-    ? techTree.filter((tech) => tech.prestigeFirst !== undefined || tech.prestigeFollow !== undefined)
+    ? techTree.filter(
+        (tech) => tech.prestigeFirst !== undefined || tech.prestigeFollow !== undefined,
+      )
     : [];
   const isMilestone = (id: TechId) => milestoneTechs.some((tech) => tech.id === id);
 
@@ -109,21 +124,25 @@ export function ResearchPanel({ onErrors }: { onErrors?: (errors: string[]) => v
         <section
           aria-label={t('hero.active')}
           data-testid="research-active"
-          className="rounded-xl border border-[#5cc8ff]/30 bg-gradient-to-br from-[#5cc8ff]/[0.10] via-transparent to-transparent p-4"
+          className="rounded-xl border border-info/30 bg-gradient-to-br from-info/[0.10] via-transparent to-transparent p-4"
         >
           <div className="flex items-center justify-between gap-2">
-            <h3 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-fg-muted">
+            <h3 className="text-[13px] font-semibold uppercase tracking-[0.16em] text-fg-muted">
               {t('hero.active')}
             </h3>
             <Chip tone="info">{t(`branch.${active.tech.branch}`)}</Chip>
           </div>
-          <p className="mt-2 text-lg font-semibold leading-tight text-fg">{tScenario(active.tech.nameKey)}</p>
+          <p className="mt-2 text-lg font-semibold leading-tight text-fg">
+            {tScenario(active.tech.nameKey)}
+          </p>
           <div className="mt-2 flex items-end gap-2">
             <span className="numeric-tabular font-mono text-4xl font-semibold leading-none text-fg">
               {activeWeeks ?? '∞'}
             </span>
             <span className="pb-0.5 text-[12px] text-fg-muted">
-              {activeWeeks === null ? t('hero.neverUnit') : t('hero.weeksUnit', { weeks: activeWeeks })}
+              {activeWeeks === null
+                ? t('hero.neverUnit')
+                : t('hero.weeksUnit', { weeks: activeWeeks })}
             </span>
           </div>
           <Meter
@@ -138,7 +157,7 @@ export function ResearchPanel({ onErrors }: { onErrors?: (errors: string[]) => v
             <button
               type="button"
               onClick={() => jumpTo(recommended.tech.id)}
-              className="mt-3 flex w-full items-center gap-1.5 rounded-lg border border-white/10 px-2.5 py-1.5 text-left text-[11px] text-fg-muted transition-colors hover:border-white/25 hover:text-fg focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+              className="mt-3 flex w-full items-center gap-1.5 rounded-lg border border-accent/20 px-2.5 py-1.5 text-left text-[13px] text-fg-muted transition-colors hover:border-accent/60 hover:text-fg focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
             >
               <ArrowRight aria-hidden className="h-3.5 w-3.5 shrink-0 text-fg-faint" />
               <span className="min-w-0 flex-1 truncate">
@@ -153,16 +172,22 @@ export function ResearchPanel({ onErrors }: { onErrors?: (errors: string[]) => v
           data-testid="research-idle"
           className="rounded-xl border border-accent/30 bg-gradient-to-br from-accent/[0.10] via-transparent to-transparent p-4"
         >
-          <h3 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-fg-muted">{t('hero.idle')}</h3>
+          <h3 className="text-[13px] font-semibold uppercase tracking-[0.16em] text-fg-muted">
+            {t('hero.idle')}
+          </h3>
           <p className="mt-1 text-[12px] leading-snug text-fg-muted">{t('hero.idleHint')}</p>
           <div className="mt-3 flex items-start gap-2">
             <Sparkles aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
             <div className="min-w-0">
-              <p className="text-[10px] font-medium uppercase tracking-[0.12em] text-fg-faint">
+              <p className="text-[12px] font-medium uppercase tracking-[0.12em] text-fg-faint">
                 {t('recommended.label')} · {t(`branch.${recommended.tech.branch}`)}
               </p>
-              <p className="text-lg font-semibold leading-tight text-fg">{tScenario(recommended.tech.nameKey)}</p>
-              <p className="mt-0.5 text-[11px] leading-snug text-fg-muted">{reasonFor(recommended)}</p>
+              <p className="text-lg font-semibold leading-tight text-fg">
+                {tScenario(recommended.tech.nameKey)}
+              </p>
+              <p className="mt-0.5 text-[13px] leading-snug text-fg-muted">
+                {reasonFor(recommended)}
+              </p>
             </div>
           </div>
           <Button
@@ -189,19 +214,21 @@ export function ResearchPanel({ onErrors }: { onErrors?: (errors: string[]) => v
 
       <dl className="grid grid-cols-2 gap-2 text-center">
         <div className="rounded-lg bg-white/[0.05] px-2 py-1.5">
-          <dt className="text-[10px] uppercase tracking-wider text-fg-faint">{t('stats.output')}</dt>
+          <dt className="text-[12px] uppercase tracking-wider text-fg-faint">
+            {t('stats.output')}
+          </dt>
           <dd className="numeric-tabular font-mono text-sm text-fg" data-testid="research-output">
             {t('stats.outputValue', { n: fmt.number(output, { maximumFractionDigits: 1 }) })}
           </dd>
         </div>
         <div className="rounded-lg bg-white/[0.05] px-2 py-1.5">
-          <dt className="text-[10px] uppercase tracking-wider text-fg-faint">{t('stats.done')}</dt>
+          <dt className="text-[12px] uppercase tracking-wider text-fg-faint">{t('stats.done')}</dt>
           <dd className="numeric-tabular font-mono text-sm text-fg">
             {doneCount}/{techTree.length}
           </dd>
         </div>
       </dl>
-      <p className="-mt-2 text-[11px] leading-snug text-fg-faint">
+      <p className="-mt-2 text-[13px] leading-snug text-fg-faint">
         {output > 0 ? t('rules') : t('rulesNoOutput')}
       </p>
       <p role="status" aria-live="polite" className="sr-only">
@@ -224,7 +251,7 @@ export function ResearchPanel({ onErrors }: { onErrors?: (errors: string[]) => v
           }}
           options={BRANCHES.map((b) => ({ value: b, label: t(`branch.${b}`) }))}
         />
-        <p className="-mt-1 text-[11px] leading-snug text-fg-faint">{t(`branchHint.${branch}`)}</p>
+        <p className="-mt-1 text-[13px] leading-snug text-fg-faint">{t(`branchHint.${branch}`)}</p>
 
         {branch === 'space' && spaceNodes.length > 0 ? (
           <SpaceBrief
@@ -246,7 +273,7 @@ export function ResearchPanel({ onErrors }: { onErrors?: (errors: string[]) => v
         ) : (
           tiers.map((tier) => (
             <div key={tier} className="flex flex-col gap-1.5">
-              <p className="flex items-center gap-2 text-[10px] font-medium uppercase tracking-[0.14em] text-fg-faint">
+              <p className="flex items-center gap-2 text-[12px] font-medium uppercase tracking-[0.14em] text-fg-faint">
                 {t('tree.tier', { n: tier })}
                 <span aria-hidden className="h-px flex-1 bg-white/10" />
               </p>
@@ -260,7 +287,9 @@ export function ResearchPanel({ onErrors }: { onErrors?: (errors: string[]) => v
                       name={tScenario(node.tech.nameKey)}
                       description={tScenario(node.tech.descriptionKey)}
                       open={openTech === node.tech.id}
-                      onToggle={() => setPickedTech(openTech === node.tech.id ? null : node.tech.id)}
+                      onToggle={() =>
+                        setPickedTech(openTech === node.tech.id ? null : node.tech.id)
+                      }
                       recommended={recommended?.tech.id === node.tech.id}
                       output={output}
                       accumulated={node.status === 'researching' ? accumulated : 0}
@@ -276,7 +305,11 @@ export function ResearchPanel({ onErrors }: { onErrors?: (errors: string[]) => v
                       starting={starting === node.tech.id}
                       milestone={
                         isMilestone(node.tech.id)
-                          ? { entry: state.spaceMilestones?.[node.tech.id], playerId: player.id, countryName }
+                          ? {
+                              entry: state.spaceMilestones?.[node.tech.id],
+                              playerId: player.id,
+                              countryName,
+                            }
                           : null
                       }
                     />

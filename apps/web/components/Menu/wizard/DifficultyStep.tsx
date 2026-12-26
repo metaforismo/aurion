@@ -4,7 +4,7 @@
 // Iron Man as a separate, clearly consequential switch.
 
 import type { DifficultyTuning } from '@aurion/engine';
-import { Flame, Gauge, ShieldCheck, Skull, Sprout, type LucideIcon } from 'lucide-react';
+import { Flame, Gauge, ShieldCheck, Skull, Sprout, type Glyph } from '../../icons';
 import { useLocale, useTranslations } from 'next-intl';
 
 import { useSfx } from '../../Audio';
@@ -15,7 +15,7 @@ import { modifierDeltas } from './insight';
 import { OptionCard, RadioCards } from './OptionCard';
 import { RECOMMENDED_DIFFICULTY, type StepProps } from './plan';
 
-const PRESET_ICON: Record<string, LucideIcon> = { easy: Sprout, normal: Gauge, hard: Flame };
+const PRESET_ICON: Record<string, Glyph> = { easy: Sprout, normal: Gauge, hard: Flame };
 
 export function DifficultyStep({ resolved, update }: StepProps) {
   const t = useTranslations('setup');
@@ -82,8 +82,8 @@ export function DifficultyStep({ resolved, update }: StepProps) {
               className={cn(
                 'grid h-9 w-9 shrink-0 place-items-center rounded-lg border',
                 ironMan
-                  ? 'border-[#ff5d4d]/50 bg-[#ff5d4d]/15 text-[#ff8a7d]'
-                  : 'border-white/10 bg-white/[0.04] text-fg-muted',
+                  ? 'border-danger/50 bg-danger/15 text-danger'
+                  : 'border-accent/20 bg-white/[0.04] text-fg-muted',
               )}
             >
               <Skull className="h-4 w-4" />
@@ -112,14 +112,14 @@ export function DifficultyStep({ resolved, update }: StepProps) {
             />
           </div>
 
-          <ul className="mt-3 grid gap-x-6 gap-y-1.5 border-t border-white/[0.08] pt-3 text-xs text-fg-muted sm:grid-cols-3">
+          <ul className="mt-3 grid gap-x-6 gap-y-1.5 border-t border-accent/20 pt-3 text-xs text-fg-muted sm:grid-cols-3">
             {(['saves', 'defeat', 'rules'] as const).map((id) => (
               <li key={id} className="flex gap-2">
                 <ShieldCheck
                   aria-hidden
                   className={cn(
                     'mt-0.5 h-3.5 w-3.5 shrink-0',
-                    ironMan ? 'text-[#ff8a7d]' : 'text-fg-faint',
+                    ironMan ? 'text-danger' : 'text-fg-faint',
                   )}
                 />
                 <span className="leading-relaxed">{t(`ironMan.consequence.${id}`)}</span>
@@ -128,7 +128,7 @@ export function DifficultyStep({ resolved, update }: StepProps) {
           </ul>
           {ironMan ? (
             <div className="mt-3" aria-live="polite">
-              <p className="mb-1.5 text-[11px] text-fg-faint">{t('ironMan.rulesIntro')}</p>
+              <p className="mb-1.5 text-[13px] text-fg-faint">{t('ironMan.rulesIntro')}</p>
               <ModifierList preset={ironPreset} />
             </div>
           ) : null}
@@ -153,7 +153,7 @@ export function ModifierList({ preset }: { preset: DifficultyTuning }) {
 
   if (deltas.length === 0) {
     return (
-      <span className="block w-full border-t border-white/[0.07] pt-2.5 text-[11px] leading-relaxed text-fg-faint">
+      <span className="block w-full border-t border-white/[0.07] pt-2.5 text-[13px] leading-relaxed text-fg-faint">
         {t('reference')}
       </span>
     );

@@ -33,14 +33,72 @@ type OrreryBody = {
 };
 
 const BODIES: readonly OrreryBody[] = [
-  { id: 'sun', bodies: ['sun'], orbit: 0, size: 86, period: 0, phase: 0, texture: '/textures/sun.jpg' },
-  { id: 'mercury', bodies: [], orbit: 17, size: 14, period: 12.5, phase: 40, texture: '/textures/mercury.jpg' },
-  { id: 'venus', bodies: [], orbit: 25, size: 20, period: 32, phase: 200, texture: '/textures/venus.jpg' },
-  { id: 'earth', bodies: ['earth', 'orbit'], orbit: 35, size: 26, period: 52, phase: 310, texture: '/textures/earth_day.jpg', view: 'earth' },
-  { id: 'mars', bodies: ['mars'], orbit: 46, size: 20, period: 98, phase: 130, texture: '/textures/mars.jpg', view: 'mars' },
+  {
+    id: 'sun',
+    bodies: ['sun'],
+    orbit: 0,
+    size: 86,
+    period: 0,
+    phase: 0,
+    texture: '/textures/sun.jpg',
+  },
+  {
+    id: 'mercury',
+    bodies: [],
+    orbit: 17,
+    size: 14,
+    period: 12.5,
+    phase: 40,
+    texture: '/textures/mercury.jpg',
+  },
+  {
+    id: 'venus',
+    bodies: [],
+    orbit: 25,
+    size: 20,
+    period: 32,
+    phase: 200,
+    texture: '/textures/venus.jpg',
+  },
+  {
+    id: 'earth',
+    bodies: ['earth', 'orbit'],
+    orbit: 35,
+    size: 26,
+    period: 52,
+    phase: 310,
+    texture: '/textures/earth_day.jpg',
+    view: 'earth',
+  },
+  {
+    id: 'mars',
+    bodies: ['mars'],
+    orbit: 46,
+    size: 20,
+    period: 98,
+    phase: 130,
+    texture: '/textures/mars.jpg',
+    view: 'mars',
+  },
   { id: 'belt', bodies: ['belt'], orbit: 57, size: 16, period: 240, phase: 250 },
-  { id: 'jupiter', bodies: ['jupiter'], orbit: 70, size: 46, period: 617, phase: 20, texture: '/textures/jupiter.jpg' },
-  { id: 'saturn', bodies: ['saturn'], orbit: 86, size: 38, period: 1532, phase: 165, texture: '/textures/saturn.jpg' },
+  {
+    id: 'jupiter',
+    bodies: ['jupiter'],
+    orbit: 70,
+    size: 46,
+    period: 617,
+    phase: 20,
+    texture: '/textures/jupiter.jpg',
+  },
+  {
+    id: 'saturn',
+    bodies: ['saturn'],
+    orbit: 86,
+    size: 38,
+    period: 1532,
+    phase: 165,
+    texture: '/textures/saturn.jpg',
+  },
 ];
 
 type BodySummary = { done: number; building: number; total: number };
@@ -77,8 +135,24 @@ export default function SystemView() {
   const all = [
     ...BODIES,
     // The Moon rides with Earth; Proxima sits outside the orrery.
-    { id: 'moon', bodies: ['moon'] as CosmosBodyId[], orbit: 0, size: 12, period: 0, phase: 0, texture: '/textures/moon.jpg', view: 'moon' as MapView },
-    { id: 'centauri', bodies: ['centauri'] as CosmosBodyId[], orbit: 0, size: 14, period: 0, phase: 0 },
+    {
+      id: 'moon',
+      bodies: ['moon'] as CosmosBodyId[],
+      orbit: 0,
+      size: 12,
+      period: 0,
+      phase: 0,
+      texture: '/textures/moon.jpg',
+      view: 'moon' as MapView,
+    },
+    {
+      id: 'centauri',
+      bodies: ['centauri'] as CosmosBodyId[],
+      orbit: 0,
+      size: 14,
+      period: 0,
+      phase: 0,
+    },
   ];
   const selectedBody = all.find((b) => b.id === selected) ?? all[0]!;
   const selectedProjects = COSMOS_PROJECTS.filter((p) => selectedBody.bodies.includes(p.body));
@@ -96,7 +170,7 @@ export default function SystemView() {
     s.done > 0
       ? 'ring-2 ring-success/80'
       : s.building > 0
-        ? 'ring-2 ring-[#5cc8ff]/80'
+        ? 'ring-2 ring-info/80'
         : 'ring-1 ring-white/15';
 
   const disc = (b: OrreryBody, s: BodySummary) => (
@@ -125,69 +199,71 @@ export default function SystemView() {
       data-testid="system-view"
     >
       <div className="absolute inset-x-4 bottom-72 top-36 grid place-items-center lg:bottom-56 lg:left-[30rem] lg:right-[21.5rem] lg:top-28">
-      <div className="relative aspect-square h-full max-h-full max-w-full">
-        {/* Orbits */}
-        {BODIES.filter((b) => b.orbit > 0).map((b) => (
-          <span
-            key={`orbit-${b.id}`}
-            aria-hidden
-            className={cn(
-              'absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border',
-              b.id === 'belt' ? 'border-dashed border-white/25' : 'border-white/10',
-            )}
-            style={{ width: `${b.orbit}%`, height: `${b.orbit}%` }}
-          />
-        ))}
+        <div className="relative aspect-square h-full max-h-full max-w-full">
+          {/* Orbits */}
+          {BODIES.filter((b) => b.orbit > 0).map((b) => (
+            <span
+              key={`orbit-${b.id}`}
+              aria-hidden
+              className={cn(
+                'absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border',
+                b.id === 'belt' ? 'border-dashed border-white/25' : 'border-accent/20',
+              )}
+              style={{ width: `${b.orbit}%`, height: `${b.orbit}%` }}
+            />
+          ))}
 
-        {BODIES.map((b) => {
-          const s = summaryFor(b.bodies);
-          const pos = posOf(b);
-          const name = tCosmos(`bodies.${b.id}`);
-          return (
-            <button
-              key={b.id}
-              type="button"
-              onClick={() => setSelected(b.id)}
-              aria-pressed={selected === b.id}
-              aria-label={name}
-              data-testid={`system-body-${b.id}`}
-              className="group absolute flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-1 rounded-full transition-[left,top] duration-1000 ease-linear focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent motion-reduce:transition-none"
-              style={{ left: `${pos.left}%`, top: `${pos.top}%` }}
-            >
-              <span className="relative">
-                {disc(b, s)}
-                {b.id === 'saturn' ? (
-                  <span
-                    aria-hidden
-                    className="pointer-events-none absolute left-1/2 top-1/2 h-[30%] w-[190%] -translate-x-1/2 -translate-y-1/2 -rotate-12 rounded-[50%] border-2 border-[#d8c79a]/60"
-                  />
-                ) : null}
-              </span>
-              <span
-                className={cn(
-                  'absolute top-full z-10 mt-1 whitespace-nowrap rounded-full px-1.5 py-0.5 text-[10px] font-medium tracking-wide',
-                  selected === b.id ? 'bg-accent text-black' : 'bg-black/50 text-white/75 group-hover:text-white',
-                )}
+          {BODIES.map((b) => {
+            const s = summaryFor(b.bodies);
+            const pos = posOf(b);
+            const name = tCosmos(`bodies.${b.id}`);
+            return (
+              <button
+                key={b.id}
+                type="button"
+                onClick={() => setSelected(b.id)}
+                aria-pressed={selected === b.id}
+                aria-label={name}
+                data-testid={`system-body-${b.id}`}
+                className="group absolute flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-1 rounded-full transition-[left,top] duration-1000 ease-linear focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent motion-reduce:transition-none"
+                style={{ left: `${pos.left}%`, top: `${pos.top}%` }}
               >
-                {name}
-              </span>
-            </button>
-          );
-        })}
+                <span className="relative">
+                  {disc(b, s)}
+                  {b.id === 'saturn' ? (
+                    <span
+                      aria-hidden
+                      className="pointer-events-none absolute left-1/2 top-1/2 h-[30%] w-[190%] -translate-x-1/2 -translate-y-1/2 -rotate-12 rounded-[50%] border-2 border-[#d8c79a]/60"
+                    />
+                  ) : null}
+                </span>
+                <span
+                  className={cn(
+                    'absolute top-full z-10 mt-1 whitespace-nowrap rounded-full px-1.5 py-0.5 text-[12px] font-medium tracking-wide',
+                    selected === b.id
+                      ? 'bg-accent text-black'
+                      : 'bg-black/50 text-white/75 group-hover:text-white',
+                  )}
+                >
+                  {name}
+                </span>
+              </button>
+            );
+          })}
 
-        {/* The Moon, parked just off Earth. */}
-        <button
-          type="button"
-          onClick={() => setSelected('moon')}
-          aria-pressed={selected === 'moon'}
-          aria-label={tCosmos('bodies.moon')}
-          data-testid="system-body-moon"
-          className="absolute -translate-x-1/2 -translate-y-1/2 rounded-full transition-[left,top] duration-1000 ease-linear focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent motion-reduce:transition-none"
-          style={{ left: `${earthPos.left + 3.4}%`, top: `${earthPos.top - 3.4}%` }}
-        >
-          {disc(all.find((b) => b.id === 'moon')!, summaryFor(['moon']))}
-        </button>
-      </div>
+          {/* The Moon, parked just off Earth. */}
+          <button
+            type="button"
+            onClick={() => setSelected('moon')}
+            aria-pressed={selected === 'moon'}
+            aria-label={tCosmos('bodies.moon')}
+            data-testid="system-body-moon"
+            className="absolute -translate-x-1/2 -translate-y-1/2 rounded-full transition-[left,top] duration-1000 ease-linear focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent motion-reduce:transition-none"
+            style={{ left: `${earthPos.left + 3.4}%`, top: `${earthPos.top - 3.4}%` }}
+          >
+            {disc(all.find((b) => b.id === 'moon')!, summaryFor(['moon']))}
+          </button>
+        </div>
       </div>
 
       {/* Proxima — the destination beyond the frame. */}
@@ -197,10 +273,10 @@ export default function SystemView() {
         aria-pressed={selected === 'centauri'}
         data-testid="system-body-centauri"
         className={cn(
-          'absolute right-6 top-24 flex items-center gap-2 rounded-full border px-3 py-1.5 text-[11px] font-medium backdrop-blur-md transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent lg:right-[22rem]',
+          'absolute right-6 top-24 flex items-center gap-2 rounded-full border px-3 py-1.5 text-[13px] font-medium backdrop-blur-md transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent lg:right-[22rem]',
           selected === 'centauri'
             ? 'border-accent bg-accent/15 text-accent'
-            : 'border-white/15 bg-black/40 text-white/75 hover:text-white',
+            : 'border-accent/20 bg-black/40 text-white/75 hover:text-white',
         )}
       >
         <span className="h-2 w-2 rounded-full bg-[#ffb48a] shadow-[0_0_10px_3px_rgba(255,150,100,0.7)]" />
@@ -215,14 +291,21 @@ export default function SystemView() {
       >
         <div className="flex items-start justify-between gap-3">
           <div>
-            <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-fg-faint">{t('system.title')}</p>
-            <h3 className="text-base font-semibold text-fg">{tCosmos(`bodies.${selectedBody.id}`)}</h3>
-            <p className="text-[11px] text-fg-muted">
+            <p className="text-[12px] font-semibold uppercase tracking-[0.16em] text-fg-faint">
+              {t('system.title')}
+            </p>
+            <h3 className="font-display font-normal [font-size-adjust:none] text-[21px] leading-tight text-fg">
+              {tCosmos(`bodies.${selectedBody.id}`)}
+            </h3>
+            <p className="text-[13px] text-fg-muted">
               {selectedSummary.total === 0
                 ? tCosmos('bodyStatus.noProjects')
                 : selectedSummary.done === 0 && selectedSummary.building === 0
                   ? tCosmos('bodyStatus.untouched')
-                  : tCosmos('bodyStatus.settled', { done: selectedSummary.done, total: selectedSummary.total })}
+                  : tCosmos('bodyStatus.settled', {
+                      done: selectedSummary.done,
+                      total: selectedSummary.total,
+                    })}
             </p>
           </div>
           <div className="flex shrink-0 gap-2">
@@ -230,7 +313,7 @@ export default function SystemView() {
               <button
                 type="button"
                 onClick={() => setMapView(selectedBody.view!)}
-                className="rounded-lg border border-white/15 px-3 py-1.5 text-xs font-medium text-fg transition-colors hover:border-accent/60 hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+                className="rounded-lg border border-accent/20 px-3 py-1.5 text-xs font-medium text-fg transition-colors hover:border-accent/60 hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
               >
                 {t('system.open')}
               </button>
@@ -252,11 +335,11 @@ export default function SystemView() {
                 <li
                   key={p.id}
                   className={cn(
-                    'rounded-full border px-2 py-0.5 text-[11px]',
+                    'rounded-full border px-2 py-0.5 text-[13px]',
                     st === 'done' && 'border-success/40 bg-success/10 text-success',
-                    st === 'building' && 'border-[#5cc8ff]/40 bg-[#5cc8ff]/10 text-[#8ad8ff]',
+                    st === 'building' && 'border-info/40 bg-info/10 text-info',
                     st === 'available' && 'border-accent/40 text-accent',
-                    st === 'locked' && 'border-white/10 text-fg-faint',
+                    st === 'locked' && 'border-accent/20 text-fg-faint',
                   )}
                 >
                   {tCosmos(`projects.${p.id}.name`)}

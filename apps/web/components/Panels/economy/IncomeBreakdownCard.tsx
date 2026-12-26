@@ -27,11 +27,18 @@ export function IncomeBreakdownCard({
   const b = breakdown;
 
   const lines: Line[] = [
-    { id: 'tax', label: t('tax'), hint: t('taxHint', { rate: Math.round(taxRate) }), value: b.taxTake },
+    {
+      id: 'tax',
+      label: t('tax'),
+      hint: t('taxHint', { rate: Math.round(taxRate) }),
+      value: b.taxTake,
+    },
     {
       id: 'sectors',
       label: t('sectors'),
-      hint: t('sectorsHint', { pct: percent(b.taxTake > 0 ? b.sectorBonus / b.taxTake : 0, locale, 1) }),
+      hint: t('sectorsHint', {
+        pct: percent(b.taxTake > 0 ? b.sectorBonus / b.taxTake : 0, locale, 1),
+      }),
       value: b.sectorBonus,
     },
   ];
@@ -52,7 +59,12 @@ export function IncomeBreakdownCard({
     });
   }
   if (b.wars > 0) {
-    lines.push({ id: 'wars', label: t('wars', { n: b.wars }), hint: t('warsHint'), value: b.warCost });
+    lines.push({
+      id: 'wars',
+      label: t('wars', { n: b.wars }),
+      hint: t('warsHint'),
+      value: b.warCost,
+    });
   }
   if (b.factions !== 0) {
     lines.push({
@@ -63,13 +75,28 @@ export function IncomeBreakdownCard({
     });
   }
   if (b.difficultyDelta !== 0) {
-    lines.push({ id: 'difficulty', label: t('difficulty'), hint: t('difficultyHint'), value: b.difficultyDelta });
+    lines.push({
+      id: 'difficulty',
+      label: t('difficulty'),
+      hint: t('difficultyHint'),
+      value: b.difficultyDelta,
+    });
   }
   if (b.policies !== 0) {
-    lines.push({ id: 'policies', label: t('policies'), hint: t('policiesHint'), value: b.policies });
+    lines.push({
+      id: 'policies',
+      label: t('policies'),
+      hint: t('policiesHint'),
+      value: b.policies,
+    });
   }
   if (b.colonies !== 0) {
-    lines.push({ id: 'colonies', label: t('colonies'), hint: t('coloniesHint'), value: b.colonies });
+    lines.push({
+      id: 'colonies',
+      label: t('colonies'),
+      hint: t('coloniesHint'),
+      value: b.colonies,
+    });
   }
 
   return (
@@ -79,24 +106,24 @@ export function IncomeBreakdownCard({
           <div key={line.id} className="flex items-baseline justify-between gap-3">
             <dt className="min-w-0">
               <span className="block text-[13px] text-fg">{line.label}</span>
-              <span className="block text-[11px] leading-snug text-fg-faint">{line.hint}</span>
+              <span className="block text-[13px] leading-snug text-fg-faint">{line.hint}</span>
             </dt>
             <dd
               className={cn(
                 'numeric-tabular shrink-0 font-mono text-[13px]',
-                line.value < 0 ? 'text-[#ff8a7d]' : 'text-fg',
+                line.value < 0 ? 'text-danger' : 'text-fg',
               )}
             >
               {signedMoney(line.value, locale)}
             </dd>
           </div>
         ))}
-        <div className="flex items-baseline justify-between gap-3 border-t border-white/10 pt-2">
+        <div className="flex items-baseline justify-between gap-3 border-t border-accent/20 pt-2">
           <dt className="text-[13px] font-semibold text-fg">{t('net')}</dt>
           <dd
             className={cn(
               'numeric-tabular shrink-0 font-mono text-sm font-semibold',
-              b.net < 0 ? 'text-[#ff8a7d]' : 'text-success',
+              b.net < 0 ? 'text-danger' : 'text-success',
             )}
           >
             {signedMoney(b.net, locale)}
@@ -104,7 +131,7 @@ export function IncomeBreakdownCard({
         </div>
       </dl>
       {b.tradeDeals === 0 ? (
-        <p className="mt-2 border-t border-white/10 pt-2 text-[11px] leading-snug text-fg-faint">
+        <p className="mt-2 border-t border-accent/20 pt-2 text-[13px] leading-snug text-fg-faint">
           {t('noTrade', { pct: percent(TRADE_DEAL_BONUS, locale) })}{' '}
           <button
             type="button"

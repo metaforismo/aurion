@@ -32,7 +32,7 @@ export function KardashevLadder() {
                 className={cn(
                   'grid h-7 w-7 shrink-0 place-items-center rounded-full border font-mono text-[11px] font-semibold',
                   milestone
-                    ? 'border-[#5cc8ff] bg-[#5cc8ff]/15 text-[#8ad8ff]'
+                    ? 'border-info bg-info/15 text-info'
                     : 'border-white/25 bg-white/[0.04] text-fg-muted',
                 )}
               >
@@ -46,8 +46,10 @@ export function KardashevLadder() {
               ) : null}
             </div>
             <div className="min-w-0 pb-1">
-              <h3 className="text-sm font-semibold text-fg">{tCosmos(`${stage}.name`)}</h3>
-              <p className="text-pretty text-[11px] leading-relaxed text-fg-faint">
+              <h3 className="font-display font-normal [font-size-adjust:none] text-[19px] leading-tight text-fg">
+                {tCosmos(`${stage}.name`)}
+              </h3>
+              <p className="text-pretty text-[13px] leading-relaxed text-fg-faint">
                 {tCosmos(`${stage}.hint`)}
               </p>
               {milestone ? (

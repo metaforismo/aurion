@@ -29,7 +29,7 @@ import {
   type Planet,
   type World,
 } from '@aurion/engine/genesis';
-import { ArrowUpRight, Clock, Coins, Package, Route, Ship, Train, Trash2 } from './icons';
+import { ArrowUpRight, Clock, Coins, Package, Route, Ship, Train, Trash2 } from '../icons';
 import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useState } from 'react';
 
@@ -39,7 +39,7 @@ import { useWorld } from '../../lib/world/store';
 import { thumbnails } from '../../lib/world/thumbs';
 import { useSfx } from '../Audio';
 import { Act, Bar, CloseAct, Fact, KIND_ICON, Lamps, YIELDS, useNumbers } from './kit';
-import css from './world.module.css';
+import css from '../ui/astrolabe.module.css';
 
 export function useThumbs(): Record<string, string> {
   const [set, setSet] = useState<Record<string, string>>({});
@@ -94,7 +94,7 @@ function Price({
   const t = useTranslations('world');
   const { whole } = useNumbers();
   return (
-    <span className="flex flex-wrap items-center gap-x-3 gap-y-0.5 font-mono text-[12px] tabular-nums text-[color:var(--paper-dim)]">
+    <span className="flex flex-wrap items-center gap-x-3 gap-y-0.5 font-mono text-[14px] tabular-nums text-[color:var(--paper-dim)]">
       <span
         className="inline-flex items-center gap-1"
         style={short?.coins ? { color: 'var(--bad)' } : undefined}
@@ -156,7 +156,7 @@ export function PlacePanel({
       className={cn(
         css.plate,
         css.slide,
-        'pointer-events-auto flex max-h-[52dvh] w-full flex-col sm:max-h-[calc(100dvh-190px)] sm:w-[348px]',
+        'pointer-events-auto flex max-h-[52dvh] w-full flex-col sm:max-h-[calc(100dvh-210px)] sm:w-[372px]',
       )}
     >
       <header className="flex items-start gap-3 px-4 pb-3 pt-3.5">
@@ -170,7 +170,7 @@ export function PlacePanel({
           >
             {title}
           </h2>
-          <p className="mt-0.5 flex items-center gap-1.5 text-[13px] text-[color:var(--paper-dim)]">
+          <p className="mt-0.5 flex items-center gap-1.5 text-[15px] text-[color:var(--paper-dim)]">
             {owner >= 0 ? (
               <span
                 aria-hidden
@@ -192,7 +192,9 @@ export function PlacePanel({
         ) : land ? (
           <Prospect world={world} planet={planet} cell={cell} owner={owner} thumbs={thumbs} />
         ) : (
-          <p className="text-sm leading-relaxed text-[color:var(--paper-dim)]">{t('land.sea')}</p>
+          <p className="text-[16px] leading-relaxed text-[color:var(--paper-dim)]">
+            {t('land.sea')}
+          </p>
         )}
       </div>
       <div aria-live="assertive">
@@ -202,7 +204,7 @@ export function PlacePanel({
             role="alert"
             className={cn(
               css.rise,
-              'border-t border-[rgba(255,141,120,.4)] bg-[rgba(255,141,120,.12)] px-4 py-2 text-[13px] text-[#ffc7bb]',
+              'border-t border-[rgba(255,141,120,.4)] bg-[rgba(255,141,120,.12)] px-4 py-2 text-[15px] text-[#ffc7bb]',
             )}
           >
             {t(`error.${error.id}`)}
@@ -268,7 +270,7 @@ function Prospect({
         ] as const
       ).map(([id, v]) => (
         <div key={id}>
-          <dt className="mb-1 text-[12px] text-[color:var(--paper-dim)]">{t(`land.${id}`)}</dt>
+          <dt className="mb-1 text-[14px] text-[color:var(--paper-dim)]">{t(`land.${id}`)}</dt>
           <dd>
             <Bar
               value={v}
@@ -286,7 +288,7 @@ function Prospect({
     return (
       <>
         {facts}
-        <p className="mt-4 text-sm text-[color:var(--warn)]" data-testid="land-issue">
+        <p className="mt-4 text-[16px] text-[color:var(--warn)]" data-testid="land-issue">
           {t(`error.${why}`)}
         </p>
         {owner > 0 ? (
@@ -325,7 +327,7 @@ function Prospect({
                 <Picture kind={kind} src={thumbs[kind]} className="h-[58px] w-[84px]" />
                 <span className="min-w-0 flex-1">
                   <span className="flex items-center justify-between gap-2">
-                    <span className="truncate text-[15px] font-semibold">{t(`kind.${kind}`)}</span>
+                    <span className="truncate text-[17px] font-bold">{t(`kind.${kind}`)}</span>
                     <Lamps value={value} label={t('land.site')} />
                   </span>
                   <span className="mt-1 block">
@@ -335,7 +337,7 @@ function Prospect({
               </button>
               {on ? (
                 <div className="px-3 pb-3">
-                  <p className="text-[13px] leading-relaxed text-[color:var(--paper-dim)]">
+                  <p className="text-[15px] leading-relaxed text-[color:var(--paper-dim)]">
                     {t(`kindWhat.${kind}`)}
                   </p>
                   <Act
@@ -370,7 +372,7 @@ function Prospect({
       {possible.length > 5 ? (
         <button
           type="button"
-          className="mt-2 w-full py-2 text-[13px] text-[color:var(--paper-dim)] hover:text-[color:var(--paper)]"
+          className="mt-2 w-full py-2 text-[15px] text-[color:var(--paper-dim)] hover:text-[color:var(--paper)]"
           aria-expanded={all}
           onClick={() => setAll((v) => !v)}
         >
@@ -413,10 +415,10 @@ function Fares({
   if (!isOpen(d)) {
     return (
       <div className="space-y-3">
-        <p className="text-sm text-[color:var(--paper-dim)]">{t(`kindWhat.${d.kind}`)}</p>
-        <div className="flex items-baseline justify-between text-sm">
+        <p className="text-[16px] text-[color:var(--paper-dim)]">{t(`kindWhat.${d.kind}`)}</p>
+        <div className="flex items-baseline justify-between text-[16px]">
           <span>{d.travel > 0 ? t('district.travelling') : t('district.building')}</span>
-          <span className="font-mono text-xs">
+          <span className="font-mono text-[14px]">
             {d.travel > 0 ? t('district.weeksLeft', { n: Math.ceil(d.travel) }) : percent(d.built)}
           </span>
         </div>
@@ -431,7 +433,7 @@ function Fares({
   return (
     <div>
       {d.restless > 8 ? (
-        <p className="mb-3 text-sm text-[color:var(--bad)]">{t('district.restless')}</p>
+        <p className="mb-3 text-[16px] text-[color:var(--bad)]">{t('district.restless')}</p>
       ) : null}
       <Fact name={t('district.residents')}>{t('hud.thousand', { n: Math.round(d.pop) })}</Fact>
       {unit && unit !== 'homes' ? (
@@ -454,7 +456,7 @@ function Fares({
           .filter(([id]) => !(id === 'staff' && d.kind === 'city'))
           .map(([id, v]) => (
             <div key={id}>
-              <dt className="mb-1 flex justify-between text-[12px] text-[color:var(--paper-dim)]">
+              <dt className="mb-1 flex justify-between text-[14px] text-[color:var(--paper-dim)]">
                 <span>{t(`district.${id}`)}</span>
                 <span className="font-mono">{percent(v)}</span>
               </dt>
@@ -467,13 +469,13 @@ function Fares({
       {mine ? (
         <div className="mt-4 space-y-2">
           {d.upgrade > 0 ? (
-            <p className="text-sm text-[color:var(--lamp)]">
+            <p className="text-[16px] text-[color:var(--lamp)]">
               {t('district.upgrading')} · {t('district.weeksLeft', { n: Math.ceil(d.upgrade) })}
             </p>
           ) : cost ? (
             <div className={cn(css.card, 'p-3')}>
               <div className="space-y-1">
-                <span className="block text-[14px] font-semibold">
+                <span className="block text-[16px] font-bold">
                   {t('district.enlarge', { n: d.level + 1 })}
                 </span>
                 <Price
@@ -497,7 +499,7 @@ function Fares({
             </div>
           ) : null}
           <div className={cn(css.card, 'p-3')}>
-            <span className="text-[14px] font-semibold">{t('district.connect')}</span>
+            <span className="text-[16px] font-bold">{t('district.connect')}</span>
             <div className="mt-2 grid grid-cols-3 gap-1.5">
               {(['road', 'rail', 'sea'] as const).map((k: LinkKind) => {
                 const Icon = WAY_ICON[k];
@@ -515,7 +517,7 @@ function Fares({
                     className={cn(
                       css.card,
                       linking === k && css.cardOn,
-                      'flex flex-col items-center gap-1 px-1 py-2 text-[12px] disabled:opacity-40',
+                      'flex flex-col items-center gap-1 px-1 py-2 text-[14px] disabled:opacity-40',
                     )}
                   >
                     <Icon aria-hidden className="h-4 w-4" />
@@ -525,7 +527,7 @@ function Fares({
               })}
             </div>
             {linking ? (
-              <div className="mt-2.5 text-[13px]">
+              <div className="mt-2.5 text-[15px]">
                 {!target ? (
                   <p className="text-[color:var(--lamp)]">{t('district.connectHow')}</p>
                 ) : typeof plan === 'string' ? (
@@ -558,7 +560,7 @@ function Fares({
           {d.cell !== n.capital ? (
             sure ? (
               <div className="flex items-center gap-2">
-                <span className="flex-1 text-[13px]">
+                <span className="flex-1 text-[15px]">
                   {t('district.dismantleSure', { name: d.name })}
                 </span>
                 <Act className="!min-h-9 !px-3" onClick={() => setSure(false)}>
@@ -581,7 +583,7 @@ function Fares({
               <button
                 type="button"
                 onClick={() => setSure(true)}
-                className="flex items-center gap-1.5 py-1.5 text-[13px] text-[color:var(--paper-dim)] hover:text-[color:var(--bad)]"
+                className="flex items-center gap-1.5 py-1.5 text-[15px] text-[color:var(--paper-dim)] hover:text-[color:var(--bad)]"
               >
                 <Trash2 aria-hidden className="h-3.5 w-3.5" />
                 {t('district.dismantle')}
@@ -620,14 +622,14 @@ function Ruin({
   const lack = { coins: n.coins < DIG.coins, materials: n.stocks.materials < DIG.materials };
   if (stage === 'open')
     return (
-      <p className="text-sm leading-relaxed text-[color:var(--paper-dim)]">{t('ruin.open')}</p>
+      <p className="text-[16px] leading-relaxed text-[color:var(--paper-dim)]">{t('ruin.open')}</p>
     );
   if (stage === 'digging') {
     return (
       <div className="space-y-3">
-        <p className="flex justify-between text-sm">
+        <p className="flex justify-between text-[16px]">
           <span>{t('ruin.digging')}</span>
-          <span className="font-mono text-xs">{t('district.weeksLeft', { n: weeks })}</span>
+          <span className="font-mono text-[14px]">{t('district.weeksLeft', { n: weeks })}</span>
         </p>
         <Bar value={1 - weeks / DIG.weeks} tone="brass" label={t('ruin.digging')} />
       </div>
@@ -635,7 +637,7 @@ function Ruin({
   }
   return (
     <div className="space-y-3">
-      <p className={cn(css.display, 'text-[17px] leading-relaxed')}>{t('ruin.found')}</p>
+      <p className={cn(css.display, 'text-[19px] leading-relaxed')}>{t('ruin.found')}</p>
       <Price coins={DIG.coins} materials={DIG.materials} weeks={DIG.weeks} short={lack} />
       <Act
         tone="primary"

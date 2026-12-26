@@ -3,7 +3,15 @@
 // Investments: pick where the money goes, pick how much (a share of the
 // treasury or an exact figure), read exactly what it buys, confirm.
 
-import { Coins, Factory, FlaskConical, Shield, TrainFront, UserSearch, type LucideIcon } from 'lucide-react';
+import {
+  Coins,
+  Factory,
+  FlaskConical,
+  Shield,
+  TrainFront,
+  UserSearch,
+  type Glyph,
+} from '../../icons';
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import { useId, useState } from 'react';
 import type { Country, InvestTarget } from '@aurion/engine';
@@ -14,7 +22,7 @@ import { Button, Card, Row, Segmented, TextInput } from '../../ui';
 import { EUROS_PER_ARMY_UNIT, INVEST_TARGETS, type InvestPreview } from './model';
 import { signedMoney } from './money';
 
-const TARGET_ICON: Record<InvestTarget, LucideIcon> = {
+const TARGET_ICON: Record<InvestTarget, Glyph> = {
   economy: Factory,
   infra: TrainFront,
   research: FlaskConical,
@@ -107,7 +115,12 @@ export function InvestCard({
         );
         break;
       case 'intel':
-        lines.push(t('preview.spies', { n: result.spies, total: player.intelligence.spyCount + result.spies }));
+        lines.push(
+          t('preview.spies', {
+            n: result.spies,
+            total: player.intelligence.spyCount + result.spies,
+          }),
+        );
         lines.push(
           t('preview.counterIntel', {
             from: percent(player.intelligence.counterIntelLevel, locale),
@@ -127,7 +140,9 @@ export function InvestCard({
     setBusy(true);
     const ok = await onInvest(target, amount);
     setBusy(false);
-    setDone(ok ? t('done', { amount: money(amount, locale), target: t(`target.${target}.name`) }) : null);
+    setDone(
+      ok ? t('done', { amount: money(amount, locale), target: t(`target.${target}.name`) }) : null,
+    );
   };
 
   return (
@@ -145,7 +160,12 @@ export function InvestCard({
                 setTarget(id);
                 setDone(null);
               }}
-              leading={<Icon aria-hidden className={selected ? 'h-4 w-4 text-accent' : 'h-4 w-4 text-fg-faint'} />}
+              leading={
+                <Icon
+                  aria-hidden
+                  className={selected ? 'h-4 w-4 text-accent' : 'h-4 w-4 text-fg-faint'}
+                />
+              }
               title={t(`target.${id}.name`)}
               subtitle={t(`target.${id}.rate`)}
             />
@@ -177,7 +197,7 @@ export function InvestCard({
           />
           {share === 'custom' ? (
             <div className="mt-2">
-              <label htmlFor={customId} className="mb-1 block text-[11px] text-fg-faint">
+              <label htmlFor={customId} className="mb-1 block text-[13px] text-fg-faint">
                 {t('customLabel')}
               </label>
               <TextInput
@@ -195,14 +215,17 @@ export function InvestCard({
               />
             </div>
           ) : (
-            <p className="mt-1.5 text-[11px] text-fg-faint">{t('shareHint')}</p>
+            <p className="mt-1.5 text-[13px] text-fg-faint">{t('shareHint')}</p>
           )}
         </div>
 
         {lines.length > 0 && !blocked ? (
-          <div aria-live="polite" className="border-t border-white/10 pt-3">
-            <p className="mb-1 text-[11px] font-medium text-fg-muted">{t('preview.title')}</p>
-            <ul className="flex flex-col gap-1 text-[12px] leading-snug text-fg" data-testid="invest-preview">
+          <div aria-live="polite" className="border-t border-accent/20 pt-3">
+            <p className="mb-1 text-[13px] font-medium text-fg-muted">{t('preview.title')}</p>
+            <ul
+              className="flex flex-col gap-1 text-[12px] leading-snug text-fg"
+              data-testid="invest-preview"
+            >
               {lines.map((line) => (
                 <li key={line}>{line}</li>
               ))}
@@ -225,11 +248,15 @@ export function InvestCard({
               : t('confirmIdle')}
           </Button>
           {blocked ? (
-            <p className="mt-1.5 text-[11px] text-warning" data-testid="invest-blocked">
+            <p className="mt-1.5 text-[13px] text-warning" data-testid="invest-blocked">
               {blocked}
             </p>
           ) : null}
-          <p role="status" aria-live="polite" className={done ? 'mt-1.5 text-[11px] text-success' : 'sr-only'}>
+          <p
+            role="status"
+            aria-live="polite"
+            className={done ? 'mt-1.5 text-[13px] text-success' : 'sr-only'}
+          >
             {done ?? ''}
           </p>
         </div>

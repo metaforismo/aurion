@@ -9,7 +9,7 @@ import { useState } from 'react';
 
 import { cn } from '../../lib/cn';
 import { useNumbers } from './kit';
-import css from './world.module.css';
+import css from '../ui/astrolabe.module.css';
 
 const W = 420;
 const H = 150;
@@ -41,9 +41,11 @@ export function Trend({
   return (
     <figure className={cn(css.card, 'p-3.5')}>
       <figcaption className="flex items-baseline justify-between gap-2">
-        <span className="text-sm font-semibold">{title}</span>
-        <span className="text-xs text-[color:var(--paper-dim)]">
-          <span className="font-mono text-sm text-[color:var(--paper)]">{short(shown.value)}</span>{' '}
+        <span className="text-[16px] font-bold">{title}</span>
+        <span className="text-[14px] text-[color:var(--paper-dim)]">
+          <span className="font-mono text-[16px] text-[color:var(--paper)]">
+            {short(shown.value)}
+          </span>{' '}
           · {when(shown.tick)}
         </span>
       </figcaption>

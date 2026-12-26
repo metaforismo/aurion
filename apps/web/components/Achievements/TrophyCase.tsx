@@ -5,7 +5,7 @@
 'use client';
 
 import { BUILTIN_ACHIEVEMENTS, type AchievementDef, type AchievementId } from '@aurion/engine';
-import { EyeOff, Trophy } from 'lucide-react';
+import { EyeOff, Trophy } from '../icons';
 import { useFormatter, useTranslations } from 'next-intl';
 import { useEffect, useMemo, useState } from 'react';
 
@@ -91,7 +91,7 @@ export function TrophyCase() {
         aria-busy={unlocked === null}
       >
         <div>
-          <p className="text-[10px] font-medium uppercase tracking-[0.12em] text-fg-faint">
+          <p className="text-[12px] font-medium uppercase tracking-[0.12em] text-fg-faint">
             {t('progress')}
           </p>
           <p className="numeric-tabular mt-1 font-mono text-5xl font-semibold leading-none text-fg">
@@ -116,7 +116,7 @@ export function TrophyCase() {
               const inTier = all.filter((d) => d.tier === tr);
               const got = inTier.filter(has).length;
               return (
-                <li key={tr} className="rounded-xl border border-white/[0.08] bg-white/[0.03] p-3">
+                <li key={tr} className="rounded-xl border border-accent/20 bg-white/[0.03] p-3">
                   <div className="flex items-center gap-2">
                     <Medal tier={tr} size={28} />
                     <div className="min-w-0">
@@ -145,15 +145,15 @@ export function TrophyCase() {
             <div className="flex items-center gap-3 rounded-xl border border-accent/30 bg-accent/[0.07] p-3">
               <Medal tier={latest.def.tier} size={34} />
               <div className="min-w-0">
-                <p className="text-[10px] font-medium uppercase tracking-[0.12em] text-accent">
+                <p className="text-[12px] font-medium uppercase tracking-[0.12em] text-accent">
                   {t('latest')}
                 </p>
                 <p className="truncate text-sm font-semibold text-fg">{tAll(latest.def.nameKey)}</p>
-                <p className="truncate text-[11px] text-fg-faint">{whenWhere(latest.row)}</p>
+                <p className="truncate text-[13px] text-fg-faint">{whenWhere(latest.row)}</p>
               </div>
             </div>
           ) : (
-            <p className="rounded-xl border border-dashed border-white/15 p-3 text-pretty text-xs leading-relaxed text-fg-faint">
+            <p className="rounded-xl border border-dashed border-accent/20 p-3 text-pretty text-xs leading-relaxed text-fg-faint">
               {t('latestNone')}
             </p>
           )}
@@ -214,7 +214,7 @@ export function TrophyCase() {
                     <div className="flex items-start justify-between gap-2">
                       <h3
                         className={cn(
-                          'text-sm font-semibold leading-tight',
+                          'font-display font-normal [font-size-adjust:none] text-[19px] leading-tight',
                           row ? 'text-fg' : 'text-fg-muted',
                         )}
                       >
@@ -227,7 +227,7 @@ export function TrophyCase() {
                     <p className="mt-1 text-pretty text-xs leading-relaxed text-fg-muted">
                       {secret ? t('secret.body') : tAll(def.descKey)}
                     </p>
-                    <p className="mt-2 flex items-center gap-1.5 text-[11px] text-fg-faint">
+                    <p className="mt-2 flex items-center gap-1.5 text-[13px] text-fg-faint">
                       {secret ? <EyeOff aria-hidden className="h-3 w-3" /> : null}
                       {row ? whenWhere(row) : secret ? t('secret.label') : t('locked')}
                     </p>

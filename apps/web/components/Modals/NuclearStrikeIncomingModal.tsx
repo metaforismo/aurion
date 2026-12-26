@@ -13,7 +13,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { Skull } from 'lucide-react';
+import { Skull } from '../icons';
 import type { Country } from '@aurion/engine';
 
 import { cn } from '../../lib/cn';
@@ -33,15 +33,11 @@ export type NuclearStrikeIncomingModalProps = {
   notification: PendingNuclearStrikeIncoming;
 };
 
-export function NuclearStrikeIncomingModal({
-  notification,
-}: NuclearStrikeIncomingModalProps) {
+export function NuclearStrikeIncomingModal({ notification }: NuclearStrikeIncomingModalProps) {
   const t = useTranslations('modals.nuclearStrikeIncoming');
   const state = useGameStore((s: GameStoreState) => s.state);
   const scenario = useGameStore((s: GameStoreState) => s.scenario);
-  const dismiss = useGameStore(
-    (s: GameStoreState) => s.dismissNuclearStrikeIncoming,
-  );
+  const dismiss = useGameStore((s: GameStoreState) => s.dismissNuclearStrikeIncoming);
 
   const scenarioId = (scenario?.id ?? null) as ScenarioId | null;
   const { t: tScenario } = useScenarioMessages(scenarioId);
@@ -51,11 +47,8 @@ export function NuclearStrikeIncomingModal({
   // modal still mounts cleanly in tests. `useScenarioMessages.t` already
   // returns the raw key on miss, so the only extra fallback we need is when
   // the country itself isn't in state.
-  const attacker: Country | undefined =
-    state?.countries[notification.attacker];
-  const attackerName = attacker
-    ? tScenario(attacker.nameKey)
-    : notification.attacker;
+  const attacker: Country | undefined = state?.countries[notification.attacker];
+  const attackerName = attacker ? tScenario(attacker.nameKey) : notification.attacker;
 
   const bodyKey = `body.${notification.kind}` as const;
 
@@ -74,40 +67,38 @@ export function NuclearStrikeIncomingModal({
       />
       <div style={{ animation: 'nuke-shake 500ms linear both' }}>
         <Modal
-      // Player MUST acknowledge — the strike is irreversible and the framing
-      // demands a deliberate beat before the loop resumes.
-      dismissable={false}
-      size="md"
-      className="border-danger"
-      title={
-        <span className="flex items-center gap-2">
-          <Skull aria-hidden className={cn('h-4 w-4', tone('danger'))} />
-          <span className={cn(tone('danger'))}>{t('title')}</span>
-        </span>
-      }
-      footer={
-        <button
-          type="button"
-          onClick={dismiss}
-          className="rounded-lg border border-danger bg-transparent px-4 py-2.5 text-sm font-semibold text-danger transition hover:border-danger focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          // Player MUST acknowledge — the strike is irreversible and the framing
+          // demands a deliberate beat before the loop resumes.
+          dismissable={false}
+          size="md"
+          className="border-danger"
+          title={
+            <span className="flex items-center gap-2">
+              <Skull aria-hidden className={cn('h-4 w-4', tone('danger'))} />
+              <span className={cn(tone('danger'))}>{t('title')}</span>
+            </span>
+          }
+          footer={
+            <button
+              type="button"
+              onClick={dismiss}
+              className="rounded-lg border border-danger bg-transparent px-4 py-2.5 text-sm font-semibold text-danger transition hover:border-danger focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            >
+              {t('dismiss')}
+            </button>
+          }
         >
-          {t('dismiss')}
-        </button>
-      }
-    >
-      <div className="space-y-4">
-        <p className={cn('font-semibold leading-relaxed', tone('danger'))}>
-          {t(bodyKey, { attacker: attackerName })}
-        </p>
-        <ul className="ml-4 list-disc space-y-1 text-xs leading-relaxed text-fg-muted">
-          <li>{t(`effects.${notification.kind}.population`)}</li>
-          <li>{t(`effects.${notification.kind}.economy`)}</li>
-          <li>{t(`effects.${notification.kind}.aftermath`)}</li>
-        </ul>
-          <p className="text-[11px] italic leading-relaxed text-fg-faint">
-            {t('helper')}
-          </p>
-        </div>
+          <div className="space-y-4">
+            <p className={cn('font-semibold leading-relaxed', tone('danger'))}>
+              {t(bodyKey, { attacker: attackerName })}
+            </p>
+            <ul className="ml-4 list-disc space-y-1 text-xs leading-relaxed text-fg-muted">
+              <li>{t(`effects.${notification.kind}.population`)}</li>
+              <li>{t(`effects.${notification.kind}.economy`)}</li>
+              <li>{t(`effects.${notification.kind}.aftermath`)}</li>
+            </ul>
+            <p className="text-[13px] italic leading-relaxed text-fg-faint">{t('helper')}</p>
+          </div>
         </Modal>
       </div>
     </>

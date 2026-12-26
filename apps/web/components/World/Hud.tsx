@@ -32,15 +32,15 @@ import {
   Volume2,
   VolumeX,
   X,
-} from './icons';
+} from '../icons';
 import { useTranslations } from 'next-intl';
-import { useEffect, useMemo, useState, type CSSProperties } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 
 import { cn } from '../../lib/cn';
 import { LENSES, PAGES, useWorld, type LensId, type PageId } from '../../lib/world/store';
 import { useAudioOptional, useSfx } from '../Audio';
 import { Bar, IconAct, RES_ICON, useNumbers, type ResId } from './kit';
-import css from './world.module.css';
+import css from '../ui/astrolabe.module.css';
 
 export const PAGE_ICON = {
   science: Sparkles,
@@ -55,46 +55,91 @@ export const PAGE_ICON = {
 // Stores
 // ---------------------------------------------------------------------------
 
+type Tone = 'good' | 'bad' | 'dim';
+const INK: Record<Tone, string> = {
+  good: 'var(--good)',
+  bad: 'var(--bad)',
+  dim: 'var(--paper-faint)',
+};
+/** What a store shows when it is pointed at. */
+interface Reading {
+  id: ResId;
+  rows: { name: string; value: string; tone?: Tone }[];
+}
+
+/** An icon set in a ring that fills with what it measures. */
+function Gauge({ id, fill, tone }: { id: ResId; fill?: number; tone?: Tone }) {
+  const Icon = RES_ICON[id];
+  const r = 16;
+  const round = Math.PI * 2 * r;
+  const v = Math.max(0, Math.min(1, fill ?? 0));
+  return (
+    <span className="relative grid h-9 w-9 shrink-0 place-items-center">
+      <svg viewBox="0 0 36 36" aria-hidden className="absolute inset-0 -rotate-90">
+        <circle cx="18" cy="18" r={r} fill="rgba(6,9,18,.55)" stroke="#e6bd72" strokeOpacity=".2" />
+        {fill !== undefined ? (
+          <circle
+            cx="18"
+            cy="18"
+            r={r}
+            fill="none"
+            stroke={tone === 'bad' ? 'var(--bad)' : 'var(--lamp)'}
+            strokeWidth="2.2"
+            strokeDasharray={`${v * round} ${round}`}
+            className="transition-[stroke-dasharray] duration-500 motion-reduce:transition-none"
+          />
+        ) : null}
+      </svg>
+      <Icon
+        aria-hidden
+        className="relative h-[19px] w-[19px] text-[color:var(--brass)] transition-colors group-hover:text-[color:var(--lamp)]"
+      />
+    </span>
+  );
+}
+
 function Store({
-  id,
   value,
   note,
-  noteTone,
+  tone,
+  fill,
   detail,
+  reading,
   onOpen,
+  onPoint,
 }: {
-  id: ResId;
   value: string;
   note?: string;
-  noteTone?: 'good' | 'bad' | 'dim';
+  tone?: Tone;
+  fill?: number;
   detail: string;
+  reading: Reading;
   onOpen?: () => void;
+  onPoint: (reading: Reading | null, el?: HTMLElement) => void;
 }) {
   const t = useTranslations('world.hud');
-  const Icon = RES_ICON[id];
+  const { id } = reading;
   return (
     <button
       type="button"
-      title={`${t(id as 'coins')} — ${detail}`}
       aria-label={`${t(id as 'coins')}: ${value}. ${detail}`}
       onClick={onOpen}
+      onPointerEnter={(e) => e.pointerType === 'mouse' && onPoint(reading, e.currentTarget)}
+      onPointerLeave={() => onPoint(null)}
+      onFocus={(e) =>
+        e.currentTarget.matches(':focus-visible') && onPoint(reading, e.currentTarget)
+      }
+      onBlur={() => onPoint(null)}
       data-testid={`store-${id}`}
-      className="group flex h-12 shrink-0 items-center gap-2 px-2.5 transition-colors hover:bg-[rgba(230,189,114,0.1)] sm:px-3"
+      className="group flex h-[54px] shrink-0 items-center gap-2 px-2 transition-colors first:pl-3 last:pr-4 hover:bg-[linear-gradient(180deg,rgba(230,189,114,0.18),transparent)]"
     >
-      <Icon aria-hidden className="h-[18px] w-[18px] text-[color:var(--brass)]" strokeWidth={1.8} />
-      <span className="text-left leading-tight">
-        <span className="block font-mono text-[14px] font-semibold tabular-nums">{value}</span>
+      <Gauge id={id} fill={fill} tone={tone} />
+      <span className="min-w-[34px] text-left leading-none">
+        <span className="block font-mono text-[17px] font-bold">{value}</span>
         {note ? (
           <span
-            className="block font-mono text-[11px] tabular-nums"
-            style={{
-              color:
-                noteTone === 'good'
-                  ? 'var(--good)'
-                  : noteTone === 'bad'
-                    ? 'var(--bad)'
-                    : 'var(--paper-faint)',
-            }}
+            className="mt-[3px] block font-mono text-[14px] font-medium"
+            style={{ color: INK[tone ?? 'dim'] }}
           >
             {note}
           </span>
@@ -106,74 +151,149 @@ function Store({
 
 export function Ribbon({ world }: { world: World }) {
   const t = useTranslations('world.hud');
-  const { short, delta } = useNumbers();
+  const { short, delta, percent } = useNumbers();
   const set = useWorld((s) => s.set);
+  const frame = useRef<HTMLDivElement | null>(null);
+  const [tip, setTip] = useState<{ id: ResId; x: number } | null>(null);
   const n = world.nations[0]!;
   const f = n.flow;
-  const stock = (id: StockId) => {
-    const d = f[id];
-    return (
-      <Store
-        key={id}
-        id={id}
-        value={short(n.stocks[id])}
-        note={delta(d)}
-        noteTone={d < -0.05 ? 'bad' : d > 0.05 ? 'good' : 'dim'}
-        detail={t('storeOf', { now: short(n.stocks[id]), limit: short(storeLimit(world, n, id)) })}
-        onOpen={() => set({ page: 'treasury' })}
-      />
-    );
+  const lean = (d: number): Tone => (d < -0.05 ? 'bad' : d > 0.05 ? 'good' : 'dim');
+  const point = (r: Reading | null, el?: HTMLElement) => {
+    if (!r || !el || !frame.current) return setTip(null);
+    const box = el.getBoundingClientRect();
+    setTip({ id: r.id, x: box.left + box.width / 2 - frame.current.getBoundingClientRect().left });
   };
-  const flow = (id: 'power' | 'water', have: number, need: number) => (
-    <Store
-      id={id}
-      value={`${short(need)}/${short(have)}`}
-      note={delta(have - need)}
-      noteTone={have < need ? 'bad' : 'good'}
-      detail={t('usedOf', { used: short(need), total: short(have) })}
-      onOpen={() => set({ page: 'treasury' })}
-    />
-  );
+  const weekly = (d: number) => ({ name: t('weekly'), value: delta(d), tone: lean(d) });
+  const flow = (id: 'power' | 'water', have: number, need: number) => ({
+    value: `${short(need)}/${short(have)}`,
+    note: delta(have - need),
+    tone: (have < need ? 'bad' : 'good') as Tone,
+    fill: have > 0 ? need / have : need > 0 ? 1 : 0,
+    detail: t('usedOf', { used: short(need), total: short(have) }),
+    onOpen: () => set({ page: 'treasury' }),
+    reading: {
+      id,
+      rows: [
+        { name: t('made'), value: short(have) },
+        { name: t('needed'), value: short(need) },
+      ],
+    },
+  });
+  const groups: Omit<Parameters<typeof Store>[0], 'onPoint'>[][] = [
+    [
+      {
+        value: short(n.coins),
+        note: delta(f.coins),
+        tone: f.coins < 0 ? 'bad' : 'good',
+        detail: t('perWeek', { n: delta(f.coins) }),
+        onOpen: () => set({ page: 'treasury' }),
+        reading: { id: 'coins', rows: [weekly(f.coins)] },
+      },
+      ...(['food', 'materials', 'goods', 'ore'] as const).map((id: StockId) => {
+        const limit = storeLimit(world, n, id);
+        return {
+          value: short(n.stocks[id]),
+          note: delta(f[id]),
+          tone: lean(f[id]),
+          fill: n.stocks[id] / limit,
+          detail: t('storeOf', { now: short(n.stocks[id]), limit: short(limit) }),
+          onOpen: () => set({ page: 'treasury' }),
+          reading: {
+            id,
+            rows: [
+              { name: t('stock'), value: `${short(n.stocks[id])}/${short(limit)}` },
+              weekly(f[id]),
+            ],
+          },
+        };
+      }),
+    ],
+    [
+      flow('power', f.power, f.powerNeed),
+      flow('water', f.water, f.waterNeed),
+      {
+        value: short(f.knowledge),
+        detail: t('perWeek', { n: delta(f.knowledge) }),
+        onOpen: () => set({ page: 'science' }),
+        reading: { id: 'knowledge', rows: [weekly(f.knowledge)] },
+      },
+    ],
+    [
+      {
+        value: t('thousand', { n: Math.round(f.pop) }),
+        fill: f.homes > 0 ? f.pop / f.homes : 0,
+        detail: `${short(f.pop)}/${short(f.homes)}`,
+        reading: {
+          id: 'people',
+          rows: [{ name: t('housed'), value: `${short(f.pop)}/${short(f.homes)}` }],
+        },
+      },
+      {
+        value: percent(f.morale),
+        fill: f.morale,
+        tone: f.morale < 0.4 ? 'bad' : undefined,
+        detail: t('morale'),
+        onOpen: () => set({ page: 'council' }),
+        reading: { id: 'morale', rows: [] },
+      },
+    ],
+  ];
+  // Looked up again each week, so that an open reading stays true.
+  const told = tip && groups.flat().find((s) => s.reading.id === tip.id)?.reading;
   return (
-    <div
-      role="group"
-      aria-label={t('resources')}
-      className={cn(
-        css.plate,
-        css.noscroll,
-        'pointer-events-auto flex max-w-full items-center overflow-x-auto',
-      )}
-    >
-      <Store
-        id="coins"
-        value={short(n.coins)}
-        note={delta(f.coins)}
-        noteTone={f.coins < 0 ? 'bad' : 'good'}
-        detail={t('perWeek', { n: delta(f.coins) })}
-        onOpen={() => set({ page: 'treasury' })}
-      />
-      {(['food', 'materials', 'goods', 'ore'] as const).map(stock)}
-      <span aria-hidden className="h-7 w-px shrink-0 bg-[rgba(230,189,114,0.25)]" />
-      {flow('power', f.power, f.powerNeed)}
-      {flow('water', f.water, f.waterNeed)}
-      <Store
-        id="knowledge"
-        value={short(f.knowledge)}
-        detail={t('perWeek', { n: delta(f.knowledge) })}
-        onOpen={() => set({ page: 'science' })}
-      />
-      <span aria-hidden className="h-7 w-px shrink-0 bg-[rgba(230,189,114,0.25)]" />
-      <Store
-        id="people"
-        value={t('thousand', { n: Math.round(f.pop) })}
-        detail={`${short(f.pop)}/${short(f.homes)}`}
-      />
-      <Store
-        id="morale"
-        value={`${Math.round(f.morale * 100)}%`}
-        detail={t('morale')}
-        onOpen={() => set({ page: 'council' })}
-      />
+    <div ref={frame} className="pointer-events-auto relative max-w-full">
+      <div className={css.plate}>
+        <div
+          role="group"
+          aria-label={t('resources')}
+          className={cn(css.noscroll, 'flex max-w-full items-center overflow-x-auto')}
+        >
+          {groups.map((g, i) => (
+            <Fragment key={i}>
+              {i > 0 ? (
+                <span
+                  aria-hidden
+                  className="mx-1 h-8 w-px shrink-0 bg-[linear-gradient(180deg,transparent,rgba(230,189,114,0.5),transparent)]"
+                />
+              ) : null}
+              {g.map((s) => (
+                <Store key={s.reading.id} {...s} onPoint={point} />
+              ))}
+            </Fragment>
+          ))}
+        </div>
+      </div>
+      {told && tip ? (
+        <div
+          aria-hidden
+          className="pointer-events-none absolute top-[calc(100%+8px)] z-30"
+          style={{ left: tip.x }}
+        >
+          <div
+            className={cn(css.plate, css.fade, '-translate-x-1/2 px-4 py-3 !duration-150')}
+            style={{ animationDuration: '140ms' }}
+          >
+            <p className={cn(css.display, 'whitespace-nowrap text-[19px] leading-none')}>
+              {t(told.id as 'coins')}
+            </p>
+            {told.rows.length ? (
+              <dl className="mt-2 min-w-[168px]">
+                {told.rows.map((r) => (
+                  <div key={r.name} className="flex justify-between gap-6 whitespace-nowrap py-0.5">
+                    <dt className="text-[16px] text-[color:var(--paper-dim)]">{r.name}</dt>
+                    <dd
+                      className="font-mono text-[16px] font-bold"
+                      style={r.tone ? { color: INK[r.tone] } : undefined}
+                    >
+                      {r.value}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            ) : null}
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }
@@ -223,6 +343,12 @@ export function Dial({ world }: { world: World }) {
               <stop offset="0%" stopColor="#1b2747" />
               <stop offset="100%" stopColor="#080c18" />
             </radialGradient>
+            <linearGradient id="dial-rim" x1="0" y1="0" x2="0.4" y2="1">
+              <stop offset="0%" stopColor="#fff0c8" />
+              <stop offset="45%" stopColor="#b98a3f" />
+              <stop offset="70%" stopColor="#6e4f22" />
+              <stop offset="100%" stopColor="#dcb067" />
+            </linearGradient>
           </defs>
           <circle
             cx="80"
@@ -232,7 +358,20 @@ export function Dial({ world }: { world: World }) {
             stroke="#e6bd72"
             strokeOpacity="0.55"
           />
-          <circle cx="80" cy="80" r="74" fill="none" stroke="#e6bd72" strokeOpacity="0.16" />
+          <circle cx="80" cy="80" r="76" fill="none" stroke="url(#dial-rim)" strokeWidth="3.4" />
+          <circle cx="80" cy="80" r="72.5" fill="none" stroke="#e6bd72" strokeOpacity="0.3" />
+          <circle cx="80" cy="80" r="44" fill="none" stroke="#e6bd72" strokeOpacity="0.2" />
+          {[0, 1, 2, 3].map((i) => {
+            const [x, y] = polar(67, i / 4);
+            return (
+              <path
+                key={i}
+                d="M0 -5.5L3.4 0L0 5.5L-3.4 0Z"
+                transform={`translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${i * 90})`}
+                fill="#e6bd72"
+              />
+            );
+          })}
           {SEASONS.map((s, i) => (
             <path
               key={s.id}
@@ -279,12 +418,13 @@ export function Dial({ world }: { world: World }) {
             />
           ) : null}
           <line
-            x1="80"
-            y1="80"
+            x1={polar(45, turn)[0].toFixed(2)}
+            y1={polar(45, turn)[1].toFixed(2)}
             x2={hx.toFixed(2)}
             y2={hy.toFixed(2)}
             stroke="#e6bd72"
-            strokeOpacity="0.35"
+            strokeOpacity="0.8"
+            strokeWidth="1.6"
           />
           <circle
             cx={hx.toFixed(2)}
@@ -303,15 +443,15 @@ export function Dial({ world }: { world: World }) {
           }}
           aria-label={speed === 0 ? t('play') : t('pause')}
           data-testid="dial-play"
-          className="absolute inset-[21%] flex flex-col items-center justify-center rounded-full text-center transition-colors hover:bg-white/[0.06]"
+          className="absolute inset-[23%] flex flex-col items-center justify-center rounded-full text-center transition-colors hover:bg-white/[0.06]"
         >
           <span
-            className={cn(css.display, 'text-[17px] leading-none sm:text-[19px]')}
+            className={cn(css.display, 'text-[19px] leading-none sm:text-[19px]')}
             data-testid="dial-year"
           >
             {t('year', { n: Math.floor(world.tick / WEEKS) + 1 })}
           </span>
-          <span className="mt-1 text-[11px] leading-none" style={{ color: season.color }}>
+          <span className="mt-1 text-[14px] font-bold leading-none" style={{ color: season.color }}>
             {t(season.id)}
           </span>
           {speed === 0 ? (
@@ -325,7 +465,7 @@ export function Dial({ world }: { world: World }) {
         </button>
       </div>
       <div
-        className={cn(css.plate, 'mb-2 flex flex-col')}
+        className={cn(css.plate, css.slip, 'mb-2 flex flex-col')}
         role="group"
         aria-label={t('speed', { n: speed })}
       >
@@ -378,11 +518,14 @@ export function PageDock() {
               sfx('sfx.panel-open');
               set({ page: page === id ? null : id });
             }}
-            className={cn(css.icon, '!h-[52px] !w-auto min-w-[46px] px-1.5 sm:min-w-[74px]')}
+            className={cn(
+              css.icon,
+              '!h-[62px] !w-auto min-w-[46px] px-1.5 first:rounded-l-[9px] last:rounded-r-[9px] sm:min-w-[78px]',
+            )}
           >
             <span className="flex flex-col items-center gap-1">
-              <Icon aria-hidden className="h-[18px] w-[18px]" strokeWidth={1.8} />
-              <span className="sr-only text-[11px] leading-none sm:not-sr-only">
+              <Icon aria-hidden className="h-[25px] w-[25px]" strokeWidth={1.4} />
+              <span className="sr-only text-[14px] font-medium leading-none sm:not-sr-only">
                 {t(`page.${id}`)}
               </span>
             </span>
@@ -433,7 +576,7 @@ export function LensDock({ home }: { home: number }) {
                 set({ lens: id });
               }}
               className={cn(
-                'flex w-full items-center gap-2.5 rounded-sm px-2.5 py-2 text-left text-sm transition-colors hover:bg-white/[0.07]',
+                'flex w-full items-center gap-2.5 rounded-sm px-2.5 py-2 text-left text-[16px] transition-colors hover:bg-white/[0.07]',
                 lens === id && 'bg-[rgba(230,189,114,0.16)]',
               )}
             >
@@ -454,20 +597,20 @@ export function LensDock({ home }: { home: number }) {
           aria-expanded={open}
           aria-pressed={lens !== 'none'}
           onClick={() => setOpen((v) => !v)}
-          className="!h-[52px] !w-[46px]"
+          className="!h-[62px] !w-[50px]"
           data-testid="lens-toggle"
         />
         <IconAct
           icon={Crosshair}
           label={t('hud.home')}
           onClick={() => fly(home, 40)}
-          className="!h-[52px] !w-[46px]"
+          className="!h-[62px] !w-[50px]"
         />
         <IconAct
           icon={Orbit}
           label={t('hud.orbit')}
           onClick={() => fly(home, 235)}
-          className="!hidden !h-[52px] !w-[46px] sm:!grid"
+          className="!hidden !h-[62px] !w-[50px] sm:!grid"
         />
       </div>
     </div>
@@ -489,7 +632,7 @@ export function Goals({ world }: { world: World }) {
   const done = list.filter((g) => g.now >= g.target).length;
   return (
     <section
-      className={cn(css.plate, 'pointer-events-auto w-[min(272px,calc(100vw-24px))] px-4 py-3')}
+      className={cn(css.plate, 'pointer-events-auto w-[min(290px,calc(100vw-24px))] px-4 py-3')}
       aria-label={t('hud.goals')}
     >
       <button
@@ -510,7 +653,7 @@ export function Goals({ world }: { world: World }) {
             {t(`chapter.${chapter.id}.name`)}
           </span>
         </span>
-        <span className="flex shrink-0 items-center gap-1.5 font-mono text-xs text-[color:var(--paper-dim)]">
+        <span className="flex shrink-0 items-center gap-1.5 font-mono text-[14px] text-[color:var(--paper-dim)]">
           {done}/{list.length}
           {open ? (
             <ChevronUp aria-hidden className="h-4 w-4" />
@@ -526,13 +669,13 @@ export function Goals({ world }: { world: World }) {
             return (
               <li
                 key={g.id}
-                className={cn('text-[13px] leading-snug', ok && 'text-[color:var(--paper-faint)]')}
+                className={cn('text-[15px] leading-snug', ok && 'text-[color:var(--paper-faint)]')}
               >
                 <span className="flex items-baseline justify-between gap-2">
                   <span className={cn(ok && 'line-through decoration-[color:var(--brass)]')}>
                     {t(`goal.${g.id}`)}
                   </span>
-                  <span className="font-mono text-xs tabular-nums">
+                  <span className="font-mono text-[14px] tabular-nums">
                     {ok ? '✓' : `${short(g.now)}/${short(g.target)}`}
                   </span>
                 </span>
@@ -583,10 +726,7 @@ export function Advisor({ world }: { world: World }) {
                 fly(world.nations[0]!.capital);
               }
             }}
-            className={cn(
-              css.plate,
-              'flex items-center gap-2 px-3 py-1.5 text-[13px] transition-colors hover:bg-[rgba(255,196,107,0.16)]',
-            )}
+            className={cn(css.plate, css.slip, 'flex items-center gap-2 px-3 py-1.5 text-[15px] ')}
           >
             <AlertTriangle aria-hidden className="h-3.5 w-3.5 text-[color:var(--warn)]" />
             {t(`trouble.${x.id}`)}
@@ -667,8 +807,9 @@ export function Toasts({ world }: { world: World }) {
             key={id}
             className={cn(
               css.plate,
+              css.slip,
               css.rise,
-              'pointer-events-auto flex max-w-[92vw] items-center gap-1 pl-3.5 text-[13px]',
+              'pointer-events-auto flex max-w-[92vw] items-center gap-1 pl-3.5 text-[15px]',
             )}
             style={{ borderColor: bad ? 'rgba(255,141,120,.6)' : undefined } as CSSProperties}
           >
@@ -708,14 +849,14 @@ export function CornerButtons() {
             audio.setCategoryMuted('music', !muted);
             audio.setCategoryMuted('sfx', !muted);
           }}
-          className="!hidden !h-12 sm:!grid"
+          className="!hidden !h-[54px] !w-[50px] sm:!grid"
         />
       ) : null}
       <IconAct
         icon={Menu}
         label={t('menu')}
         onClick={() => set({ menu: true })}
-        className="!h-12 !w-12"
+        className="!h-[54px] !w-[50px]"
         data-testid="world-menu"
       />
     </div>

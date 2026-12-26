@@ -4,7 +4,7 @@
 // regards the player, and the door in or out.
 
 import type { ActiveBlocId, Bloc } from '@aurion/engine';
-import { ChevronDown, Crown, DoorOpen, LogIn } from 'lucide-react';
+import { ChevronDown, Crown, DoorOpen, LogIn } from '../../icons';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
@@ -64,26 +64,38 @@ export function Blocs({ w, onErrors }: { w: World; onErrors?: (errors: string[])
       onConfirm: async () => {
         if (!(await register())) return;
         if (await commit({ type: 'leaveBloc' })) {
-          pushActionToast({ message: tToast('left', { bloc: w.tScenario(bloc.nameKey) }), tone: 'info' });
+          pushActionToast({
+            message: tToast('left', { bloc: w.tScenario(bloc.nameKey) }),
+            tone: 'info',
+          });
         }
       },
     });
 
   return (
     <section aria-label={t('title')} className="flex flex-col gap-2" data-testid="diplomacy-blocs">
-      <SectionTitle aside={mine ? w.tScenario(mine.nameKey) : t('unaligned')}>{t('title')}</SectionTitle>
-      <p className="text-[11px] leading-snug text-fg-faint">{t('intro')}</p>
+      <SectionTitle aside={mine ? w.tScenario(mine.nameKey) : t('unaligned')}>
+        {t('title')}
+      </SectionTitle>
+      <p className="text-[13px] leading-snug text-fg-faint">{t('intro')}</p>
       {blocs.map((bloc) => {
         const isMine = mine?.id === bloc.id;
         const expanded = open === bloc.id;
         const reputation = w.state.reputation?.[bloc.id] ?? 0;
         const leader = bloc.leaderCountryId;
         return (
-          <Card key={bloc.id} tone={isMine ? 'accent' : 'neutral'} data-testid={`bloc-card-${bloc.id}`} className="flex flex-col gap-2.5">
+          <Card
+            key={bloc.id}
+            tone={isMine ? 'accent' : 'neutral'}
+            data-testid={`bloc-card-${bloc.id}`}
+            className="flex flex-col gap-2.5"
+          >
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
-                <h4 className="truncate text-[13px] font-semibold text-fg">{w.tScenario(bloc.nameKey)}</h4>
-                <p className="mt-0.5 flex items-center gap-1 truncate text-[11px] text-fg-faint">
+                <h4 className="truncate text-[13px] font-semibold text-fg">
+                  {w.tScenario(bloc.nameKey)}
+                </h4>
+                <p className="mt-0.5 flex items-center gap-1 truncate text-[13px] text-fg-faint">
                   <Crown aria-hidden className="h-3 w-3 shrink-0" />
                   {leader ? t('leader', { name: w.nameOf(leader) }) : t('noLeader')}
                   <span aria-hidden>·</span>
@@ -94,7 +106,7 @@ export function Blocs({ w, onErrors }: { w: World; onErrors?: (errors: string[])
             </div>
 
             <div>
-              <div className="mb-1.5 flex items-baseline justify-between text-[11px]">
+              <div className="mb-1.5 flex items-baseline justify-between text-[13px]">
                 <span className="text-fg-muted">{t('reputation')}</span>
                 <AttitudeValue attitude={reputation} className="text-xs" />
               </div>
@@ -106,17 +118,31 @@ export function Blocs({ w, onErrors }: { w: World; onErrors?: (errors: string[])
                 type="button"
                 aria-expanded={expanded}
                 onClick={() => setOpen(expanded ? null : bloc.id)}
-                className="inline-flex items-center gap-1 rounded text-[11px] font-medium text-fg-muted hover:text-fg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                className="inline-flex items-center gap-1 rounded text-[13px] font-medium text-fg-muted hover:text-fg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
               >
                 {t('showMembers')}
-                <ChevronDown aria-hidden className={cn('h-3.5 w-3.5 transition-transform', expanded && 'rotate-180')} />
+                <ChevronDown
+                  aria-hidden
+                  className={cn('h-3.5 w-3.5 transition-transform', expanded && 'rotate-180')}
+                />
               </button>
               {isMine ? (
-                <Button size="sm" variant="ghost" icon={DoorOpen} onClick={() => leave(bloc)} data-testid="bloc-leave">
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  icon={DoorOpen}
+                  onClick={() => leave(bloc)}
+                  data-testid="bloc-leave"
+                >
                   {t('leave')}
                 </Button>
               ) : (
-                <Button size="sm" icon={LogIn} onClick={() => join(bloc)} data-testid={`bloc-join-${bloc.id}`}>
+                <Button
+                  size="sm"
+                  icon={LogIn}
+                  onClick={() => join(bloc)}
+                  data-testid={`bloc-join-${bloc.id}`}
+                >
                   {t('join')}
                 </Button>
               )}
@@ -124,9 +150,9 @@ export function Blocs({ w, onErrors }: { w: World; onErrors?: (errors: string[])
 
             {expanded ? (
               bloc.memberCountryIds.length === 0 ? (
-                <p className="text-[11px] text-fg-faint">{t('empty')}</p>
+                <p className="text-[13px] text-fg-faint">{t('empty')}</p>
               ) : (
-                <ul className="flex flex-wrap gap-1.5 border-t border-white/10 pt-2.5">
+                <ul className="flex flex-wrap gap-1.5 border-t border-accent/20 pt-2.5">
                   {bloc.memberCountryIds.map((id) => {
                     const c = w.state.countries[id];
                     if (!c) return null;
@@ -138,14 +164,17 @@ export function Blocs({ w, onErrors }: { w: World; onErrors?: (errors: string[])
                           disabled={isPlayer}
                           onClick={() => w.selectTarget(id)}
                           className={cn(
-                            'inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[11px] transition-colors',
+                            'inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[13px] transition-colors',
                             'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
                             isPlayer
                               ? 'border-accent/40 bg-accent/10 text-accent'
-                              : 'border-white/10 text-fg-muted hover:border-white/30 hover:text-fg',
+                              : 'border-accent/20 text-fg-muted hover:border-accent/60 hover:text-fg',
                           )}
                         >
-                          <CountryDot color={isPlayer ? 'var(--color-accent)' : c.color} className="h-2 w-2" />
+                          <CountryDot
+                            color={isPlayer ? 'var(--color-accent)' : c.color}
+                            className="h-2 w-2"
+                          />
                           {w.nameOf(id)}
                         </button>
                       </li>

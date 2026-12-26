@@ -57,7 +57,7 @@ export function ConfirmModal() {
             type="button"
             onClick={handleCancel}
             disabled={busy}
-            className="rounded-lg border border-white/10 bg-transparent px-4 py-2.5 text-sm font-semibold text-fg transition hover:border-white/25 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-50"
+            className="rounded-lg border border-accent/20 bg-transparent px-4 py-2.5 text-sm font-semibold text-fg transition hover:border-accent/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-50"
           >
             {t(cancelKey)}
           </button>
@@ -68,7 +68,7 @@ export function ConfirmModal() {
             className={cn(
               'rounded-lg border px-4 py-2.5 text-sm font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-50',
               tone === 'danger'
-                ? 'border-white/10 bg-transparent text-danger hover:border-danger'
+                ? 'border-accent/20 bg-transparent text-danger hover:border-danger'
                 : 'border-accent bg-accent text-black hover:border-accent-strong hover:bg-accent-strong',
             )}
           >

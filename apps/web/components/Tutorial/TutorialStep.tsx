@@ -20,6 +20,7 @@ import {
 } from 'react';
 
 import { cn } from '../../lib/cn';
+import css from '../ui/astrolabe.module.css';
 
 export type TutorialStepPosition = 'top' | 'bottom' | 'left' | 'right';
 
@@ -147,8 +148,7 @@ export function TutorialStep({
     // Clamp the arrow so it always sits inside the card edge with a small
     // safety margin (it has its own width).
     const arrowMin = 16;
-    const arrowMax =
-      position === 'top' || position === 'bottom' ? cardW - 16 : cardH - 16;
+    const arrowMax = position === 'top' || position === 'bottom' ? cardW - 16 : cardH - 16;
     arrowOffset = Math.min(Math.max(arrowOffset, arrowMin), arrowMax);
 
     return { x, y, arrowSide: position, arrowOffset };
@@ -191,9 +191,7 @@ export function TutorialStep({
     if (e.key !== 'Tab') return;
     const card = cardRef.current;
     if (!card) return;
-    const focusables = Array.from(
-      card.querySelectorAll<HTMLElement>('button:not([disabled])'),
-    );
+    const focusables = Array.from(card.querySelectorAll<HTMLElement>('button:not([disabled])'));
     if (focusables.length === 0) return;
     const first = focusables[0];
     const last = focusables[focusables.length - 1];
@@ -227,7 +225,7 @@ export function TutorialStep({
         maxWidth: 'calc(100vw - 24px)',
       }}
       className={cn(
-        'pointer-events-auto z-50 flex flex-col gap-3 rounded-2xl border border-white/15 bg-[oklch(0.16_0.016_255)] p-4 text-sm text-fg shadow-2xl outline-none transition-opacity duration-200',
+        'pointer-events-auto z-50 flex flex-col gap-3 glass-panel rounded-2xl p-4 text-sm text-fg shadow-2xl outline-none transition-opacity duration-200',
         placed ? 'opacity-100' : 'opacity-0',
       )}
     >
@@ -237,16 +235,16 @@ export function TutorialStep({
       {placed && placed.arrowOffset >= 0 ? (
         <span
           aria-hidden
-          className="absolute h-3 w-3 rotate-45 border border-white/15 bg-[oklch(0.16_0.016_255)]"
+          className="absolute h-3 w-3 rotate-45 bg-[#141d37]"
           style={arrowStyle(arrowSide, placed.arrowOffset)}
         />
       ) : null}
 
       <header className="flex items-baseline justify-between gap-2">
-        <h2 className="text-base font-semibold text-fg">{title}</h2>
-        <span className="text-[11px] uppercase tracking-wider text-fg-faint">
-          {stepLabel}
-        </span>
+        <h2 className="font-display font-normal [font-size-adjust:none] text-[21px] leading-tight text-fg">
+          {title}
+        </h2>
+        <span className="text-[13px] uppercase tracking-wider text-fg-faint">{stepLabel}</span>
       </header>
       <p className="text-sm leading-relaxed text-fg-muted">{body}</p>
       <footer className="mt-1 flex items-center justify-between gap-2">
@@ -262,7 +260,7 @@ export function TutorialStep({
             <button
               type="button"
               onClick={onPrev}
-              className="rounded-lg border border-white/15 px-3 py-1.5 text-xs font-medium text-fg-muted transition hover:border-white/30 hover:text-fg focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+              className={cn(css.button, 'min-h-9 px-4 py-1 text-sm')}
             >
               {prevLabel}
             </button>
@@ -271,7 +269,7 @@ export function TutorialStep({
             ref={nextButtonRef}
             type="button"
             onClick={onNext}
-            className="rounded-lg bg-accent px-3.5 py-1.5 text-xs font-semibold text-black transition hover:bg-accent-strong focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            className={cn(css.button, css.primary, 'min-h-9 px-4 py-1 text-sm')}
           >
             {nextLabel}
           </button>
@@ -281,10 +279,7 @@ export function TutorialStep({
   );
 }
 
-function arrowStyle(
-  side: TutorialStepPosition,
-  offset: number,
-): React.CSSProperties {
+function arrowStyle(side: TutorialStepPosition, offset: number): React.CSSProperties {
   // Arrow is a 12px square rotated 45°. Half of it must sit outside the card,
   // so we offset by -6px on the relevant axis.
   switch (side) {

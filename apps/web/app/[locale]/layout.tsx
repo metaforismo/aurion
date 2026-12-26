@@ -16,14 +16,6 @@ import '../globals.css';
 // fetched from Google at build time: the build works offline and the game
 // never calls a font CDN.
 //
-// Space Grotesk: geometric sans for the UI. JetBrains Mono: every number that
-// changes in real time (tabular by default in globals.css).
-const spaceGrotesk = localFont({
-  src: '../fonts/space-grotesk-latin.woff2',
-  weight: '300 700',
-  display: 'swap',
-  variable: '--font-space-grotesk',
-});
 
 const jetBrainsMono = localFont({
   src: '../fonts/jetbrains-mono-latin.woff2',
@@ -93,7 +85,7 @@ export default async function LocaleLayout({
     <html
       lang={locale}
       data-scroll-behavior="smooth"
-      className={`${spaceGrotesk.variable} ${jetBrainsMono.variable} ${marcellus.variable} ${alegreyaSans.variable} h-full`}
+      className={`${jetBrainsMono.variable} ${marcellus.variable} ${alegreyaSans.variable} h-full`}
     >
       <body className="min-h-full bg-bg font-sans text-fg antialiased">
         <NextIntlClientProvider locale={locale} messages={messages}>

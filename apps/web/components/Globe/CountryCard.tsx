@@ -4,7 +4,7 @@
 // are, how they stand toward you, and one-tap routes into the systems that
 // act on them.
 
-import { Coins, Flag, Landmark, Shield, UserSearch, X } from 'lucide-react';
+import { Coins, Flag, Landmark, Shield, UserSearch, X } from '../icons';
 import { useFormatter, useTranslations } from 'next-intl';
 
 import { cn } from '../../lib/cn';
@@ -32,7 +32,9 @@ export default function CountryCard() {
       ? `${country.id}::${state.playerCountryId}`
       : `${state.playerCountryId}::${country.id}`;
   const rel = key ? state.relations[key as keyof typeof state.relations] : undefined;
-  const intel = isPlayer ? 'full' : (state.countries[state.playerCountryId]?.intelligence.knownIntel[country.id] ?? 'none');
+  const intel = isPlayer
+    ? 'full'
+    : (state.countries[state.playerCountryId]?.intelligence.knownIntel[country.id] ?? 'none');
   const knows = intel === 'full' || intel === 'partial';
   const compact = (n: number) => fmt.number(n, { notation: 'compact', maximumFractionDigits: 1 });
   const spaceDone = isPlayer
@@ -42,14 +44,17 @@ export default function CountryCard() {
   const status = isPlayer
     ? { label: t('you'), cls: 'border-accent/50 bg-accent/15 text-accent' }
     : rel?.atWar
-      ? { label: t('status.war'), cls: 'border-[#ff5d4d]/50 bg-[#ff5d4d]/15 text-[#ff8a7d]' }
+      ? { label: t('status.war'), cls: 'border-danger/50 bg-danger/15 text-danger' }
       : rel?.treaties.includes('alliance')
         ? { label: t('status.ally'), cls: 'border-success/50 bg-success/15 text-success' }
         : rel?.treaties.includes('sanctions')
           ? { label: t('status.sanctions'), cls: 'border-warning/50 bg-warning/15 text-warning' }
           : rel?.treaties.includes('tradeDeal')
-            ? { label: t('status.trade'), cls: 'border-[#5cc8ff]/50 bg-[#5cc8ff]/15 text-[#8ad8ff]' }
-            : { label: t('status.neutral'), cls: 'border-white/15 bg-white/5 text-fg-muted' };
+            ? {
+                label: t('status.trade'),
+                cls: 'border-info/50 bg-info/15 text-info',
+              }
+            : { label: t('status.neutral'), cls: 'border-accent/20 bg-white/5 text-fg-muted' };
 
   const actions: { panel: PanelId; label: string; icon: typeof Flag }[] = isPlayer
     ? [
@@ -82,12 +87,19 @@ export default function CountryCard() {
         />
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
-            <h3 className="truncate text-base font-semibold leading-tight text-fg">{name}</h3>
-            <span className={cn('shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-semibold', status.cls)}>
+            <h3 className="truncate font-display font-normal [font-size-adjust:none] text-[21px] leading-tight text-fg">
+              {name}
+            </h3>
+            <span
+              className={cn(
+                'shrink-0 rounded-full border px-2 py-0.5 text-[12px] font-semibold',
+                status.cls,
+              )}
+            >
               {status.label}
             </span>
           </div>
-          <p className="truncate text-[11px] text-fg-faint">{capital}</p>
+          <p className="truncate text-[13px] text-fg-faint">{capital}</p>
         </div>
         <button
           type="button"
@@ -106,12 +118,18 @@ export default function CountryCard() {
           { label: t('army'), value: knows ? compact(country.military.armySize) : '?' },
           {
             label: t('attitude'),
-            value: isPlayer ? '—' : rel ? `${rel.attitude > 0 ? '+' : ''}${Math.round(rel.attitude)}` : '0',
+            value: isPlayer
+              ? '—'
+              : rel
+                ? `${rel.attitude > 0 ? '+' : ''}${Math.round(rel.attitude)}`
+                : '0',
           },
           { label: t('space'), value: String(spaceDone) },
         ].map((s) => (
           <div key={s.label} className="rounded-lg bg-white/[0.05] px-1 py-1.5">
-            <dt className="truncate text-[9px] uppercase tracking-wider text-fg-faint">{s.label}</dt>
+            <dt className="truncate text-[12px] uppercase tracking-wider text-fg-faint">
+              {s.label}
+            </dt>
             <dd className="numeric-tabular font-mono text-sm text-fg">{s.value}</dd>
           </div>
         ))}
@@ -123,7 +141,7 @@ export default function CountryCard() {
             key={a.panel}
             type="button"
             onClick={() => setSelectedPanel(a.panel)}
-            className="flex items-center justify-center gap-1.5 rounded-lg border border-white/10 px-2 py-1.5 text-xs font-medium text-fg-muted transition-colors hover:border-accent/50 hover:bg-accent/10 hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+            className="flex items-center justify-center gap-1.5 rounded-lg border border-accent/20 px-2 py-1.5 text-xs font-medium text-fg-muted transition-colors hover:border-accent/50 hover:bg-accent/10 hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
           >
             <a.icon aria-hidden className="h-3.5 w-3.5" />
             {a.label}

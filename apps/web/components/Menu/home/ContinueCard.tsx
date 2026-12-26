@@ -2,7 +2,7 @@
 
 // The save you were playing: who, where, when — and one button to go back.
 
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight } from '../../icons';
 import { useFormatter, useLocale, useNow, useTranslations } from 'next-intl';
 import { kardashevType } from '@aurion/engine';
 
@@ -43,7 +43,7 @@ export function ContinueCard({ save }: { save: SaveSummary }) {
         style={{ backgroundColor: digest?.nationColor ?? save.thumbnailColor }}
       />
       <div className="flex items-baseline justify-between gap-3">
-        <h2 className="text-[11px] font-semibold uppercase tracking-[0.2em] text-accent">
+        <h2 className="text-[13px] font-semibold uppercase tracking-[0.2em] text-accent">
           {t('continue')}
         </h2>
         <span className="truncate font-mono text-[11px] text-fg-faint">

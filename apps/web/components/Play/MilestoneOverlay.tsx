@@ -5,7 +5,7 @@
 // sits above any decision the milestone triggers, so the celebration comes
 // first; a click anywhere (or a few seconds) moves on.
 
-import { Orbit, Sparkles } from 'lucide-react';
+import { Orbit, Sparkles } from '../icons';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { getCosmosProject, kardashevType, type CosmosBodyId } from '@aurion/engine';
@@ -13,7 +13,9 @@ import { getCosmosProject, kardashevType, type CosmosBodyId } from '@aurion/engi
 import { useGameStore } from '../../lib/store';
 import { Button } from '../ui';
 
-type Milestone = { key: string; kind: 'body'; body: CosmosBodyId } | { key: string; kind: 'type'; type: 1 | 2 };
+type Milestone =
+  | { key: string; kind: 'body'; body: CosmosBodyId }
+  | { key: string; kind: 'type'; type: 1 | 2 };
 
 const AUTO_DISMISS_MS = 9000;
 
@@ -25,7 +27,9 @@ export function MilestoneOverlay() {
   const [queue, setQueue] = useState<Milestone[]>([]);
   // What had already been reached the last time we looked. Compared during
   // render (derived state) so a new milestone is queued exactly once.
-  const [seen, setSeen] = useState<{ saveId: string | null; bodies: string; type: number } | null>(null);
+  const [seen, setSeen] = useState<{ saveId: string | null; bodies: string; type: number } | null>(
+    null,
+  );
 
   if (cosmos) {
     const bodies = new Set<CosmosBodyId>();
@@ -43,9 +47,11 @@ export function MilestoneOverlay() {
         const before = new Set(seen.bodies.split(','));
         const fresh: Milestone[] = [];
         for (const body of bodies) {
-          if (body !== 'earth' && !before.has(body)) fresh.push({ key: `body:${body}`, kind: 'body', body });
+          if (body !== 'earth' && !before.has(body))
+            fresh.push({ key: `body:${body}`, kind: 'body', body });
         }
-        if (type > seen.type && (type === 1 || type === 2)) fresh.push({ key: `type:${type}`, kind: 'type', type });
+        if (type > seen.type && (type === 1 || type === 2))
+          fresh.push({ key: `type:${type}`, kind: 'type', type });
         if (fresh.length > 0) setQueue((q) => [...q, ...fresh]);
       }
     }
@@ -75,7 +81,8 @@ export function MilestoneOverlay() {
   const dismiss = () => setQueue((q) => q.slice(1));
   const isType = current.kind === 'type';
   const base = isType ? `type.${current.type}` : `body.${current.body}`;
-  const visit = !isType && (current.body === 'moon' || current.body === 'mars') ? current.body : null;
+  const visit =
+    !isType && (current.body === 'moon' || current.body === 'mars') ? current.body : null;
   const tone = isType ? '#E8B45A' : '#5cc8ff';
 
   return (
@@ -100,9 +107,16 @@ export function MilestoneOverlay() {
           className="grid h-14 w-14 place-items-center rounded-full border"
           style={{ borderColor: `${tone}80`, backgroundColor: `${tone}1f`, color: tone }}
         >
-          {isType ? <Sparkles aria-hidden className="h-6 w-6" /> : <Orbit aria-hidden className="h-6 w-6" />}
+          {isType ? (
+            <Sparkles aria-hidden className="h-6 w-6" />
+          ) : (
+            <Orbit aria-hidden className="h-6 w-6" />
+          )}
         </span>
-        <p className="mt-4 text-[11px] font-semibold uppercase tracking-[0.3em]" style={{ color: tone }}>
+        <p
+          className="mt-4 text-[13px] font-semibold uppercase tracking-[0.3em]"
+          style={{ color: tone }}
+        >
           {t(isType ? 'kicker.type' : 'kicker.body')}
         </p>
         <h2 className="mt-1 text-4xl font-semibold tracking-tight text-fg drop-shadow-[0_2px_18px_rgba(0,0,0,0.8)] sm:text-6xl">

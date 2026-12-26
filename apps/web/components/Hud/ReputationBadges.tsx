@@ -87,11 +87,7 @@ export function ReputationBadges() {
 
   return (
     <>
-      <div
-        className="flex items-baseline gap-3"
-        role="group"
-        aria-label={t('title')}
-      >
+      <div className="flex items-baseline gap-3" role="group" aria-label={t('title')}>
         {BLOC_ORDER.map((blocId) => {
           // The engine guarantees an entry per active bloc once `reputation`
           // is initialised, but we defensively coerce to 0 so a partially-
@@ -112,7 +108,7 @@ export function ReputationBadges() {
           <button
             type="button"
             onClick={() => setOpen(true)}
-            className="text-[10px] font-semibold uppercase tracking-wider text-fg-faint transition-colors hover:text-accent"
+            className="text-[12px] font-semibold uppercase tracking-wider text-fg-faint transition-colors hover:text-accent"
           >
             {t('details')}
           </button>
@@ -174,7 +170,7 @@ function BlocChip({ blocId, value, short, tooltip, onOpen }: BlocChipProps) {
       data-bloc={blocId}
     >
       <span className="flex items-baseline gap-1.5">
-        <span className="text-[10px] font-semibold uppercase tracking-wider text-fg-faint">
+        <span className="text-[12px] font-semibold uppercase tracking-wider text-fg-faint">
           {short}
         </span>
         <span className={cn('numeric-tabular font-mono text-sm', valueClass)}>
@@ -188,10 +184,7 @@ function BlocChip({ blocId, value, short, tooltip, onOpen }: BlocChipProps) {
         aria-hidden="true"
         className="block h-px w-full overflow-hidden rounded-full bg-border/40"
       >
-        <span
-          className={cn('block h-full', barColorClass)}
-          style={{ width: `${barWidthPct}%` }}
-        />
+        <span className={cn('block h-full', barColorClass)} style={{ width: `${barWidthPct}%` }} />
       </span>
     </button>
   );

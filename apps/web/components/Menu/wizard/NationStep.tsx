@@ -3,7 +3,7 @@
 // Step 3 — the nation you lead, with the numbers it starts from and an
 // honest read on how hard that start is.
 
-import { Radiation } from 'lucide-react';
+import { Radiation } from '../../icons';
 import { useLocale, useTranslations } from 'next-intl';
 import type { Scenario } from '@aurion/engine';
 
@@ -95,7 +95,7 @@ function NationCard({
       leading={
         <span
           aria-hidden
-          className="mt-0.5 h-9 w-9 shrink-0 rounded-lg border border-white/15"
+          className="mt-0.5 h-9 w-9 shrink-0 rounded-lg border border-accent/20"
           style={{ backgroundColor: country.color, boxShadow: `0 0 18px -6px ${country.color}` }}
         />
       }
@@ -146,7 +146,7 @@ function NationCard({
         <Chip tone={START_TONE[facts.start]} className="shrink-0">
           {t(`nation.start.${facts.start}.label`)}
         </Chip>
-        <span className="text-[11px] leading-relaxed text-fg-faint">
+        <span className="text-[13px] leading-relaxed text-fg-faint">
           {t(`nation.start.${facts.start}.hint`)}
         </span>
       </span>
@@ -164,7 +164,7 @@ function GdpStrip({ scenario, countryId }: { scenario: Scenario; countryId: stri
   const span = max - min || 1;
   return (
     <span className="block w-full" aria-hidden>
-      <span className="mb-1 block text-[10px] uppercase tracking-[0.12em] text-fg-faint">
+      <span className="mb-1 block text-[12px] uppercase tracking-[0.12em] text-fg-faint">
         {t('nation.stripLabel')}
       </span>
       <span className="flex h-7 items-end gap-[2px]">

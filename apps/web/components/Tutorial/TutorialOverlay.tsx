@@ -21,11 +21,7 @@ import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { cn } from '../../lib/cn';
 import { useGameStore } from '../../lib/store';
 
-import {
-  TUTORIAL_STEPS,
-  type TutorialAnchoredStep,
-  type TutorialStep,
-} from './tutorialSteps';
+import { TUTORIAL_STEPS, type TutorialAnchoredStep, type TutorialStep } from './tutorialSteps';
 import { TutorialStep as TutorialStepCard } from './TutorialStep';
 import { useTutorialState } from './useTutorialState';
 
@@ -101,8 +97,7 @@ export function TutorialOverlay() {
         introBody: t('intro.body'),
         footerNote: t('footerNote'),
         stepOf: tCommon('loading'), // unused; placeholder to keep namespace warm
-        stepLabel: (n: number, m: number) =>
-          t('stepLabel', { current: n, total: m }),
+        stepLabel: (n: number, m: number) => t('stepLabel', { current: n, total: m }),
       }}
       stepTitle={t(`steps.${idForI18n(step)}.title` as Parameters<typeof t>[0])}
       stepBody={t(`steps.${idForI18n(step)}.body` as Parameters<typeof t>[0])}
@@ -339,9 +334,7 @@ function CenteredCard({
     if (e.key !== 'Tab') return;
     const card = cardRef.current;
     if (!card) return;
-    const focusables = Array.from(
-      card.querySelectorAll<HTMLElement>('button:not([disabled])'),
-    );
+    const focusables = Array.from(card.querySelectorAll<HTMLElement>('button:not([disabled])'));
     if (focusables.length === 0) return;
     const first = focusables[0];
     const last = focusables[focusables.length - 1];
@@ -367,24 +360,22 @@ function CenteredCard({
       tabIndex={-1}
       onKeyDown={onKeyDown}
       className={cn(
-        'relative flex w-full max-w-md flex-col gap-4 rounded-2xl border border-white/10 bg-white/[0.06] p-6 text-fg shadow-2xl outline-none',
+        'relative flex w-full max-w-md flex-col gap-4 glass-panel rounded-2xl p-6 text-fg shadow-2xl outline-none',
       )}
     >
       <header className="flex items-baseline justify-between gap-3">
-        <h2 id={titleId} className="text-lg font-semibold text-fg">
+        <h2
+          id={titleId}
+          className="font-display font-normal [font-size-adjust:none] text-[25px] leading-tight text-fg"
+        >
           {title}
         </h2>
-        <span className="text-[11px] uppercase tracking-wider text-fg-faint">
-          {stepLabel}
-        </span>
+        <span className="text-[13px] uppercase tracking-wider text-fg-faint">{stepLabel}</span>
       </header>
-      <p
-        id={descId}
-        className="text-sm leading-relaxed text-fg-muted"
-      >
+      <p id={descId} className="text-sm leading-relaxed text-fg-muted">
         {body}
       </p>
-      <p className="text-[11px] leading-relaxed text-fg-faint">{footerNote}</p>
+      <p className="text-[13px] leading-relaxed text-fg-faint">{footerNote}</p>
       <footer className="mt-2 flex items-center justify-between gap-2">
         <button
           type="button"

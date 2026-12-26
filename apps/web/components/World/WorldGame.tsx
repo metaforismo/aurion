@@ -17,7 +17,7 @@ import { DilemmaView, InterludeView, PauseMenu } from './Moments';
 import { PageOverlay } from './Pages';
 import { PlacePanel } from './PlacePanel';
 import { PlanetEmblem } from './PlanetEmblem';
-import css from './world.module.css';
+import css from '../ui/astrolabe.module.css';
 
 const Stage = dynamic(() => import('./Stage'), { ssr: false });
 
@@ -176,18 +176,18 @@ function Game({ slot }: { slot: string }) {
           </div>
           <div
             className={cn(
-              'absolute left-2 top-[68px] flex-col gap-2 sm:left-4 sm:top-[84px] sm:flex',
+              'absolute left-2 top-[74px] flex-col gap-2 sm:left-4 sm:top-[94px] sm:flex',
               picked ? 'hidden' : 'flex',
             )}
           >
             <Goals world={world} />
             <Advisor world={world} />
           </div>
-          <div className="absolute inset-x-2 top-[126px] flex justify-center sm:top-[84px]">
+          <div className="absolute inset-x-2 top-[134px] flex justify-center sm:top-[94px]">
             <Toasts world={world} />
           </div>
           {picked ? (
-            <div className="absolute inset-x-2 bottom-[70px] z-20 sm:inset-x-auto sm:bottom-auto sm:right-4 sm:top-[84px]">
+            <div className="absolute inset-x-2 bottom-[80px] z-20 sm:inset-x-auto sm:bottom-auto sm:right-4 sm:top-[94px]">
               <PlacePanel key={selected} world={world} planet={planet} cell={selected} />
             </div>
           ) : null}
@@ -197,7 +197,7 @@ function Game({ slot }: { slot: string }) {
             </div>
             <div
               className={cn(
-                'absolute bottom-[60px] right-0 sm:static sm:block',
+                'absolute bottom-[70px] right-0 sm:static sm:block',
                 picked && 'hidden',
               )}
             >
@@ -217,7 +217,7 @@ function Game({ slot }: { slot: string }) {
           </Act>
         </Notice>
       ) : !ready ? (
-        <Notice text={t('title.loading')}>
+        <Notice text={t('title.loading')} lit={1 + Math.floor(progress * 6)}>
           <div
             className="mx-auto h-0.5 w-56 overflow-hidden bg-white/10"
             role="progressbar"
@@ -247,12 +247,20 @@ function Game({ slot }: { slot: string }) {
   );
 }
 
-function Notice({ text, children }: { text: string; children: React.ReactNode }) {
+function Notice({
+  text,
+  lit = 1,
+  children,
+}: {
+  text: string;
+  lit?: number;
+  children: React.ReactNode;
+}) {
   return (
-    <div className="absolute inset-0 z-50 grid place-items-center bg-[#03050c] p-6 text-center">
+    <div className="absolute inset-0 z-50 grid place-items-center bg-[radial-gradient(ellipse_at_50%_42%,#131d3a,#03050c_62%)] p-6 text-center">
       <div>
-        <PlanetEmblem lit={1} total={7} />
-        <p className={cn(css.display, 'mb-6 mt-6 text-2xl')} role="status">
+        <PlanetEmblem lit={lit} total={7} size={148} />
+        <p className={cn(css.display, 'mb-6 mt-7 text-[30px]')} role="status">
           {text}
         </p>
         {children}

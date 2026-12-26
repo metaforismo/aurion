@@ -6,18 +6,31 @@
 import { createWorld, generatePlanet, type Mode, type World } from '@aurion/engine/genesis';
 import {
   ArrowLeft,
+  Atlas,
   BookOpen,
+  Compass,
   Dices,
   Globe2,
+  Lightbulb,
+  Orbit,
+  Play,
   Settings,
   Trash2,
   Trophy,
   Volume2,
   VolumeX,
-} from './icons';
+  type Glyph,
+} from '../icons';
 import dynamic from 'next/dynamic';
 import { useTranslations } from 'next-intl';
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from 'react';
 
 import { Link, useRouter } from '../../i18n/navigation';
 import { cn } from '../../lib/cn';
@@ -27,7 +40,8 @@ import { moveMenuFocus } from '../Menu/home/MainMenu';
 import { LocaleSwitch } from '../Menu/MenuFrame';
 import { Act, IconAct } from './kit';
 import Medallion from './Medallion';
-import css from './world.module.css';
+import { PlanetEmblem } from './PlanetEmblem';
+import css from '../ui/astrolabe.module.css';
 
 const Backdrop = dynamic(() => import('./Backdrop'), { ssr: false });
 
@@ -59,12 +73,17 @@ export function WorldTitle() {
 }
 
 type View = 'menu' | 'worlds' | Mode;
+/** The ways in that have a picture of their own. */
+type Preview = 'continue' | 'atlas' | Mode;
+
+const nth = (i: number) => ({ '--i': i }) as CSSProperties;
 
 function Title() {
   const t = useTranslations('world.title');
   const [saves, setSaves] = useState<SavedWorld[] | null>(null);
   const [scene, setScene] = useState<World | null>(null);
   const [view, setView] = useState<View>('menu');
+  const [look, setLook] = useState<Preview | null>(null);
   const sfx = useSfx();
   const root = useRef<HTMLDivElement | null>(null);
   useMusic('music.menu');
@@ -110,6 +129,14 @@ function Title() {
     setView(v);
   };
   const last = saves?.[0];
+  const shown: Preview = look ?? (last ? 'continue' : 'story');
+  const looking = {
+    shown,
+    onLook: (id: Preview) => {
+      if (id !== shown) sfx('sfx.hover');
+      setLook(id);
+    },
+  };
 
   return (
     <div className={cn(css.root, 'relative min-h-dvh overflow-hidden bg-[#03050c]')}>
@@ -139,28 +166,37 @@ function Title() {
           <SoundSwitch />
           <LocaleSwitch />
         </header>
-        <main className="flex w-full flex-1 flex-col justify-end pt-[16dvh] lg:max-w-[540px] lg:justify-center lg:pt-0">
+        <main className="flex w-full flex-1 flex-col justify-end pt-[16dvh] lg:max-w-[560px] lg:justify-center lg:pt-0">
           <h1
-            className={cn(css.display, 'text-[72px] leading-[0.9] text-[#fff6e2] sm:text-[112px]')}
+            aria-label="Aurion"
+            className={cn(css.display, 'text-[76px] leading-[0.92] sm:text-[132px]')}
           >
-            Aurion
+            {[...'Aurion'].map((c, i) => (
+              <span key={i} aria-hidden className={css.letter} style={nth(i)}>
+                {c}
+              </span>
+            ))}
           </h1>
+          <Flourish />
           <p
-            className={cn(css.display, 'mt-3 text-[21px] text-[color:var(--lamp)] sm:text-[25px]')}
+            className={cn(
+              css.display,
+              css.enter,
+              'mt-3 text-[23px] text-[color:var(--lamp)] sm:text-[29px]',
+            )}
+            style={nth(0)}
           >
             {t('tagline')}
           </p>
           {view === 'menu' ? (
-            <div key="menu" className={css.rise}>
-              <p className="mt-3 hidden max-w-[400px] text-pretty text-[15px] leading-relaxed text-[#d3cdc0] sm:block">
-                {t('lead')}
-              </p>
-              <nav aria-label={t('menu')} className="mt-6 sm:mt-8">
+            <div key="menu">
+              <nav aria-label={t('menu')} className="mt-5 sm:mt-8">
                 <ul>
                   {last ? (
                     <Entry
                       main
                       id="continue"
+                      {...looking}
                       href={`/world/${encodeURIComponent(last.id)}`}
                       label={t('continue')}
                       hint={t('continueHint', {
@@ -172,45 +208,61 @@ function Title() {
                   <Entry
                     main={saves !== null && !last}
                     id="story"
+                    {...looking}
                     onSelect={() => go('story')}
                     label={t('story')}
                     hint={t('storyHint')}
                   />
                   <Entry
                     id="free"
+                    {...looking}
                     onSelect={() => go('free')}
                     label={t('free')}
                     hint={t('freeHint')}
                   />
                   <Entry
                     id="creative"
+                    {...looking}
                     onSelect={() => go('creative')}
                     label={t('creative')}
                     hint={t('creativeHint')}
                   />
-                  <Entry id="atlas" href="/atlante" label={t('atlas')} hint={t('atlasHint')} />
+                  <Entry
+                    id="atlas"
+                    {...looking}
+                    href="/atlante"
+                    label={t('atlas')}
+                    hint={t('atlasHint')}
+                  />
                 </ul>
-                <ul className="mt-5 flex flex-wrap gap-x-1 gap-y-1 border-t border-[color:var(--brass-dim)] pt-3">
+                <ul
+                  className={cn(
+                    css.enter,
+                    'relative mt-5 flex flex-wrap gap-x-1 gap-y-1 pt-3 sm:mt-6',
+                  )}
+                  style={nth(6)}
+                >
+                  <li aria-hidden className={cn(css.rule, 'absolute inset-x-0 top-0')} />
                   <Small
-                    icon={<Globe2 className="h-4 w-4" />}
+                    icon={<Orbit className="h-[22px] w-[22px]" />}
                     id="worlds"
                     onSelect={() => go('worlds')}
                     label={t('worlds')}
                   />
                   <Small
-                    icon={<Trophy className="h-4 w-4" />}
+                    icon={<Trophy className="h-[22px] w-[22px]" />}
                     id="trophies"
                     href="/trofei"
                     label={t('trophies')}
                   />
                   <Small
-                    icon={<BookOpen className="h-4 w-4" />}
+                    icon={<BookOpen className="h-[22px] w-[22px]" />}
                     id="guide"
                     href="/guida"
                     label={t('guide')}
                   />
                   <Small
-                    icon={<Settings className="h-4 w-4" />}
+                    icon={<Settings className="h-[22px] w-[22px]" />}
                     id="settings"
                     href="/settings"
                     label={t('settings')}
@@ -229,6 +281,7 @@ function Title() {
             <NewWorld key={view} mode={view} onBack={() => go('menu')} />
           )}
         </main>
+        {view === 'menu' ? <Glimpse of={shown} last={last} /> : null}
       </div>
     </div>
   );
@@ -259,56 +312,98 @@ type Way = { id: string; label: string } & (
   | { href?: undefined; onSelect: () => void }
 );
 
-function Entry({ id, label, hint, main, ...way }: Way & { hint: string; main?: boolean }) {
+/** A lamp rising between two reaches of a drawn line. */
+function Flourish() {
+  return (
+    <svg
+      viewBox="0 0 420 26"
+      aria-hidden
+      className={cn(css.flourish, 'mt-3 h-[22px] w-[300px] sm:h-[26px] sm:w-[420px]')}
+      fill="none"
+      stroke="#e6bd72"
+      strokeLinecap="round"
+    >
+      <path pathLength={1} d="M42 20C28 20 26 8 14 8 4 8 3 20 12 20c5 0 6-6 2-7" />
+      <path pathLength={1} d="M42 20H140C156 20 158 6 170 6" />
+      <circle pathLength={1} cx="170" cy="13" r="7" />
+      <circle pathLength={1} cx="170" cy="13" r="3" fill="#ffd98f" stroke="none" />
+      <path pathLength={1} d="M170 20C186 20 184 20 200 20H406" strokeOpacity=".55" />
+      <path pathLength={1} d="M200 15H330" strokeOpacity=".28" />
+      <path pathLength={1} d="M170 1V-1M160 4l-2-2M180 4l2-2M157 13h-3M183 13h3" />
+    </svg>
+  );
+}
+
+const WAY_ICON: Record<Preview, Glyph> = {
+  continue: Play,
+  story: Lightbulb,
+  free: Globe2,
+  creative: Compass,
+  atlas: Atlas,
+};
+
+function Entry({
+  id,
+  label,
+  hint,
+  main,
+  shown,
+  onLook,
+  ...way
+}: Way & {
+  id: Preview;
+  hint: string;
+  main?: boolean;
+  shown: Preview;
+  onLook: (id: Preview) => void;
+}) {
+  const Icon = WAY_ICON[id];
   const body = (
     <>
-      <span
-        aria-hidden
-        className={cn(
-          'h-2 w-2 shrink-0 rotate-45 border border-[color:var(--brass)] transition-all duration-200 group-hover:scale-125 group-hover:bg-[color:var(--lamp)] group-focus-visible:bg-[color:var(--lamp)]',
-          main && 'bg-[color:var(--lamp)] shadow-[0_0_12px_rgba(255,217,143,.9)]',
-        )}
-      />
-      <span className="min-w-0 transition-transform duration-200 group-hover:translate-x-1.5 group-focus-visible:translate-x-1.5 motion-reduce:transform-none">
+      <span aria-hidden className={cn(css.seal, 'h-[46px] w-[46px] sm:h-[54px] sm:w-[54px]')}>
+        <Icon className="h-6 w-6 sm:h-7 sm:w-7" strokeWidth={1.3} />
+      </span>
+      <span className="min-w-0">
         <span
           className={cn(
             css.display,
-            'block text-[26px] leading-tight sm:text-[31px]',
+            'block text-[27px] leading-[1.1] sm:text-[33px]',
             main ? 'text-[color:var(--lamp)]' : 'text-[#f7f0e0]',
           )}
         >
           {label}
         </span>
-        <span id={`way-${id}`} className="block text-[13.5px] text-[color:var(--paper-dim)]">
+        <span
+          id={`way-${id}`}
+          className="block text-[16px] leading-snug text-[color:var(--paper-dim)] sm:text-[17px]"
+        >
           {hint}
         </span>
       </span>
     </>
   );
-  const cls = 'group flex w-full items-center gap-4 py-1.5 text-left sm:py-2';
+  const common = {
+    'data-menu-item': true,
+    'data-testid': `title-${id}`,
+    'aria-label': label,
+    'aria-describedby': `way-${id}`,
+    onPointerEnter: () => onLook(id),
+    onFocus: () => onLook(id),
+    className: cn(
+      css.way,
+      shown === id && css.wayOn,
+      'flex w-full items-center gap-4 py-1.5 text-left sm:py-2',
+    ),
+  };
+  const place = { continue: 1, story: 2, free: 3, creative: 4, atlas: 5 }[id];
   return (
-    <li>
+    <li className={css.enter} style={nth(place)}>
       {way.href !== undefined ? (
-        <Link
-          href={way.href}
-          data-menu-item
-          data-testid={`title-${id}`}
-          aria-label={label}
-          aria-describedby={`way-${id}`}
-          className={cls}
-        >
+        <Link href={way.href} {...common}>
           {body}
         </Link>
       ) : (
-        <button
-          type="button"
-          data-menu-item
-          data-testid={`title-${id}`}
-          aria-label={label}
-          aria-describedby={`way-${id}`}
-          onClick={way.onSelect}
-          className={cls}
-        >
+        <button type="button" onClick={way.onSelect} {...common}>
           {body}
         </button>
       )}
@@ -316,9 +411,64 @@ function Entry({ id, label, hint, main, ...way }: Way & { hint: string; main?: b
   );
 }
 
+/** What waits behind the way in being looked at. Large screens only. */
+function Glimpse({ of, last }: { of: Preview; last?: SavedWorld }) {
+  const t = useTranslations('world');
+  const found = last?.world.ruins.filter((r) => r.stage === 'open').length ?? 0;
+  const mine = of === 'continue' && last;
+  return (
+    <div
+      aria-hidden
+      className={cn(
+        css.enter,
+        'pointer-events-none absolute bottom-10 right-10 hidden w-[372px] xl:block',
+      )}
+      style={nth(7)}
+    >
+      <div className={cn(css.plate, 'p-[10px]')}>
+        <div key={of} className={css.develop}>
+          {mine ? (
+            <div className="flex items-center gap-5 px-3 py-4">
+              <div className="shrink-0">
+                <PlanetEmblem lit={found} total={7} size={104} />
+              </div>
+              <div className="min-w-0">
+                <p className={cn(css.display, 'truncate text-[29px] leading-tight')}>
+                  {called(last.world)}
+                </p>
+                <p className="text-[17px] text-[color:var(--paper-dim)]">
+                  {t(`mode.${last.world.mode}`)} ·{' '}
+                  {t('hud.thousand', { n: Math.round(last.world.nations[0]?.flow.pop ?? 0) })}
+                </p>
+                <p className="mt-1.5 text-[17px] text-[color:var(--lamp)]">
+                  {t('title.lit', { n: found })}
+                </p>
+              </div>
+            </div>
+          ) : (
+            <>
+              {/* eslint-disable-next-line @next/next/no-img-element -- a small fixed picture */}
+              <img
+                src={`/worlds/way-${of}.webp`}
+                alt=""
+                width={704}
+                height={396}
+                className="aspect-video w-full rounded-[4px] object-cover"
+              />
+              <p className="text-pretty px-3 pb-2.5 pt-3 text-[17px] leading-snug text-[#e4dccb]">
+                {t(`title.about.${of as Exclude<Preview, 'continue'>}`)}
+              </p>
+            </>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function Small({ id, label, icon, ...way }: Way & { icon: ReactNode }) {
   const cls =
-    'inline-flex min-h-10 items-center gap-2 rounded-sm px-2.5 text-sm text-[color:var(--paper-dim)] transition-colors hover:bg-white/[0.07] hover:text-[color:var(--paper)]';
+    'inline-flex min-h-10 items-center gap-2 rounded-sm px-2.5 text-[16px] text-[color:var(--paper-dim)] transition-colors hover:bg-white/[0.07] hover:text-[color:var(--paper)]';
   return (
     <li>
       {way.href !== undefined ? (
@@ -404,7 +554,7 @@ function NewWorld({ mode, onBack }: { mode: Mode; onBack: () => void }) {
         </div>
         <div className="space-y-5">
           <div>
-            <label htmlFor="seed" className="text-sm font-semibold">
+            <label htmlFor="seed" className="text-[16px] font-bold">
               {t('title.seed')}
             </label>
             <div className="mt-1.5 flex gap-1.5">
@@ -418,7 +568,7 @@ function NewWorld({ mode, onBack }: { mode: Mode; onBack: () => void }) {
                 aria-describedby="seed-hint"
                 className={cn(
                   css.display,
-                  'h-11 min-w-0 flex-1 rounded-[3px] border border-[color:var(--brass-dim)] bg-black/40 px-3 text-lg outline-none focus:border-[color:var(--lamp)]',
+                  'h-11 min-w-0 flex-1 rounded-[3px] border border-[color:var(--brass-dim)] bg-black/40 px-3 text-[20px] outline-none focus:border-[color:var(--lamp)]',
                 )}
               />
               <IconAct
@@ -434,7 +584,7 @@ function NewWorld({ mode, onBack }: { mode: Mode; onBack: () => void }) {
                 }}
               />
             </div>
-            <p id="seed-hint" className="mt-1.5 text-[13px] text-[color:var(--paper-dim)]">
+            <p id="seed-hint" className="mt-1.5 text-[15px] text-[color:var(--paper-dim)]">
               {t('title.seedHint')}
             </p>
           </div>
@@ -460,7 +610,7 @@ function NewWorld({ mode, onBack }: { mode: Mode; onBack: () => void }) {
       <Act
         type="submit"
         tone="primary"
-        className="mt-6 w-full !py-3 !text-base"
+        className="mt-6 w-full !py-3 !text-[18px]"
         disabled={busy}
         data-testid="begin"
       >
@@ -485,7 +635,7 @@ function Choice<T extends number>({
 }) {
   return (
     <fieldset>
-      <legend className="text-sm font-semibold">{legend}</legend>
+      <legend className="text-[16px] font-bold">{legend}</legend>
       <div className="mt-1.5 flex gap-1.5">
         {options.map((o) => (
           <button
@@ -493,13 +643,17 @@ function Choice<T extends number>({
             type="button"
             aria-pressed={o.v === value}
             onClick={() => onPick(o.v)}
-            className={cn(css.card, o.v === value && css.cardOn, '!text-center px-2 py-2 text-sm')}
+            className={cn(
+              css.card,
+              o.v === value && css.cardOn,
+              '!text-center px-2 py-2 text-[16px]',
+            )}
           >
             {o.label}
           </button>
         ))}
       </div>
-      {hint ? <p className="mt-1.5 text-[13px] text-[color:var(--paper-dim)]">{hint}</p> : null}
+      {hint ? <p className="mt-1.5 text-[15px] text-[color:var(--paper-dim)]">{hint}</p> : null}
     </fieldset>
   );
 }
@@ -519,7 +673,7 @@ function Worlds({
     <section className={cn(css.plate, css.rise, 'mt-6 p-5 sm:p-6')} data-testid="worlds">
       <Back onBack={onBack} title={t('title.worlds')} />
       {saves.length === 0 ? (
-        <p className="text-[15px] leading-relaxed text-[color:var(--paper-dim)]">
+        <p className="text-[17px] leading-relaxed text-[color:var(--paper-dim)]">
           <strong className="block text-[color:var(--paper)]">{t('title.noWorlds')}</strong>
           {t('title.noWorldsBody')}
         </p>
@@ -529,7 +683,7 @@ function Worlds({
             <li key={s.id} className={cn(css.card, 'flex items-center gap-2 pr-2')}>
               {doomed === s.id ? (
                 <>
-                  <span className="flex-1 px-4 py-4 text-sm">{t('title.confirmDelete')}</span>
+                  <span className="flex-1 px-4 py-4 text-[16px]">{t('title.confirmDelete')}</span>
                   <Act className="!min-h-9" onClick={() => setDoomed(null)}>
                     {t('title.keep')}
                   </Act>
@@ -550,7 +704,7 @@ function Worlds({
                     <span className={cn(css.display, 'block truncate text-xl')}>
                       {called(s.world)}
                     </span>
-                    <span className="block text-[13px] text-[color:var(--paper-dim)]">
+                    <span className="block text-[15px] text-[color:var(--paper-dim)]">
                       {t(`mode.${s.world.mode}`)} ·{' '}
                       {t('hud.year', { n: Math.floor(s.world.tick / 48) + 1 })} ·{' '}
                       {t('title.lightShare', {

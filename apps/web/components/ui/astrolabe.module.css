@@ -1,0 +1,535 @@
+/* The instruments of the living planet: ink, brass and lamplight. Panels are
+ * engraved plates — a brass hairline, a second one inside, drawn corners —
+ * over a world that stays in view. */
+
+/* Same order as Tailwind's own, so that utilities can still adjust a part. */
+@layer theme, base, components, utilities;
+
+@layer components {
+  .root {
+    color: var(--paper);
+    /* Lettered in Marcellus, written in Alegreya Sans; figures stand upright
+     * and in columns wherever they are read as figures. */
+    --font-sans: var(--font-alegreya-sans), 'Gill Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-mono: var(--font-sans);
+    font-family: var(--font-sans);
+    font-feature-settings: 'lnum';
+    font-size-adjust: none;
+  }
+
+  .display {
+    font-family: var(--font-marcellus), Georgia, serif;
+    letter-spacing: 0.01em;
+  }
+
+  .caps {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    color: var(--brass);
+  }
+
+  /* An engraved plate. The ground is on ::before so that its bitten corners
+   * cut nothing else, the engraving on ::after. */
+  .plate {
+    position: relative;
+    isolation: isolate;
+    box-shadow: 0 22px 54px -20px rgba(0, 0, 0, 0.85);
+    border-radius: 9px;
+    --ground: linear-gradient(180deg, rgba(20, 29, 55, 0.95), rgba(8, 12, 24, 0.97));
+  }
+  .plate::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(120% 70px at 50% 0, rgba(255, 226, 166, 0.1), transparent), var(--ground);
+    mask:
+      radial-gradient(circle 9px at 0 0, transparent 97%, #000) 0 0 / 51% 51% no-repeat,
+      radial-gradient(circle 9px at 0 100%, transparent 97%, #000) 0 100% / 51% 51% no-repeat,
+      radial-gradient(circle 9px at 100% 0, transparent 97%, #000) 100% 0 / 51% 51% no-repeat,
+      radial-gradient(circle 9px at 100% 100%, transparent 97%, #000) 100% 100% / 51% 51% no-repeat;
+  }
+  @supports (backdrop-filter: blur(1px)) {
+    .plate {
+      --ground: linear-gradient(180deg, rgba(20, 29, 55, 0.8), rgba(8, 12, 24, 0.9));
+    }
+    .plate::before {
+      backdrop-filter: blur(16px) saturate(1.25);
+    }
+  }
+  .plate::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    border: 24px solid transparent;
+    border-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' fill='none' stroke='%23e6bd72'%3E%3Cpath d='M9.5 0.5H62.5A9 9 0 0 0 71.5 9.5V62.5A9 9 0 0 0 62.5 71.5H9.5A9 9 0 0 0 0.5 62.5V9.5A9 9 0 0 0 9.5 0.5z' stroke-opacity='0.5'/%3E%3Cpath d='M13 4H59A9 9 0 0 0 68 13V59A9 9 0 0 0 59 68H13A9 9 0 0 0 4 59V13A9 9 0 0 0 13 4z' stroke-opacity='0.17'/%3E%3Cg fill='%23e6bd72' stroke='none'%3E%3Ccircle cx='3' cy='3' r='1.5'/%3E%3Ccircle cx='3' cy='69' r='1.5'/%3E%3Ccircle cx='69' cy='3' r='1.5'/%3E%3Ccircle cx='69' cy='69' r='1.5'/%3E%3C/g%3E%3Cpath d='M9.5 0.5h11M0.5 9.5v11M62.5 0.5h-11M71.5 9.5v11M9.5 71.5h11M0.5 62.5v-11M62.5 71.5h-11M71.5 62.5v-11'/%3E%3C/svg%3E")
+      24;
+  }
+  /* A slip: the same plate, small enough to hold one line. */
+  .slip {
+    border-radius: 5px;
+  }
+  .slip::before {
+    mask:
+      radial-gradient(circle 5px at 0 0, transparent 97%, #000) 0 0 / 51% 51% no-repeat,
+      radial-gradient(circle 5px at 0 100%, transparent 97%, #000) 0 100% / 51% 51% no-repeat,
+      radial-gradient(circle 5px at 100% 0, transparent 97%, #000) 100% 0 / 51% 51% no-repeat,
+      radial-gradient(circle 5px at 100% 100%, transparent 97%, #000) 100% 100% / 51% 51% no-repeat;
+  }
+  .slip::after {
+    border-width: 10px;
+    border-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30' fill='none' stroke='%23e6bd72'%3E%3Cpath d='M5.5 0.5H24.5A5 5 0 0 0 29.5 5.5V24.5A5 5 0 0 0 24.5 29.5H5.5A5 5 0 0 0 0.5 24.5V5.5A5 5 0 0 0 5.5 0.5z' stroke-opacity='0.5'/%3E%3C/svg%3E")
+      10;
+  }
+  button.plate:hover {
+    --ground: linear-gradient(180deg, rgba(74, 62, 48, 0.92), rgba(24, 24, 34, 0.94));
+  }
+
+  /* A hairline with a lozenge where it begins. */
+  .rule {
+    position: relative;
+    height: 1px;
+    background: linear-gradient(90deg, var(--brass-dim), rgba(230, 189, 114, 0.05));
+  }
+  .rule::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: -2px;
+    width: 5px;
+    height: 5px;
+    rotate: 45deg;
+    background: var(--brass);
+  }
+
+  .button {
+    position: relative;
+    isolation: isolate;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    min-height: 44px;
+    padding: 8px 18px;
+    border-radius: 5px;
+    color: var(--paper);
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.15;
+    --fill: linear-gradient(180deg, rgba(230, 189, 114, 0.15), rgba(230, 189, 114, 0.05));
+    --line: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30' fill='none' stroke='%23e6bd72'%3E%3Cpath d='M5.5 0.5H24.5A5 5 0 0 0 29.5 5.5V24.5A5 5 0 0 0 24.5 29.5H5.5A5 5 0 0 0 0.5 24.5V5.5A5 5 0 0 0 5.5 0.5z' stroke-opacity='0.5'/%3E%3C/svg%3E");
+    transition:
+      color 140ms,
+      transform 140ms;
+  }
+  .button::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background: var(--fill);
+    transition: filter 160ms;
+    mask:
+      radial-gradient(circle 5px at 0 0, transparent 97%, #000) 0 0 / 51% 51% no-repeat,
+      radial-gradient(circle 5px at 0 100%, transparent 97%, #000) 0 100% / 51% 51% no-repeat,
+      radial-gradient(circle 5px at 100% 0, transparent 97%, #000) 100% 0 / 51% 51% no-repeat,
+      radial-gradient(circle 5px at 100% 100%, transparent 97%, #000) 100% 100% / 51% 51% no-repeat;
+  }
+  .button::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    border: 10px solid transparent;
+    border-image: var(--line) 10;
+  }
+  .button:hover:not(:disabled) {
+    --fill: linear-gradient(180deg, rgba(230, 189, 114, 0.34), rgba(230, 189, 114, 0.14));
+    --line: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30' fill='none' stroke='%23ffdf9f'%3E%3Cpath d='M5.5 0.5H24.5A5 5 0 0 0 29.5 5.5V24.5A5 5 0 0 0 24.5 29.5H5.5A5 5 0 0 0 0.5 24.5V5.5A5 5 0 0 0 5.5 0.5z' stroke-opacity='0.95'/%3E%3C/svg%3E");
+    color: #fff6e2;
+  }
+  .button:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+  .button:disabled {
+    cursor: not-allowed;
+    color: var(--paper-faint);
+    --fill: rgba(255, 255, 255, 0.04);
+    --line: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30' fill='none' stroke='%23b9b4aa'%3E%3Cpath d='M5.5 0.5H24.5A5 5 0 0 0 29.5 5.5V24.5A5 5 0 0 0 24.5 29.5H5.5A5 5 0 0 0 0.5 24.5V5.5A5 5 0 0 0 5.5 0.5z' stroke-opacity='0.3'/%3E%3C/svg%3E");
+  }
+  /* Cast brass: lit from above, with a gleam that crosses it when it is about
+   * to be pressed. */
+  .primary:not(:disabled) {
+    color: #211603;
+    text-shadow: 0 1px 0 rgba(255, 244, 214, 0.45);
+    --fill:
+      linear-gradient(105deg, transparent 42%, rgba(255, 255, 255, 0.6) 50%, transparent 58%) 130%
+        0 / 260% 100% no-repeat,
+      linear-gradient(180deg, #ffe3a6 0%, #eec275 46%, #d79f49 54%, #e3b25f 100%);
+    --line: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30' fill='none' stroke='%23fff0cb'%3E%3Cpath d='M5.5 0.5H24.5A5 5 0 0 0 29.5 5.5V24.5A5 5 0 0 0 24.5 29.5H5.5A5 5 0 0 0 0.5 24.5V5.5A5 5 0 0 0 5.5 0.5z' stroke-opacity='0.9'/%3E%3C/svg%3E");
+  }
+  .primary:not(:disabled)::before {
+    transition: background-position 620ms ease;
+  }
+  .primary:hover:not(:disabled) {
+    color: #1a1002;
+    --fill:
+      linear-gradient(105deg, transparent 42%, rgba(255, 255, 255, 0.75) 50%, transparent 58%) -30%
+        0 / 260% 100% no-repeat,
+      linear-gradient(180deg, #ffecc0 0%, #f7d08a 46%, #e2ad58 54%, #efc276 100%);
+    --line: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30' fill='none' stroke='%23ffffff'%3E%3Cpath d='M5.5 0.5H24.5A5 5 0 0 0 29.5 5.5V24.5A5 5 0 0 0 24.5 29.5H5.5A5 5 0 0 0 0.5 24.5V5.5A5 5 0 0 0 5.5 0.5z' stroke-opacity='0.95'/%3E%3C/svg%3E");
+  }
+  .danger:not(:disabled) {
+    color: #ffc9be;
+    --fill: linear-gradient(180deg, rgba(255, 141, 120, 0.2), rgba(255, 141, 120, 0.07));
+    --line: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30' fill='none' stroke='%23ff8d78'%3E%3Cpath d='M5.5 0.5H24.5A5 5 0 0 0 29.5 5.5V24.5A5 5 0 0 0 24.5 29.5H5.5A5 5 0 0 0 0.5 24.5V5.5A5 5 0 0 0 5.5 0.5z' stroke-opacity='0.65'/%3E%3C/svg%3E");
+  }
+  .danger:hover:not(:disabled) {
+    --fill: rgba(255, 141, 120, 0.34);
+    --line: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30' fill='none' stroke='%23ffb3a3'%3E%3Cpath d='M5.5 0.5H24.5A5 5 0 0 0 29.5 5.5V24.5A5 5 0 0 0 24.5 29.5H5.5A5 5 0 0 0 0.5 24.5V5.5A5 5 0 0 0 5.5 0.5z' stroke-opacity='1'/%3E%3C/svg%3E");
+  }
+
+  .icon {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 5px;
+    color: #d8cdb6;
+    transition:
+      background 160ms,
+      color 160ms;
+  }
+  .icon svg {
+    transition: transform 220ms cubic-bezier(0.2, 0.9, 0.3, 1.4);
+  }
+  .icon:hover {
+    background: radial-gradient(circle at 50% 60%, rgba(255, 217, 143, 0.26), transparent 72%);
+    color: var(--lamp);
+  }
+  .icon:hover svg {
+    transform: translateY(-1px) scale(1.09);
+  }
+  .icon[aria-pressed='true'],
+  .icon[aria-current='page'] {
+    color: #211603;
+    background: linear-gradient(180deg, #ffe3a6, #dba650);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  }
+
+  .root :focus-visible {
+    outline: 2px solid var(--lamp);
+    outline-offset: 2px;
+  }
+
+  .card {
+    display: block;
+    width: 100%;
+    text-align: left;
+    border: 1px solid rgba(230, 189, 114, 0.2);
+    border-radius: 5px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.015));
+    transition:
+      background 140ms,
+      border-color 140ms;
+  }
+  button.card:hover:not(:disabled) {
+    background: rgba(230, 189, 114, 0.09);
+    border-color: var(--brass-dim);
+  }
+  .cardOn {
+    background: linear-gradient(180deg, rgba(230, 189, 114, 0.22), rgba(230, 189, 114, 0.09));
+    border-color: var(--brass);
+    box-shadow: inset 0 0 0 1px rgba(255, 217, 143, 0.16);
+  }
+
+  .thumb {
+    background: radial-gradient(
+      ellipse at 50% 78%,
+      rgba(120, 164, 98, 0.42),
+      rgba(50, 84, 112, 0.24) 52%,
+      transparent 76%
+    );
+  }
+
+  /* A gauge: a sunk channel, tenths marked, the level lit from within. */
+  .bar {
+    position: relative;
+    height: 7px;
+    border-radius: 2px;
+    background: rgba(0, 0, 0, 0.45);
+    box-shadow:
+      inset 0 1px 2px rgba(0, 0, 0, 0.7),
+      0 0 0 1px rgba(230, 189, 114, 0.22);
+    overflow: hidden;
+  }
+  .bar::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      90deg,
+      transparent 0 calc(10% - 1px),
+      rgba(6, 9, 18, 0.65) calc(10% - 1px) 10%
+    );
+  }
+  .bar > span {
+    display: block;
+    height: 100%;
+    background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.45), transparent 60%);
+    transition: width 400ms;
+  }
+
+  .label {
+    position: absolute;
+    left: 0;
+    top: 0;
+    white-space: nowrap;
+    pointer-events: none;
+    text-shadow:
+      0 0 6px rgba(0, 0, 0, 0.95),
+      0 1px 2px rgba(0, 0, 0, 0.95);
+    will-change: transform, opacity;
+    transition: opacity 200ms;
+  }
+
+  .veil {
+    background: radial-gradient(ellipse at 50% 40%, rgba(8, 12, 24, 0.72), rgba(4, 6, 13, 0.94));
+  }
+  @supports (backdrop-filter: blur(1px)) {
+    .veil {
+      backdrop-filter: blur(9px);
+    }
+  }
+
+  /* Chapters are told over the planet itself, not in front of a wall. */
+  .curtain {
+    background: linear-gradient(
+      180deg,
+      rgba(4, 6, 13, 0.35),
+      rgba(4, 6, 13, 0.9) 45%,
+      rgba(4, 6, 13, 0.96)
+    );
+  }
+  @media (min-width: 900px) {
+    .curtain {
+      background: linear-gradient(
+        90deg,
+        rgba(4, 6, 13, 0.95) 0%,
+        rgba(4, 6, 13, 0.84) 38%,
+        rgba(4, 6, 13, 0.3) 66%,
+        rgba(4, 6, 13, 0.06) 100%
+      );
+    }
+  }
+
+  .rise {
+    animation: rise 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  .slide {
+    animation: slide 320ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  .fade {
+    animation: fade 500ms ease both;
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes slide {
+    from {
+      opacity: 0;
+      transform: translateX(22px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes fade {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  .star {
+    transition: transform 160ms;
+  }
+  .star:hover {
+    transform: translate(-50%, -50%) scale(1.14);
+  }
+  .pulse {
+    animation: pulse 2.2s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    50% {
+      box-shadow:
+        0 0 0 7px rgba(255, 217, 143, 0),
+        0 0 22px rgba(255, 217, 143, 0.75);
+    }
+  }
+
+  .scroll {
+    scrollbar-width: thin;
+    scrollbar-color: var(--brass-dim) transparent;
+  }
+  .noscroll {
+    scrollbar-width: none;
+  }
+  .noscroll::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* --- the title ------------------------------------------------------- */
+
+  /* The name comes up letter by letter, like something being lit. */
+  .letter {
+    display: inline-block;
+    animation: kindle 1100ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: calc(120ms + var(--i) * 95ms);
+    background: linear-gradient(180deg, #fffaf0 18%, #ffe0a3 62%, #d9a24b 96%);
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 0 26px rgba(255, 205, 120, 0.3));
+  }
+  @keyframes kindle {
+    from {
+      opacity: 0;
+      transform: translateY(0.16em);
+      filter: brightness(2.4) blur(9px) drop-shadow(0 0 40px rgba(255, 205, 120, 0.9));
+    }
+  }
+  .flourish path,
+  .flourish circle {
+    stroke-dasharray: 1;
+    animation: draw 1500ms cubic-bezier(0.4, 0, 0.2, 1) 500ms both;
+  }
+  @keyframes draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  .enter {
+    animation: enter 620ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    animation-delay: calc(560ms + var(--i) * 70ms);
+  }
+  @keyframes enter {
+    from {
+      opacity: 0;
+      transform: translateX(-18px);
+    }
+  }
+  .way {
+    position: relative;
+    isolation: isolate;
+  }
+  .way::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0 -40px 0 -20px;
+    background: linear-gradient(
+      90deg,
+      rgba(230, 189, 114, 0.24),
+      rgba(230, 189, 114, 0.07) 55%,
+      transparent
+    );
+    border-left: 2px solid var(--lamp);
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+    opacity: 0;
+    transition:
+      transform 320ms cubic-bezier(0.2, 0.8, 0.2, 1),
+      opacity 200ms;
+  }
+  .way:hover::before,
+  .way:focus-visible::before,
+  .wayOn::before {
+    transform: none;
+    opacity: 1;
+  }
+  .way:focus-visible {
+    outline: none;
+  }
+  .seal {
+    display: grid;
+    place-items: center;
+    flex: none;
+    border-radius: 50%;
+    border: 1px solid var(--brass-dim);
+    background: radial-gradient(circle at 50% 30%, rgba(38, 52, 92, 0.9), rgba(8, 12, 24, 0.92));
+    box-shadow:
+      inset 0 0 0 3px rgba(8, 12, 24, 0.85),
+      inset 0 0 0 4px rgba(230, 189, 114, 0.2);
+    color: var(--brass);
+    transition:
+      color 200ms,
+      border-color 200ms,
+      box-shadow 200ms;
+  }
+  .way:hover .seal,
+  .way:focus-visible .seal,
+  .wayOn .seal,
+  .sealOn {
+    color: #fff0c8;
+    border-color: var(--lamp);
+    box-shadow:
+      inset 0 0 0 3px rgba(8, 12, 24, 0.85),
+      inset 0 0 0 4px rgba(255, 217, 143, 0.5),
+      0 0 22px rgba(255, 205, 120, 0.45);
+  }
+  .develop {
+    animation: develop 700ms ease both;
+  }
+  @keyframes develop {
+    from {
+      opacity: 0;
+      filter: saturate(0) brightness(1.7);
+      transform: scale(1.05);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .letter,
+    .enter,
+    .develop,
+    .flourish path,
+    .flourish circle {
+      animation: none;
+    }
+    .way::before,
+    .icon svg,
+    .primary:not(:disabled)::before {
+      transition: none;
+    }
+    .rise,
+    .slide,
+    .fade,
+    .pulse {
+      animation: none;
+    }
+    .bar > span,
+    .star {
+      transition: none;
+    }
+  }
+}

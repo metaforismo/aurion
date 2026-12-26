@@ -17,7 +17,7 @@ export function IncomeTrend({ samples }: { samples: readonly IncomeSample[] }) {
   const locale = useLocale();
 
   if (samples.length < 3) {
-    return <p className="text-[11px] leading-snug text-fg-faint">{t('collecting')}</p>;
+    return <p className="text-[13px] leading-snug text-fg-faint">{t('collecting')}</p>;
   }
 
   const values = samples.map((s) => s.income);
@@ -50,11 +50,7 @@ export function IncomeTrend({ samples }: { samples: readonly IncomeSample[] }) {
           to: money(last, locale),
         })}
       >
-        <polygon
-          points={`${PAD},${H} ${line} ${W - PAD},${H}`}
-          fill={stroke}
-          opacity={0.12}
-        />
+        <polygon points={`${PAD},${H} ${line} ${W - PAD},${H}`} fill={stroke} opacity={0.12} />
         <polyline
           points={line}
           fill="none"
@@ -66,7 +62,7 @@ export function IncomeTrend({ samples }: { samples: readonly IncomeSample[] }) {
         />
         <circle cx={end.x} cy={end.y} r={2.5} fill={stroke} />
       </svg>
-      <figcaption className="mt-0.5 flex justify-between gap-2 whitespace-nowrap font-mono text-[10px] text-fg-faint">
+      <figcaption className="mt-0.5 flex justify-between gap-2 whitespace-nowrap font-mono text-[11px] text-fg-faint">
         <span>{t('span', { weeks: samples.length })}</span>
         <span>
           {flat ? t('flat') : t('range', { min: money(min, locale), max: money(max, locale) })}

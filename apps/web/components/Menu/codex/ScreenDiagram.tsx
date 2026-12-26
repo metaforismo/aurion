@@ -15,7 +15,7 @@ function Badge({ n, className }: { n: number; className?: string }) {
   return (
     <span
       className={cn(
-        'grid h-5 w-5 place-items-center rounded-full bg-accent font-mono text-[10px] font-bold text-black',
+        'grid h-5 w-5 place-items-center rounded-full bg-accent font-mono text-[11px] font-bold text-black',
         className,
       )}
     >
@@ -34,7 +34,7 @@ export function ScreenDiagram() {
       <div
         role="img"
         aria-label={t('diagramLabel')}
-        className="relative aspect-[16/10] w-full overflow-hidden rounded-xl border border-white/10 bg-[radial-gradient(circle_at_50%_60%,#12324f_0%,#06101d_55%,#010206_100%)]"
+        className="relative aspect-[16/10] w-full overflow-hidden rounded-xl border border-accent/20 bg-[radial-gradient(circle_at_50%_60%,#12324f_0%,#06101d_55%,#010206_100%)]"
       >
         {/* the planet */}
         <span className="absolute left-1/2 top-[58%] aspect-square w-[52%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle_at_35%_30%,#3b7fb0_0%,#173a5c_45%,#07182b_100%)] shadow-[0_0_60px_-10px_#5cc8ff66]" />

@@ -24,7 +24,7 @@ import { NATION_COLORS } from '../../lib/world/settle';
 import { useWorld } from '../../lib/world/store';
 import { useSfx } from '../Audio';
 import { Act, Fact, useNumbers } from './kit';
-import css from './world.module.css';
+import css from '../ui/astrolabe.module.css';
 
 /** A crest of its own for each nation. */
 export function Crest({ nation, size = 56 }: { nation: number; size?: number }) {
@@ -77,21 +77,24 @@ export function Powers({ world }: { world: World }) {
         <h2 className={cn(css.display, 'mb-3 text-2xl')}>{t('powers.ranking')}</h2>
         <ol className="space-y-2.5">
           {ranked.map((n) => (
-            <li key={n.id} className="grid grid-cols-[96px_1fr_56px] items-center gap-3 text-sm">
-              <span className={cn(n.id === 0 && 'font-semibold')}>{t(`nation.${n.key}`)}</span>
+            <li
+              key={n.id}
+              className="grid grid-cols-[96px_1fr_56px] items-center gap-3 text-[16px]"
+            >
+              <span className={cn(n.id === 0 && 'font-bold')}>{t(`nation.${n.key}`)}</span>
               <span className="h-3">
                 <span
                   className="block h-full rounded-r-[4px]"
                   style={{ width: `${(n.light / top) * 100}%`, background: NATION_COLORS[n.id] }}
                 />
               </span>
-              <span className="text-right font-mono text-[13px]">{percent(n.light)}</span>
+              <span className="text-right font-mono text-[15px]">{percent(n.light)}</span>
             </li>
           ))}
         </ol>
       </section>
       {error ? (
-        <p role="alert" className="text-sm text-[color:var(--bad)]">
+        <p role="alert" className="text-[16px] text-[color:var(--bad)]">
           {t(`error.${error.id}`)}
         </p>
       ) : null}
@@ -126,14 +129,14 @@ function Rival({ world, n }: { world: World; n: Nation }) {
         <Crest nation={n.id} />
         <div>
           <h2 className={cn(css.display, 'text-2xl leading-tight')}>{t(`nation.${n.key}`)}</h2>
-          <p className="text-[13px] text-[color:var(--lamp)]">{t(`powers.pact.${n.pact}`)}</p>
+          <p className="text-[15px] text-[color:var(--lamp)]">{t(`powers.pact.${n.pact}`)}</p>
         </div>
       </div>
-      <p className="mt-3 text-sm leading-relaxed text-[color:var(--paper-dim)]">
+      <p className="mt-3 text-[16px] leading-relaxed text-[color:var(--paper-dim)]">
         {t(`nation.${n.key}Who`)}
       </p>
       <div className="mt-4">
-        <p className="mb-1.5 flex justify-between text-sm">
+        <p className="mb-1.5 flex justify-between text-[16px]">
           <span>{t('powers.opinion')}</span>
           <span className="font-mono">{o > 0 ? `+${o}` : o}</span>
         </p>
@@ -219,16 +222,16 @@ function Rival({ world, n }: { world: World; n: Nation }) {
           {t('powers.fly')}
         </Act>
       </div>
-      <h3 className={cn(css.display, 'mb-2 mt-5 flex items-baseline justify-between text-lg')}>
+      <h3 className={cn(css.display, 'mb-2 mt-5 flex items-baseline justify-between text-[20px]')}>
         {t('powers.missions')}
         {odds > 0 ? (
-          <span className="font-sans text-[13px] text-[color:var(--paper-dim)]">
+          <span className="font-sans text-[15px] text-[color:var(--paper-dim)]">
             {t('powers.odds', { n: Math.round(odds * 100) })}
           </span>
         ) : null}
       </h3>
       {odds === 0 ? (
-        <p className="text-sm text-[color:var(--paper-dim)]">{t('powers.noBastion')}</p>
+        <p className="text-[16px] text-[color:var(--paper-dim)]">{t('powers.noBastion')}</p>
       ) : (
         <div className="grid gap-1.5">
           {MISSIONS.map((m) => (
@@ -237,7 +240,7 @@ function Rival({ world, n }: { world: World; n: Nation }) {
               type="button"
               className={cn(
                 css.card,
-                'flex items-center justify-between px-3 py-2 text-sm disabled:opacity-50',
+                'flex items-center justify-between px-3 py-2 text-[16px] disabled:opacity-50',
               )}
               disabled={me.coins < MISSION_COST[m]}
               onClick={() => {
@@ -248,7 +251,7 @@ function Rival({ world, n }: { world: World; n: Nation }) {
               }}
             >
               <span>{t(`powers.mission.${m}`)}</span>
-              <span className="font-mono text-xs text-[color:var(--paper-dim)]">
+              <span className="font-mono text-[14px] text-[color:var(--paper-dim)]">
                 {MISSION_COST[m]}
               </span>
             </button>
@@ -259,7 +262,7 @@ function Rival({ world, n }: { world: World; n: Nation }) {
         <p
           key={last.at}
           role="status"
-          className={cn(css.rise, 'mt-2 text-sm')}
+          className={cn(css.rise, 'mt-2 text-[16px]')}
           style={{ color: last.ok ? 'var(--good)' : 'var(--bad)' }}
         >
           {t(last.ok ? 'event.spyOk' : 'event.spyNo', { nation: t(`nation.${n.key}`) })}

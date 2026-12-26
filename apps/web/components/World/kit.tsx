@@ -31,7 +31,7 @@ import {
   X,
   Zap,
   type Glyph,
-} from './icons';
+} from '../icons';
 import type { DistrictKind } from '@aurion/engine/genesis';
 import { useFormatter } from 'next-intl';
 import {
@@ -43,7 +43,7 @@ import {
 } from 'react';
 
 import { cn } from '../../lib/cn';
-import css from './world.module.css';
+import css from '../ui/astrolabe.module.css';
 
 export const KIND_ICON: Record<DistrictKind, Glyph> = {
   city: Building2,
@@ -165,7 +165,7 @@ export function IconAct({
       className={cn(css.icon, className)}
       {...rest}
     >
-      <Icon aria-hidden className="h-[18px] w-[18px]" />
+      <Icon aria-hidden className="h-[21px] w-[21px]" />
     </button>
   );
 }
@@ -280,9 +280,9 @@ export function CloseAct({ onClick, label }: { onClick: () => void; label: strin
 
 export function Fact({ name, children }: { name: ReactNode; children: ReactNode }) {
   return (
-    <div className="flex items-baseline justify-between gap-3 py-1 text-sm">
+    <div className="flex items-baseline justify-between gap-3 py-1 text-[16px]">
       <span className="text-[color:var(--paper-dim)]">{name}</span>
-      <span className="font-mono text-[13px] tabular-nums">{children}</span>
+      <span className="font-mono text-[15px] tabular-nums">{children}</span>
     </div>
   );
 }

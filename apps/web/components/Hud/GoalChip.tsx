@@ -4,7 +4,7 @@
 // active mode's goal and how close the player is. Space Race gets a
 // head-to-head bar against the leading rival, since that is the whole game.
 
-import { Crown, Flag, Rocket, Target } from 'lucide-react';
+import { Crown, Flag, Rocket, Target } from '../icons';
 import { useTranslations } from 'next-intl';
 import {
   DETHRONE_CLIMB_WEEKS,
@@ -64,13 +64,13 @@ export function GoalChip() {
         aria-label={`${t('race.title')}: ${t('race.you')} ${Math.round(mine * 100)}%, ${rivalName} ${Math.round((leader?.progress ?? 0) * 100)}%`}
         className="hidden items-center gap-2.5 rounded-lg px-2 py-1 transition-colors hover:bg-white/[0.07] focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent md:flex"
       >
-        <Rocket aria-hidden className={`h-4 w-4 ${behind ? 'text-[#ff8a7d]' : 'text-accent'}`} />
+        <Rocket aria-hidden className={`h-4 w-4 ${behind ? 'text-danger' : 'text-accent'}`} />
         <span className="flex w-36 flex-col gap-1">
           {[
             { label: t('race.you'), value: mine, fill: 'bg-accent' },
-            { label: rivalName, value: leader?.progress ?? 0, fill: 'bg-[#ff5d4d]' },
+            { label: rivalName, value: leader?.progress ?? 0, fill: 'bg-danger' },
           ].map((row) => (
-            <span key={row.label} className="flex items-center gap-1.5 text-[10px] leading-none">
+            <span key={row.label} className="flex items-center gap-1.5 text-[12px] leading-none">
               <span className="w-14 truncate text-left text-fg-muted">{row.label}</span>
               <span className="h-1 flex-1 overflow-hidden rounded-full bg-white/10">
                 <span
@@ -96,7 +96,10 @@ export function GoalChip() {
     const years = (weeks: number) => (weeks / 52).toFixed(1);
     if (!streaks?.everOnPodium) {
       goal = {
-        text: t('throneClimb', { rank: gdpRank(state), years: years(Math.max(0, DETHRONE_CLIMB_WEEKS - out)) }),
+        text: t('throneClimb', {
+          rank: gdpRank(state),
+          years: years(Math.max(0, DETHRONE_CLIMB_WEEKS - out)),
+        }),
         progress: 1 - out / DETHRONE_CLIMB_WEEKS,
         panel: 'economy',
       };
@@ -108,7 +111,10 @@ export function GoalChip() {
       };
     } else {
       goal = {
-        text: t('throne', { held: years(held), target: Math.round(DETHRONE_HOLD_TO_WIN_WEEKS / 52) }),
+        text: t('throne', {
+          held: years(held),
+          target: Math.round(DETHRONE_HOLD_TO_WIN_WEEKS / 52),
+        }),
         progress: held / DETHRONE_HOLD_TO_WIN_WEEKS,
         panel: 'economy',
       };
@@ -118,7 +124,14 @@ export function GoalChip() {
     goal = def ? describeRule(def.rule, state, scenario, t, tScenario) : null;
   }
   if (!goal) return null;
-  const Icon = mode === 'dethrone' ? Crown : goal.panel === 'cosmos' ? Rocket : goal.panel === 'diplomacy' ? Flag : Target;
+  const Icon =
+    mode === 'dethrone'
+      ? Crown
+      : goal.panel === 'cosmos'
+        ? Rocket
+        : goal.panel === 'diplomacy'
+          ? Flag
+          : Target;
 
   return (
     <button
@@ -130,10 +143,15 @@ export function GoalChip() {
     >
       <Icon aria-hidden className="h-4 w-4 shrink-0 text-accent" />
       <span className="flex min-w-0 flex-col gap-1 leading-none">
-        <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-fg-faint">{t('label')}</span>
+        <span className="text-[12px] font-semibold uppercase tracking-[0.14em] text-fg-faint">
+          {t('label')}
+        </span>
         <span className="truncate text-xs text-fg">{goal.text}</span>
         {goal.progress !== undefined ? (
-          <span aria-hidden className="block h-[3px] w-full overflow-hidden rounded-full bg-white/10">
+          <span
+            aria-hidden
+            className="block h-[3px] w-full overflow-hidden rounded-full bg-white/10"
+          >
             <span
               className="block h-full rounded-full bg-accent transition-[width] duration-700"
               style={{ width: `${Math.max(3, Math.min(1, goal.progress) * 100)}%` }}
@@ -177,7 +195,10 @@ function describeRule(
     }
     case 'completeTech': {
       const tech = scenario.techTree.find((x) => x.id === rule.techId);
-      return { text: t('tech', { name: tech ? tScenario(tech.nameKey) : rule.techId }), panel: 'research' };
+      return {
+        text: t('tech', { name: tech ? tScenario(tech.nameKey) : rule.techId }),
+        panel: 'research',
+      };
     }
     case 'kardashev': {
       const value = state.cosmos?.kardashev ?? 0.7;

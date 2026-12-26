@@ -42,8 +42,7 @@ export function EraTransitionModal() {
   const eraState = state.eraState;
   if (!eraState?.pendingTransition) return null;
 
-  const { fromEraId, toEraId, ticksAtTransition, statsSnapshot } =
-    eraState.pendingTransition;
+  const { fromEraId, toEraId, ticksAtTransition, statsSnapshot } = eraState.pendingTransition;
 
   const fromEra = scenario.eras?.find((e: Era) => e.id === fromEraId) ?? null;
   const toEra = scenario.eras?.find((e: Era) => e.id === toEraId) ?? null;
@@ -74,9 +73,7 @@ export function EraTransitionModal() {
       }
     >
       <div className="flex flex-col gap-4">
-        <p className="leading-relaxed text-fg">
-          {t('subtitle', { toEra: toName })}
-        </p>
+        <p className="leading-relaxed text-fg">{t('subtitle', { toEra: toName })}</p>
 
         <StatsSnapshotList
           stats={statsSnapshot}
@@ -97,9 +94,7 @@ function StatsSnapshotList({
   ticksAtTransition,
   baselineState,
 }: {
-  stats: NonNullable<
-    NonNullable<GameState['eraState']>['pendingTransition']
-  >['statsSnapshot'];
+  stats: NonNullable<NonNullable<GameState['eraState']>['pendingTransition']>['statsSnapshot'];
   ticksAtTransition: number;
   baselineState: GameState;
 }) {
@@ -109,9 +104,7 @@ function StatsSnapshotList({
   // ship without the engine populating every field; we coerce numbers to a
   // safe display value rather than rendering "NaN".
   const ticks = Number.isFinite(ticksAtTransition) ? ticksAtTransition : 0;
-  const peakRank = Number.isFinite(stats?.peakGdpRank)
-    ? stats.peakGdpRank
-    : null;
+  const peakRank = Number.isFinite(stats?.peakGdpRank) ? stats.peakGdpRank : null;
   const techsUnlocked = Number.isFinite(stats?.totalTechsUnlocked)
     ? stats.totalTechsUnlocked
     : countPlayerTechs(baselineState);
@@ -121,14 +114,11 @@ function StatsSnapshotList({
 
   return (
     <ul
-      className="grid grid-cols-2 gap-3 border-t border-white/10 pt-3 text-sm"
+      className="grid grid-cols-2 gap-3 border-t border-accent/20 pt-3 text-sm"
       aria-label={t('ariaLabel')}
     >
       <StatItem label={t('ticksPlayed')} value={`${ticks}`} />
-      <StatItem
-        label={t('peakRank')}
-        value={peakRank !== null ? `#${peakRank}` : '—'}
-      />
+      <StatItem label={t('peakRank')} value={peakRank !== null ? `#${peakRank}` : '—'} />
       <StatItem label={t('techsUnlocked')} value={`${techsUnlocked}`} />
       <StatItem
         label={t('reputationGained')}
@@ -141,7 +131,7 @@ function StatsSnapshotList({
 function StatItem({ label, value }: { label: string; value: string }) {
   return (
     <li className="flex flex-col gap-0.5">
-      <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-fg-muted">
+      <span className="text-[12px] font-semibold uppercase tracking-[0.14em] text-fg-muted">
         {label}
       </span>
       <span className="font-mono text-base text-fg">{value}</span>

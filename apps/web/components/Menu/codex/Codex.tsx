@@ -21,8 +21,8 @@ import {
   Swords,
   Target,
   Users,
-  type LucideIcon,
-} from 'lucide-react';
+  type Glyph,
+} from '../../icons';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState, type ReactNode } from 'react';
 
@@ -43,12 +43,12 @@ const SECTIONS = [
   { id: 'cosmos', icon: Rocket },
   { id: 'lose', icon: Skull },
   { id: 'keys', icon: Keyboard },
-] as const satisfies readonly { id: string; icon: LucideIcon }[];
+] as const satisfies readonly { id: string; icon: Glyph }[];
 
 type SectionId = (typeof SECTIONS)[number]['id'];
 
 /** The eight systems, in dock order — the number is also the hotkey. */
-const SYSTEMS: readonly { id: string; icon: LucideIcon }[] = [
+const SYSTEMS: readonly { id: string; icon: Glyph }[] = [
   { id: 'economy', icon: Coins },
   { id: 'research', icon: Microscope },
   { id: 'military', icon: Swords },
@@ -111,7 +111,7 @@ export function Codex() {
                 >
                   <span
                     className={cn(
-                      'hidden font-mono text-[10px] lg:inline',
+                      'hidden font-mono text-[11px] lg:inline',
                       active === id ? 'text-accent' : 'text-fg-faint',
                     )}
                   >
@@ -134,7 +134,7 @@ export function Codex() {
               {WORLD_STEPS.map((id, i) => (
                 <li key={id}>
                   <Card className="h-full">
-                    <h3 className="flex gap-2 text-sm font-semibold text-fg">
+                    <h3 className="flex gap-2 font-display font-normal [font-size-adjust:none] text-[19px] leading-tight text-fg">
                       <span aria-hidden className="font-mono text-accent">
                         {i + 1}
                       </span>
@@ -157,7 +157,9 @@ export function Codex() {
             <div className="mt-4 grid gap-3 md:grid-cols-3">
               {PILLARS.map((id) => (
                 <Card key={id}>
-                  <h3 className="text-sm font-semibold text-fg">{t(`goal.pillar.${id}.title`)}</h3>
+                  <h3 className="font-display font-normal [font-size-adjust:none] text-[19px] leading-tight text-fg">
+                    {t(`goal.pillar.${id}.title`)}
+                  </h3>
                   <p className="mt-1 text-pretty text-xs leading-relaxed text-fg-muted">
                     {t(`goal.pillar.${id}.body`)}
                   </p>
@@ -174,11 +176,11 @@ export function Codex() {
                   <div className="flex items-center gap-2.5">
                     <span
                       aria-hidden
-                      className="grid h-8 w-8 place-items-center rounded-lg border border-white/10 bg-white/[0.04] text-accent"
+                      className="grid h-8 w-8 place-items-center rounded-lg border border-accent/20 bg-white/[0.04] text-accent"
                     >
                       <mode.icon className="h-4 w-4" />
                     </span>
-                    <h3 className="flex-1 text-sm font-semibold text-fg">
+                    <h3 className="flex-1 font-display font-normal [font-size-adjust:none] text-[19px] leading-tight text-fg">
                       {tModes(`${mode.key}.name`)}
                     </h3>
                     <Chip>{tModes(`${mode.key}.lengthShort`)}</Chip>
@@ -192,9 +194,7 @@ export function Codex() {
                       <dd className="text-fg-muted">{tModes(`${mode.key}.win`)}</dd>
                     </div>
                     <div className="flex gap-2">
-                      <dt className="w-12 shrink-0 font-medium text-[#ff8a7d]">
-                        {t('modes.lose')}
-                      </dt>
+                      <dt className="w-12 shrink-0 font-medium text-danger">{t('modes.lose')}</dt>
                       <dd className="text-fg-muted">{tModes(`${mode.key}.lose`)}</dd>
                     </div>
                   </dl>
@@ -229,13 +229,13 @@ export function Codex() {
                     <span
                       aria-hidden
                       className={cn(
-                        'grid h-8 w-8 place-items-center rounded-lg border border-white/10 bg-white/[0.04]',
-                        id === 'cosmos' ? 'text-[#8ad8ff]' : 'text-fg-muted',
+                        'grid h-8 w-8 place-items-center rounded-lg border border-accent/20 bg-white/[0.04]',
+                        id === 'cosmos' ? 'text-info' : 'text-fg-muted',
                       )}
                     >
                       <Icon className="h-4 w-4" />
                     </span>
-                    <h3 className="flex-1 text-sm font-semibold text-fg">
+                    <h3 className="flex-1 font-display font-normal [font-size-adjust:none] text-[19px] leading-tight text-fg">
                       {t(`systems.${id}.name`)}
                     </h3>
                     <Kbd>{i + 1}</Kbd>
@@ -257,7 +257,7 @@ export function Codex() {
             <ul className="mt-4 grid gap-x-6 gap-y-3 md:grid-cols-2">
               {COSMOS_RULES.map((id) => (
                 <li key={id} className="flex gap-3">
-                  <Globe2 aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-[#8ad8ff]" />
+                  <Globe2 aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-info" />
                   <p className="text-pretty text-[13px] leading-relaxed text-fg-muted">
                     <span className="font-medium text-fg">{t(`cosmos.rule.${id}.title`)}</span>{' '}
                     {t(`cosmos.rule.${id}.body`)}
@@ -272,7 +272,9 @@ export function Codex() {
             <div className="grid gap-3 sm:grid-cols-2">
               {LOSSES.map((id) => (
                 <Card key={id} tone="danger">
-                  <h3 className="text-sm font-semibold text-fg">{t(`lose.${id}.title`)}</h3>
+                  <h3 className="font-display font-normal [font-size-adjust:none] text-[19px] leading-tight text-fg">
+                    {t(`lose.${id}.title`)}
+                  </h3>
                   <p className="mt-1 text-pretty text-xs leading-relaxed text-fg-muted">
                     {t(`lose.${id}.body`)}
                   </p>
@@ -335,7 +337,10 @@ function Section({
       aria-labelledby={`${id}-title`}
       className="scroll-mt-16 p-4 sm:p-6 lg:scroll-mt-6"
     >
-      <h2 id={`${id}-title`} className="text-xl font-semibold tracking-tight text-fg">
+      <h2
+        id={`${id}-title`}
+        className="font-display font-normal [font-size-adjust:none] text-2xl text-fg"
+      >
         {title}
       </h2>
       {lead ? (

@@ -4,7 +4,7 @@
 // (Earth, Moon, Mars or the whole system) plus the view switcher and the
 // selected-country card that float over it.
 
-import { Earth, Moon, Orbit, type LucideIcon } from 'lucide-react';
+import { Earth, Moon, Orbit, type Glyph } from '../icons';
 import { useTranslations } from 'next-intl';
 import { settledBodies } from '@aurion/engine';
 
@@ -28,7 +28,7 @@ function MarsGlyph({ className }: { className?: string }) {
   );
 }
 
-const VIEWS: readonly { id: MapView; icon: LucideIcon | typeof MarsGlyph }[] = [
+const VIEWS: readonly { id: MapView; icon: Glyph | typeof MarsGlyph }[] = [
   { id: 'earth', icon: Earth },
   { id: 'moon', icon: Moon },
   { id: 'mars', icon: MarsGlyph },

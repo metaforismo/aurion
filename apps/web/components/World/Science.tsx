@@ -12,7 +12,7 @@ import {
   type Discovery,
   type World,
 } from '@aurion/engine/genesis';
-import { Check, Lock } from './icons';
+import { Check, Lock } from '../icons';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
 
@@ -20,7 +20,7 @@ import { cn } from '../../lib/cn';
 import { useWorld } from '../../lib/world/store';
 import { useSfx } from '../Audio';
 import { Act, Bar, useNumbers } from './kit';
-import css from './world.module.css';
+import css from '../ui/astrolabe.module.css';
 
 /** Where each star sits in its own constellation, 0..1. */
 const FIGURE: Record<string, [number, number]> = {
@@ -154,7 +154,7 @@ export function Science({ world }: { world: World }) {
             return (
               <p
                 key={b}
-                className={cn(css.display, 'pointer-events-none absolute text-[17px]')}
+                className={cn(css.display, 'pointer-events-none absolute text-[19px]')}
                 style={{
                   left: `${((i % 3) / 3) * 100 + 1.6}%`,
                   top: `${Math.floor(i / 3) * 50 + 2.4}%`,
@@ -232,15 +232,15 @@ export function Science({ world }: { world: World }) {
         </div>
       </div>
       <section className={cn(css.plate, 'order-1 h-fit p-5 lg:order-2')} aria-live="polite">
-        <p className="text-[13px] font-semibold" style={{ color: TINT[x.branch] }}>
+        <p className="text-[15px] font-bold" style={{ color: TINT[x.branch] }}>
           {t(`science.branch.${x.branch}`)}
         </p>
         <h2 className={cn(css.display, 'mt-1 text-[28px] leading-tight')}>
           {t(`tech.${picked}.name`)}
         </h2>
-        <p className="mt-2 text-[15px] leading-relaxed">{t(`tech.${picked}.what`)}</p>
+        <p className="mt-2 text-[17px] leading-relaxed">{t(`tech.${picked}.what`)}</p>
         <div className={cn(css.rule, 'my-4')} />
-        <p className="text-sm text-[color:var(--paper-dim)]">
+        <p className="text-[16px] text-[color:var(--paper-dim)]">
           {known ? (
             t('science.known')
           ) : (
@@ -256,7 +256,7 @@ export function Science({ world }: { world: World }) {
           )}
         </p>
         {!known && !open ? (
-          <p className="mt-2 text-sm text-[color:var(--warn)]">
+          <p className="mt-2 text-[16px] text-[color:var(--warn)]">
             {t('science.needs', {
               list: x.needs
                 .filter((k) => !n.tech.includes(k))
@@ -267,9 +267,9 @@ export function Science({ world }: { world: World }) {
         ) : null}
         {current === picked ? (
           <div className="mt-4">
-            <p className="mb-1.5 flex justify-between text-sm">
+            <p className="mb-1.5 flex justify-between text-[16px]">
               <span className="text-[color:var(--lamp)]">{t('science.studying')}</span>
-              <span className="font-mono text-xs">
+              <span className="font-mono text-[14px]">
                 {short(n.study.points)}/{x.cost}
               </span>
             </p>
@@ -285,7 +285,7 @@ export function Science({ world }: { world: World }) {
             {t('science.study')}
           </Act>
         ) : null}
-        <p className="mt-4 text-[13px] text-[color:var(--paper-dim)]">
+        <p className="mt-4 text-[15px] text-[color:var(--paper-dim)]">
           {t('science.rate', { n: Number(n.flow.knowledge.toFixed(1)) })}
         </p>
       </section>

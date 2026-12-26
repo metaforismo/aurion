@@ -162,7 +162,8 @@ const PlanetView = forwardRef<PlanetViewHandle, PlanetViewProps>(function Planet
         const band = insetsRef.current;
         const covered =
           band !== undefined &&
-          (p.x < band.left || p.x + (m.kind === 'label' ? m.width : 0) > host.clientWidth - band.right);
+          (p.x < band.left ||
+            p.x + (m.kind === 'label' ? m.width : 0) > host.clientWidth - band.right);
         if (!p.visible || covered) {
           el.style.opacity = '0';
           el.style.pointerEvents = 'none';
@@ -173,11 +174,7 @@ const PlanetView = forwardRef<PlanetViewHandle, PlanetViewProps>(function Planet
         let show = true;
         if (m.kind === 'label' && m.width > 0) {
           for (const o of placed) {
-            if (
-              p.x < o.x + o.w + 6 &&
-              p.x + m.width + 6 > o.x &&
-              Math.abs(p.y - o.y) < LABEL_H
-            ) {
+            if (p.x < o.x + o.w + 6 && p.x + m.width + 6 > o.x && Math.abs(p.y - o.y) < LABEL_H) {
               show = false;
               break;
             }
@@ -191,9 +188,8 @@ const PlanetView = forwardRef<PlanetViewHandle, PlanetViewProps>(function Planet
 
     void (async () => {
       try {
-        const { PlanetRenderer: Renderer, hasHardwareWebGPU } = await import(
-          '../../lib/globe/planet-renderer'
-        );
+        const { PlanetRenderer: Renderer, hasHardwareWebGPU } =
+          await import('../../lib/globe/planet-renderer');
         const useWebGL = forceWebGL === true || glFallback || !(await hasHardwareWebGPU());
         if (cancelled) return;
         const reducedMotion =

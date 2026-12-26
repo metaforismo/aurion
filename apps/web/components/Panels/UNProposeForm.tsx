@@ -4,7 +4,7 @@
 // where, then a plain summary of what the vote will and will not do.
 
 import type { RegionId, UNResolutionKind } from '@aurion/engine';
-import { Lock, MapPin, Send } from 'lucide-react';
+import { Lock, MapPin, Send } from '../icons';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState, type ReactNode } from 'react';
 
@@ -21,7 +21,9 @@ function Step({ n, title, children }: { n: number; title: string; children: Reac
   return (
     <div className="flex flex-col gap-2">
       <h4 className="flex items-center gap-2 text-[13px] font-semibold text-fg">
-        <span className="grid h-5 w-5 place-items-center rounded-full bg-accent/20 font-mono text-[11px] text-accent">{n}</span>
+        <span className="grid h-5 w-5 place-items-center rounded-full bg-accent/20 font-mono text-[11px] text-accent">
+          {n}
+        </span>
         {title}
       </h4>
       {children}
@@ -65,8 +67,14 @@ export function UNProposeForm({
 
   const needs = kind ? KIND_TARGET[kind] : 'none';
   const country = needs === 'country' ? w.target : null;
-  const ready = kind !== null && (needs === 'none' || (needs === 'country' ? country !== null : region !== null));
-  const targetName = country ? w.nameOf(country.id) : needs === 'region' && region ? w.regionName(region) : null;
+  const ready =
+    kind !== null &&
+    (needs === 'none' || (needs === 'country' ? country !== null : region !== null));
+  const targetName = country
+    ? w.nameOf(country.id)
+    : needs === 'region' && region
+      ? w.regionName(region)
+      : null;
 
   const submit = async () => {
     if (!kind || !ready) return;
@@ -104,20 +112,36 @@ export function UNProposeForm({
                     active
                       ? 'border-accent/50 bg-accent/10'
                       : locked
-                        ? 'cursor-not-allowed border-white/[0.06]'
-                        : 'border-white/[0.08] bg-white/[0.03] hover:border-white/25 hover:bg-white/[0.07]',
+                        ? 'cursor-not-allowed border-accent/20'
+                        : 'border-accent/20 bg-white/[0.03] hover:border-accent/60 hover:bg-white/[0.07]',
                   )}
                 >
                   {locked ? (
                     <Lock aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-fg-faint" />
                   ) : (
-                    <Icon aria-hidden className={cn('mt-0.5 h-4 w-4 shrink-0', active ? 'text-accent' : 'text-fg-muted')} />
+                    <Icon
+                      aria-hidden
+                      className={cn(
+                        'mt-0.5 h-4 w-4 shrink-0',
+                        active ? 'text-accent' : 'text-fg-muted',
+                      )}
+                    />
                   )}
                   <span className="min-w-0 flex-1">
-                    <span className={cn('block text-[13px] font-medium', locked ? 'text-fg-muted' : 'text-fg')}>
+                    <span
+                      className={cn(
+                        'block text-[13px] font-medium',
+                        locked ? 'text-fg-muted' : 'text-fg',
+                      )}
+                    >
                       {t(`kind.${k}`)}
                     </span>
-                    <span className={cn('block text-[11px] leading-snug', locked ? 'text-warning' : 'text-fg-faint')}>
+                    <span
+                      className={cn(
+                        'block text-[13px] leading-snug',
+                        locked ? 'text-warning' : 'text-fg-faint',
+                      )}
+                    >
                       {locked ? t('propose.councilOnly') : t(`kindDescription.${k}`)}
                     </span>
                   </span>
@@ -131,7 +155,7 @@ export function UNProposeForm({
       {kind && needs === 'country' ? (
         <Step n={2} title={t(`propose.stepCountry.${kind}`)}>
           {country ? (
-            <div className="rounded-xl border border-white/[0.08] bg-white/[0.03] p-3">
+            <div className="rounded-xl border border-accent/20 bg-white/[0.03] p-3">
               <TargetHeader
                 name={w.nameOf(country.id)}
                 color={country.color}
@@ -177,10 +201,12 @@ export function UNProposeForm({
 
       {kind ? (
         <Step n={needs === 'none' ? 2 : 3} title={t('propose.stepReview')}>
-          <ul className="flex list-disc flex-col gap-1 pl-4 text-[11px] leading-snug text-fg-muted">
+          <ul className="flex list-disc flex-col gap-1 pl-4 text-[13px] leading-snug text-fg-muted">
             <li>{t('propose.reviewVote', { weeks: PLAYER_VOTING_WEEKS })}</li>
             <li>{t('propose.reviewRule')}</li>
-            <li>{kind === 'nonProliferation' ? t('propose.reviewTreaty') : t('propose.reviewEffects')}</li>
+            <li>
+              {kind === 'nonProliferation' ? t('propose.reviewTreaty') : t('propose.reviewEffects')}
+            </li>
           </ul>
           <Button
             variant="primary"
@@ -195,7 +221,7 @@ export function UNProposeForm({
               : t('propose.submit', { kind: t(`kind.${kind}`) })}
           </Button>
           {!ready ? (
-            <p className="text-[11px] leading-snug text-warning">
+            <p className="text-[13px] leading-snug text-warning">
               {needs === 'country' ? t('propose.pickCountry') : t('propose.pickRegion')}
             </p>
           ) : null}

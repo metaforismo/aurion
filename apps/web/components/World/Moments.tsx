@@ -13,7 +13,7 @@ import { useWorld, type Interlude } from '../../lib/world/store';
 import { useSfx } from '../Audio';
 import { Act, useModal } from './kit';
 import { PlanetEmblem } from './PlanetEmblem';
-import css from './world.module.css';
+import css from '../ui/astrolabe.module.css';
 
 function Curtain({
   label,
@@ -97,7 +97,7 @@ export function InterludeView({ scene }: { scene: Interlude }) {
           >
             {t(`ending.${scene.choice}Title`)}
           </h1>
-          <p className="mx-auto mt-5 max-w-xl text-pretty text-lg leading-relaxed">
+          <p className="mx-auto mt-5 max-w-xl text-pretty text-[20px] leading-relaxed">
             {t(`ending.${scene.choice}Body`)}
           </p>
           <Act tone="primary" className="mt-9" data-autofocus onClick={next}>
@@ -128,17 +128,17 @@ export function InterludeView({ scene }: { scene: Interlude }) {
           {t(`chapter.${scene.id}.name`)}
         </h1>
         <div className={cn(css.rule, 'my-6')} />
-        <p className="max-w-xl text-pretty text-[18px] leading-[1.75] text-[#e9e2d2] sm:text-[20px]">
+        <p className="max-w-xl text-pretty text-[20px] leading-[1.75] text-[#e9e2d2] sm:text-[22px]">
           {t(`chapter.${scene.id}.text`)}
         </p>
         {before && before.coins + before.materials > 0 ? (
-          <p className="mt-5 text-sm text-[color:var(--lamp)]">
+          <p className="mt-5 text-[16px] text-[color:var(--lamp)]">
             {t('chapter.reward', { coins: before.coins, materials: before.materials })}
           </p>
         ) : null}
         <Act
           tone="primary"
-          className="mt-9 !px-7 !py-3 !text-base"
+          className="mt-9 !px-7 !py-3 !text-[18px]"
           data-autofocus
           data-testid="interlude-go"
           onClick={next}
@@ -164,7 +164,7 @@ export function DilemmaView({ world }: { world: World }) {
         <h1 className={cn(css.display, 'text-balance text-[32px] leading-tight sm:text-[40px]')}>
           {t(`${at}.title`, { nation })}
         </h1>
-        <p className="mt-4 text-pretty text-[17px] leading-relaxed text-[#e9e2d2]">
+        <p className="mt-4 text-pretty text-[19px] leading-relaxed text-[#e9e2d2]">
           {t(`${at}.body`, { nation })}
         </p>
         <div className="mt-7 grid gap-2.5 sm:grid-cols-2">
@@ -184,7 +184,7 @@ export function DilemmaView({ world }: { world: World }) {
                 {t(`${at}.${k}`)}
               </span>
               {last ? null : (
-                <span className="mt-1.5 block text-[13px] text-[color:var(--paper-dim)]">
+                <span className="mt-1.5 block text-[15px] text-[color:var(--paper-dim)]">
                   {t(`${at}.${k}Hint`)}
                 </span>
               )}
@@ -216,7 +216,7 @@ export function PauseMenu({ world }: { world: World }) {
         <h1 className={cn(css.display, 'mt-5 text-[38px] capitalize leading-tight')}>
           {world.seed}
         </h1>
-        <p className="mt-1 text-sm text-[color:var(--paper-dim)]">
+        <p className="mt-1 text-[16px] text-[color:var(--paper-dim)]">
           {t(`mode.${world.mode}`)} · {t('hud.year', { n: Math.floor(world.tick / 48) + 1 })}
         </p>
         <div className="mt-8 grid gap-2.5">
@@ -240,7 +240,7 @@ export function PauseMenu({ world }: { world: World }) {
           </Act>
         </div>
         <fieldset className="mt-6">
-          <legend className="mx-auto text-sm text-[color:var(--paper-dim)]">
+          <legend className="mx-auto text-[16px] text-[color:var(--paper-dim)]">
             {t('hud.detail')}
           </legend>
           <div className="mt-2 grid grid-cols-3 gap-1.5">
@@ -249,7 +249,7 @@ export function PauseMenu({ world }: { world: World }) {
                 key={v}
                 type="button"
                 aria-pressed={detail === v}
-                className={cn(css.card, detail === v && css.cardOn, 'py-2 text-center text-sm')}
+                className={cn(css.card, detail === v && css.cardOn, 'py-2 text-center text-[16px]')}
                 onClick={() => setDetail(v)}
               >
                 {t(`hud.detail${v === 'low' ? 'Low' : v === 'medium' ? 'Medium' : 'High'}`)}

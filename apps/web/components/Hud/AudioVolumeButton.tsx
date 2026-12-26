@@ -7,15 +7,9 @@
 
 'use client';
 
-import { Volume2, VolumeX } from 'lucide-react';
+import { Volume2, VolumeX } from '../icons';
 import { useTranslations } from 'next-intl';
-import {
-  useEffect,
-  useId,
-  useRef,
-  useState,
-  type ChangeEvent,
-} from 'react';
+import { useEffect, useId, useRef, useState, type ChangeEvent } from 'react';
 
 import { useAudioOptional } from '../Audio/AudioProvider';
 import { cn } from '../../lib/cn';
@@ -108,7 +102,7 @@ function VolumePopover() {
     >
       <h3
         id={titleId}
-        className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-fg-muted"
+        className="mb-2 text-[13px] font-semibold uppercase tracking-wider text-fg-muted"
       >
         {t('popoverTitle')}
       </h3>
@@ -141,12 +135,7 @@ type VolumeRowProps = {
   muteOffLabel: string;
 };
 
-function VolumeRow({
-  category,
-  label,
-  muteOnLabel,
-  muteOffLabel,
-}: VolumeRowProps) {
+function VolumeRow({ category, label, muteOnLabel, muteOffLabel }: VolumeRowProps) {
   const audio = useAudioOptional();
   const sliderId = useId();
   const muteId = useId();
@@ -173,13 +162,10 @@ function VolumeRow({
   return (
     <div className="flex flex-col gap-1.5">
       <div className="flex items-baseline justify-between gap-2">
-        <label
-          htmlFor={sliderId}
-          className="text-xs font-semibold text-fg"
-        >
+        <label htmlFor={sliderId} className="text-xs font-semibold text-fg">
           {label}
         </label>
-        <span className="numeric-tabular font-mono text-[10px] text-fg-faint">
+        <span className="numeric-tabular font-mono text-[11px] text-fg-faint">
           {muted ? '—' : `${percent}%`}
         </span>
       </div>
@@ -198,10 +184,7 @@ function VolumeRow({
           muted && 'cursor-not-allowed opacity-50',
         )}
       />
-      <label
-        htmlFor={muteId}
-        className="flex items-center gap-2 text-[11px] text-fg-muted"
-      >
+      <label htmlFor={muteId} className="flex items-center gap-2 text-[13px] text-fg-muted">
         <input
           id={muteId}
           type="checkbox"

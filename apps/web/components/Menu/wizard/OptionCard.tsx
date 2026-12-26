@@ -5,7 +5,7 @@
 // room for the facts that make the choice an informed one. Options are
 // divs (not buttons) so they may hold block content such as stat grids.
 
-import { Check, type LucideIcon } from 'lucide-react';
+import { Check, type Glyph } from '../../icons';
 import { useId, type KeyboardEvent, type ReactNode } from 'react';
 
 import { cn } from '../../../lib/cn';
@@ -60,7 +60,7 @@ export function OptionCard({
   onSelect: () => void;
   title: ReactNode;
   description?: ReactNode;
-  icon?: LucideIcon;
+  icon?: Glyph;
   /** Replaces the icon tile (e.g. a nation's colour swatch). */
   leading?: ReactNode;
   badges?: ReactNode;
@@ -99,7 +99,7 @@ export function OptionCard({
           : 'border-white/[0.09] bg-white/[0.03]',
         disabled
           ? 'cursor-not-allowed opacity-60'
-          : !checked && 'hover:border-white/25 hover:bg-white/[0.06]',
+          : !checked && 'hover:border-accent/60 hover:bg-white/[0.06]',
         'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
         className,
       )}
@@ -113,7 +113,7 @@ export function OptionCard({
                 'grid h-9 w-9 shrink-0 place-items-center rounded-lg border transition-colors',
                 checked
                   ? 'border-accent/50 bg-accent/15 text-accent'
-                  : 'border-white/10 bg-white/[0.04] text-fg-muted',
+                  : 'border-accent/20 bg-white/[0.04] text-fg-muted',
               )}
             >
               <Icon className="h-4 w-4" />

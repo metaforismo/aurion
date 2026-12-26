@@ -16,7 +16,7 @@ import {
   Trash2,
   Volume2,
   HardDrive,
-} from 'lucide-react';
+} from '../../icons';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useId, useState, useSyncExternalStore, type ReactNode } from 'react';
 
@@ -90,7 +90,7 @@ function Section({
     <Glass role="region" aria-labelledby={id} className="p-4 sm:p-5">
       <h2
         id={id}
-        className="mb-4 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-fg-muted"
+        className="mb-4 flex items-center gap-2 text-[13px] font-semibold uppercase tracking-[0.16em] text-fg-muted"
       >
         <Icon aria-hidden className="h-3.5 w-3.5 text-accent" />
         {title}
@@ -172,7 +172,7 @@ function AudioSection() {
         <div className="flex flex-col items-center gap-1 pb-0.5">
           <span
             id={`${labelId}-on`}
-            className="text-[10px] uppercase tracking-[0.12em] text-fg-faint"
+            className="text-[12px] uppercase tracking-[0.12em] text-fg-faint"
           >
             {t('on')}
           </span>
@@ -208,7 +208,7 @@ function AudioSection() {
           ))}
         </div>
       </div>
-      <p className="text-pretty text-[11px] leading-relaxed text-fg-faint">{t('note')}</p>
+      <p className="text-pretty text-[13px] leading-relaxed text-fg-faint">{t('note')}</p>
     </Section>
   );
 }
@@ -245,7 +245,7 @@ function LanguageSection() {
                 'flex items-center gap-3 rounded-xl border px-3 py-2.5 text-left transition-colors',
                 active
                   ? 'border-accent/60 bg-accent/10'
-                  : 'border-white/[0.09] bg-white/[0.03] hover:border-white/25 hover:bg-white/[0.06]',
+                  : 'border-white/[0.09] bg-white/[0.03] hover:border-accent/60 hover:bg-white/[0.06]',
                 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
               )}
             >
@@ -262,7 +262,7 @@ function LanguageSection() {
           );
         })}
       </div>
-      <p className="text-pretty text-[11px] leading-relaxed text-fg-faint">{t('note')}</p>
+      <p className="text-pretty text-[13px] leading-relaxed text-fg-faint">{t('note')}</p>
     </Section>
   );
 }
@@ -389,7 +389,7 @@ function DisplaySection({ renderer }: { renderer: BackdropRenderer | null }) {
       <p className="text-pretty text-xs leading-relaxed text-fg-muted">
         {reduced ? t('motionReducedHint') : t('motionFullHint')}
       </p>
-      <p className="text-pretty text-[11px] leading-relaxed text-fg-faint">
+      <p className="text-pretty text-[13px] leading-relaxed text-fg-faint">
         {renderer === 'static'
           ? t('rendererStaticNote')
           : renderer === 'webgl2'
@@ -548,7 +548,7 @@ function DataSection() {
         </div>
       )}
       {count === 0 && saves !== null ? (
-        <p className="text-[11px] text-fg-faint">{t('empty')}</p>
+        <p className="text-[13px] text-fg-faint">{t('empty')}</p>
       ) : null}
       <p
         aria-live="polite"

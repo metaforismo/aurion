@@ -4,7 +4,7 @@
 // behind the content, the menu music bed, and the top bar. Pages compose
 // <MenuFrame> + <MenuTopBar> + their own content.
 
-import { ArrowLeft, Volume2, VolumeX } from 'lucide-react';
+import { ArrowLeft, Volume2, VolumeX } from '../icons';
 import dynamic from 'next/dynamic';
 import { useLocale, useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
@@ -103,7 +103,7 @@ export function MenuTopBar({
         </Link>
       )}
       <div className="min-w-0 flex-1">{children}</div>
-      <div className="flex shrink-0 items-center gap-1 rounded-2xl bg-black/35 p-1 backdrop-blur-md">
+      <div className="flex shrink-0 items-center gap-1 ">
         <SoundToggle />
         <LocaleSwitch />
       </div>
@@ -145,7 +145,7 @@ export function LocaleSwitch({ className }: { className?: string }) {
       role="group"
       aria-label={t('language')}
       className={cn(
-        'inline-flex gap-0.5 rounded-xl border border-white/10 bg-black/30 p-0.5',
+        'inline-flex gap-0.5 rounded-lg border border-accent/30 bg-black/35 p-0.5',
         className,
       )}
     >
@@ -163,8 +163,10 @@ export function LocaleSwitch({ className }: { className?: string }) {
               router.replace(pathname, { locale: loc as AppLocale });
             }}
             className={cn(
-              'rounded-[10px] px-2.5 py-1 font-mono text-[11px] font-semibold uppercase tracking-wider transition-colors',
-              active ? 'bg-white/15 text-fg' : 'text-fg-muted hover:bg-white/[0.07] hover:text-fg',
+              'rounded-md px-2.5 py-1 text-[13px] font-bold uppercase tracking-wider transition-colors',
+              active
+                ? 'bg-[linear-gradient(180deg,#ffe3a6,#dba650)] text-[#211603]'
+                : 'text-fg-muted hover:bg-accent/10 hover:text-fg',
               'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
             )}
           >
@@ -199,7 +201,7 @@ export function PageHeading({
             {eyebrow}
           </p>
         ) : null}
-        <h1 className="text-balance text-3xl font-bold tracking-tight text-fg sm:text-4xl">
+        <h1 className="font-display font-normal [font-size-adjust:none] text-balance text-4xl leading-tight text-fg sm:text-5xl">
           {title}
         </h1>
         {lead ? (

@@ -5,7 +5,7 @@
 'use client';
 
 import { BUILTIN_ACHIEVEMENTS, type AchievementDef } from '@aurion/engine';
-import { X } from 'lucide-react';
+import { X } from '../icons';
 import { useTranslations } from 'next-intl';
 import { useEffect, useMemo } from 'react';
 
@@ -62,7 +62,7 @@ export function AchievementToast() {
         <Medal tier={def.tier} size={40} />
         <div className="min-w-0 flex-1">
           <p
-            className="text-[10px] font-semibold uppercase tracking-[0.14em]"
+            className="text-[12px] font-semibold uppercase tracking-[0.14em]"
             style={{ color: TIER_COLOR[def.tier] }}
           >
             {tToast('unlocked')} · {tList(`tier.${def.tier}`)}
