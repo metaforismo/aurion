@@ -1,11 +1,12 @@
 'use client';
 
-// Solar-system stage: a stylised orrery. Each world is a button; selecting
-// one lists the megaprojects that live there and lets the player jump to the
-// worlds that have a surface view. Planets advance with game time.
+// Solar-system stage: an orrery seen from above its rim, under a painted sky.
+// Each world is a button; selecting one lists the megaprojects that live there
+// and lets the player jump to the worlds that have a surface view. Planets
+// advance with game time, and turn on themselves.
 
 import { useTranslations } from 'next-intl';
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type CSSProperties } from 'react';
 import {
   COSMOS_PROJECTS,
   getProjectStatus,
@@ -14,15 +15,18 @@ import {
 } from '@aurion/engine';
 
 import { cn } from '../../lib/cn';
+import { portraitOf } from '../../lib/globe/portrait';
 import { useGameStore, type MapView } from '../../lib/store';
+import { Heavens } from './Heavens';
+import css from './system.module.css';
 
 type OrreryBody = {
   id: string;
   /** Megaproject bodies shown under this world. */
   bodies: CosmosBodyId[];
-  /** Orbit radius, % of the half-size of the stage. */
+  /** Orbit diameter, % of the stage. */
   orbit: number;
-  /** Disc diameter in px. */
+  /** Disc diameter in px on a stage 700 px wide; smaller stages shrink it. */
   size: number;
   /** Orbital period in game weeks (0 = fixed). */
   period: number;
@@ -37,7 +41,7 @@ const BODIES: readonly OrreryBody[] = [
     id: 'sun',
     bodies: ['sun'],
     orbit: 0,
-    size: 86,
+    size: 104,
     period: 0,
     phase: 0,
     texture: '/textures/sun.jpg',
@@ -45,8 +49,8 @@ const BODIES: readonly OrreryBody[] = [
   {
     id: 'mercury',
     bodies: [],
-    orbit: 17,
-    size: 14,
+    orbit: 23,
+    size: 30,
     period: 12.5,
     phase: 40,
     texture: '/textures/mercury.jpg',
@@ -54,8 +58,8 @@ const BODIES: readonly OrreryBody[] = [
   {
     id: 'venus',
     bodies: [],
-    orbit: 25,
-    size: 20,
+    orbit: 32,
+    size: 30,
     period: 32,
     phase: 200,
     texture: '/textures/venus.jpg',
@@ -63,8 +67,8 @@ const BODIES: readonly OrreryBody[] = [
   {
     id: 'earth',
     bodies: ['earth', 'orbit'],
-    orbit: 35,
-    size: 26,
+    orbit: 42,
+    size: 52,
     period: 52,
     phase: 310,
     texture: '/textures/earth_day.jpg',
@@ -73,19 +77,19 @@ const BODIES: readonly OrreryBody[] = [
   {
     id: 'mars',
     bodies: ['mars'],
-    orbit: 46,
-    size: 20,
+    orbit: 52,
+    size: 26,
     period: 98,
     phase: 130,
     texture: '/textures/mars.jpg',
     view: 'mars',
   },
-  { id: 'belt', bodies: ['belt'], orbit: 57, size: 16, period: 240, phase: 250 },
+  { id: 'belt', bodies: ['belt'], orbit: 63, size: 18, period: 240, phase: 250 },
   {
     id: 'jupiter',
     bodies: ['jupiter'],
-    orbit: 70,
-    size: 46,
+    orbit: 76,
+    size: 66,
     period: 617,
     phase: 20,
     texture: '/textures/jupiter.jpg',
@@ -93,13 +97,24 @@ const BODIES: readonly OrreryBody[] = [
   {
     id: 'saturn',
     bodies: ['saturn'],
-    orbit: 86,
-    size: 38,
+    orbit: 93,
+    size: 52,
     period: 1532,
     phase: 165,
     texture: '/textures/saturn.jpg',
   },
 ];
+
+/** The belt's rocks, scattered along its orbit once and for all. */
+const ROCKS = Array.from({ length: 260 }, (_, i) => {
+  const a = i * 2.39996;
+  const spread = Math.sin(i * 12.9898) * 43758.5453;
+  const r = 31.5 + ((spread - Math.floor(spread)) * 2 - 1) * 1.9;
+  return `M${(50 + Math.cos(a) * r).toFixed(2)} ${(50 + Math.sin(a) * r).toFixed(2)}h0`;
+});
+
+/** Pieces of the wake a planet leaves on its orbit, brightest first. */
+const WAKE = 14;
 
 type BodySummary = { done: number; building: number; total: number };
 
@@ -131,6 +146,7 @@ export default function SystemView() {
 
   if (!state) return null;
   const tick = state.tick;
+  const home = state.atlas ? portraitOf(state.atlas) : '/textures/earth_day.jpg';
 
   const all = [
     ...BODIES,
@@ -139,7 +155,7 @@ export default function SystemView() {
       id: 'moon',
       bodies: ['moon'] as CosmosBodyId[],
       orbit: 0,
-      size: 12,
+      size: 13,
       period: 0,
       phase: 0,
       texture: '/textures/moon.jpg',
@@ -149,7 +165,7 @@ export default function SystemView() {
       id: 'centauri',
       bodies: ['centauri'] as CosmosBodyId[],
       orbit: 0,
-      size: 14,
+      size: 30,
       period: 0,
       phase: 0,
     },
@@ -168,50 +184,132 @@ export default function SystemView() {
 
   const ring = (s: BodySummary) =>
     s.done > 0
-      ? 'ring-2 ring-success/80'
+      ? 'outline outline-2 outline-offset-2 outline-success/80'
       : s.building > 0
-        ? 'ring-2 ring-info/80'
-        : 'ring-1 ring-white/15';
+        ? 'outline outline-2 outline-offset-2 outline-info/80'
+        : '';
 
-  const disc = (b: OrreryBody, s: BodySummary) => (
-    <span
-      className={cn(
-        'block rounded-full transition-shadow',
-        ring(s),
-        selected === b.id && 'shadow-[0_0_0_3px_rgba(232,180,90,0.9)]',
-      )}
-      style={{
-        width: b.size,
-        height: b.size,
-        backgroundImage: b.texture
-          ? `radial-gradient(circle at 32% 30%, rgba(255,255,255,0.28), rgba(0,0,0,0) 45%, rgba(0,0,0,0.72) 100%), url(${b.texture})`
-          : 'radial-gradient(circle at 35% 30%, #cfc6b8, #6d655c 60%, #2a2622)',
-        backgroundSize: b.texture ? '100% 100%, 200% 100%' : undefined,
-        backgroundPosition: 'center',
-        boxShadow: b.id === 'sun' ? '0 0 60px 18px rgba(255,170,60,0.45)' : undefined,
-      }}
-    />
-  );
+  /** A lit ball: its surface turning, and the shade on the side away from the sun. */
+  const disc = (b: OrreryBody, s: BodySummary) => {
+    const size = `calc(var(--u) * ${b.size})`;
+    if (b.id === 'sun') return <span className={css.sun} style={{ width: size, height: size }} />;
+    const a = (angleOf(b.id === 'moon' ? earth : b) * Math.PI) / 180;
+    const texture = b.id === 'earth' ? home : b.texture;
+    return (
+      <span
+        className={cn(
+          css.world,
+          ring(s),
+          selected === b.id &&
+            'shadow-[0_0_0_3px_rgba(255,217,143,0.95),0_0_26px_4px_rgba(255,205,120,0.5)]',
+        )}
+        style={{ width: size, height: size }}
+      >
+        {texture ? (
+          <span
+            className={css.surface}
+            style={{ backgroundImage: `url(${texture})`, animationDuration: `${20 + b.size}s` }}
+          />
+        ) : (
+          <span className={css.rock} />
+        )}
+        <span
+          className={css.shade}
+          style={
+            {
+              '--x': `${50 - Math.cos(a) * 34}%`,
+              '--y': `${46 - Math.sin(a) * 24}%`,
+            } as CSSProperties
+          }
+        />
+      </span>
+    );
+  };
 
   return (
-    <div
-      className="absolute inset-0 overflow-hidden bg-[radial-gradient(ellipse_at_50%_50%,#0a1226_0%,#02040a_70%)]"
-      data-testid="system-view"
-    >
-      <div className="absolute inset-x-4 bottom-72 top-36 grid place-items-center lg:bottom-72 lg:left-[30rem] lg:right-[21.5rem] lg:top-28">
-        <div className="relative aspect-square h-full max-h-full max-w-full">
-          {/* Orbits */}
-          {BODIES.filter((b) => b.orbit > 0).map((b) => (
-            <span
-              key={`orbit-${b.id}`}
-              aria-hidden
-              className={cn(
-                'absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border',
-                b.id === 'belt' ? 'border-dashed border-white/25' : 'border-accent/20',
-              )}
-              style={{ width: `${b.orbit}%`, height: `${b.orbit}%` }}
+    <div className="absolute inset-0 overflow-hidden bg-[#03050d]" data-testid="system-view">
+      <Heavens />
+      <div
+        className={cn(
+          css.stage,
+          'absolute inset-x-4 bottom-72 top-36 grid place-items-center lg:bottom-72 lg:left-[29rem] lg:right-[21.5rem] lg:top-32',
+        )}
+      >
+        <div className={css.board}>
+          <svg
+            aria-hidden
+            viewBox="0 0 100 100"
+            preserveAspectRatio="none"
+            className="absolute inset-0 h-full w-full overflow-visible"
+            fill="none"
+          >
+            {/* The instrument's rim, graduated like an astrolabe. */}
+            <g stroke="#e6bd72" vectorEffect="non-scaling-stroke">
+              <circle
+                cx="50"
+                cy="50"
+                r="50.500"
+                strokeOpacity="0.4"
+                vectorEffect="non-scaling-stroke"
+              />
+              <circle
+                cx="50"
+                cy="50"
+                r="51.600"
+                strokeOpacity="0.55"
+                strokeWidth="7"
+                strokeDasharray="1 9"
+                vectorEffect="non-scaling-stroke"
+              />
+              <circle
+                cx="50"
+                cy="50"
+                r="52.700"
+                strokeOpacity="0.25"
+                vectorEffect="non-scaling-stroke"
+              />
+            </g>
+            <path
+              d={ROCKS.join('')}
+              stroke="#c9b79c"
+              strokeOpacity="0.75"
+              strokeWidth="2"
+              strokeLinecap="round"
+              vectorEffect="non-scaling-stroke"
             />
-          ))}
+            {BODIES.filter((b) => b.orbit > 0 && b.id !== 'belt').map((b) => {
+              const r = b.orbit / 2;
+              const now = selected === b.id;
+              return (
+                <g key={b.id}>
+                  <circle
+                    cx="50"
+                    cy="50"
+                    r={r}
+                    stroke="#e6bd72"
+                    strokeOpacity={now ? 0.55 : 0.2}
+                    vectorEffect="non-scaling-stroke"
+                  />
+                  <g className={css.wake} style={{ transform: `rotate(${angleOf(b)}deg)` }}>
+                    {Array.from({ length: WAKE }, (_, i) => {
+                      const from = (-i * 5 * Math.PI) / 180;
+                      const to = (-(i + 1) * 5 * Math.PI) / 180;
+                      return (
+                        <path
+                          key={i}
+                          d={`M${50 + Math.cos(from) * r} ${50 + Math.sin(from) * r}A${r} ${r} 0 0 0 ${50 + Math.cos(to) * r} ${50 + Math.sin(to) * r}`}
+                          stroke="#ffd98f"
+                          strokeOpacity={0.75 * (1 - i / WAKE) ** 1.6}
+                          strokeWidth="2"
+                          vectorEffect="non-scaling-stroke"
+                        />
+                      );
+                    })}
+                  </g>
+                </g>
+              );
+            })}
+          </svg>
 
           {BODIES.map((b) => {
             const s = summaryFor(b.bodies);
@@ -226,23 +324,18 @@ export default function SystemView() {
                 aria-label={name}
                 data-testid={`system-body-${b.id}`}
                 className="group absolute flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-1 rounded-full transition-[left,top] duration-1000 ease-linear focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent motion-reduce:transition-none"
-                style={{ left: `${pos.left}%`, top: `${pos.top}%` }}
+                style={{ left: `${pos.left}%`, top: `${pos.top}%`, zIndex: Math.round(pos.top) }}
               >
                 <span className="relative">
                   {disc(b, s)}
-                  {b.id === 'saturn' ? (
-                    <span
-                      aria-hidden
-                      className="pointer-events-none absolute left-1/2 top-1/2 h-[30%] w-[190%] -translate-x-1/2 -translate-y-1/2 -rotate-12 rounded-[50%] border-2 border-[#d8c79a]/60"
-                    />
-                  ) : null}
+                  {b.id === 'saturn' ? <span aria-hidden className={css.rings} /> : null}
                 </span>
                 <span
                   className={cn(
-                    'absolute top-full z-10 mt-1 whitespace-nowrap rounded-full px-1.5 py-0.5 text-[13px] font-medium tracking-wide',
+                    'absolute top-full z-10 mt-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[14px] font-semibold',
                     selected === b.id
-                      ? 'bg-accent text-black'
-                      : 'bg-black/50 text-white/75 group-hover:text-white',
+                      ? 'bg-[linear-gradient(180deg,#ffe3a6,#dba650)] text-[#211603]'
+                      : 'text-white/85 [text-shadow:0_1px_4px_#000,0_0_10px_#000] group-hover:text-white',
                   )}
                 >
                   {name}
@@ -259,7 +352,11 @@ export default function SystemView() {
             aria-label={tCosmos('bodies.moon')}
             data-testid="system-body-moon"
             className="absolute -translate-x-1/2 -translate-y-1/2 rounded-full transition-[left,top] duration-1000 ease-linear focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent motion-reduce:transition-none"
-            style={{ left: `${earthPos.left + 3.4}%`, top: `${earthPos.top - 3.4}%` }}
+            style={{
+              left: `calc(${earthPos.left}% + var(--u) * 32)`,
+              top: `calc(${earthPos.top}% - var(--u) * 18)`,
+              zIndex: Math.round(earthPos.top) + 1,
+            }}
           >
             {disc(all.find((b) => b.id === 'moon')!, summaryFor(['moon']))}
           </button>
@@ -319,7 +416,7 @@ export default function SystemView() {
             <button
               type="button"
               onClick={() => setSelectedPanel('cosmos')}
-              className="rounded-lg bg-accent px-3 py-1.5 text-xs font-semibold text-black transition-colors hover:bg-accent-strong focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              className="rounded-lg bg-[linear-gradient(180deg,#ffe3a6,#dba650)] px-3 py-1.5 text-xs font-bold text-[#211603] transition-[filter] hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               {t('system.projects')}
             </button>

@@ -6,23 +6,9 @@
 import { biomeAt, generatePlanet, type Planet } from '@aurion/engine/genesis';
 import { useEffect, useRef } from 'react';
 
+import { PAINT } from '../../lib/globe/portrait';
 import css from '../ui/astrolabe.module.css';
 
-const PAINT: Record<string, [number, number, number]> = {
-  ocean: [22, 66, 104],
-  shelf: [44, 122, 142],
-  ice: [224, 236, 244],
-  tundra: [150, 158, 138],
-  taiga: [62, 98, 74],
-  forest: [66, 118, 60],
-  meadow: [122, 160, 78],
-  steppe: [172, 164, 96],
-  savanna: [190, 160, 84],
-  desert: [216, 182, 118],
-  jungle: [40, 104, 54],
-  peak: [150, 142, 134],
-  ash: [52, 44, 48],
-};
 const SIZE = 220;
 
 export default function Medallion({ seed }: { seed: string }) {

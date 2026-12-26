@@ -21,11 +21,17 @@ It runs entirely in the browser. No backend, no account, no tracking.
 
 ### The Atlas
 
-![Play screen: the satellite globe with the system dock, the briefing and live-map pins](./assets/play.jpg)
+![Play screen: a nation on its coast, with the dock, the drawer and the briefing around it](./assets/play.jpg)
 
-| The solar system and the megaproject ladder | The Moon, waiting for your first base | Choosing how to play |
+![A planet invented for a new game: mountains, cities, railways and borders](./assets/atlas.jpg)
+
+| Your capital, from its rooftops | A city on the Moon | A city on Mars |
 |:---:|:---:|:---:|
-| ![Solar system view with the Cosmos panel](./assets/system.jpg) | ![Moon view](./assets/moon.jpg) | ![New game: game modes](./assets/modes.jpg) |
+| ![The capital at dusk](./assets/capital.jpg) | ![Domes, towers and roads on the Moon under a half Earth](./assets/moon.jpg) | ![Domes and terraced towers between Martian cliffs](./assets/mars.jpg) |
+
+| The solar system and the megaproject ladder | Choosing a world |
+|:---:|:---:|
+| ![Orrery with the Cosmos panel](./assets/system.jpg) | ![New game: the four worlds](./assets/modes.jpg) |
 
 ---
 
