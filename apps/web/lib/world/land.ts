@@ -57,7 +57,7 @@ const SAND = new THREE.Color('#dcc592');
 const ROCK = new THREE.Color('#8a7f74');
 const HIGH_ROCK = new THREE.Color('#8f8b8c');
 
-function landColor(
+export function landColor(
   out: THREE.Color,
   height: number,
   warmth: number,
@@ -339,6 +339,25 @@ function landMaterial(fancy: boolean): THREE.MeshStandardNodeMaterial {
     green.mul(smoothstep(0.66, 0.74, fine.x.mul(0.55).add(drift.x.mul(0.5)))).mul(0.14),
   ) as N;
 
+  // Deserts: pale sand seas, red stone and gravel plains, dunes in rows.
+  const arid = smoothstep(0.34, 0.2, climate.z)
+    .mul(smoothstep(0.008, 0.03, climate.x))
+    .mul(smoothstep(0.34, 0.5, climate.y));
+  const rust = smoothstep(0.5, 0.66, drift.x.mul(0.7).add(fine.y.mul(0.3)));
+  const stony = smoothstep(0.52, 0.64, drift.y.mul(0.65).add(g.x.mul(0.35)));
+  base = mix(base, rgb(0xb8643a).mul(fine.x.mul(0.5).add(0.72)), arid.mul(rust).mul(0.6)) as N;
+  base = mix(base, rgb(0x7d6a56).mul(fine.y.mul(0.5).add(0.75)), arid.mul(stony).mul(0.6)) as N;
+  const crest = sin(
+    positionLocal.x.mul(1.9).add(positionLocal.y.mul(2.6)).add(g.y.mul(16)).add(drift.x.mul(22)),
+  )
+    .mul(0.5)
+    .add(0.5);
+  base = mix(
+    base,
+    rgb(0xf0d39a).mul(crest.mul(0.34).add(0.74)),
+    arid.mul(float(1).sub(rust)).mul(float(1).sub(stony)).mul(0.62),
+  ) as N;
+
   // Autumn and spring wash over the temperate belt.
   const warm = seasonalWarmth(climate.y as N, up);
   const turn = world.season.mul(up.y).negate();
@@ -363,6 +382,13 @@ function landMaterial(fancy: boolean): THREE.MeshStandardNodeMaterial {
   // A lens lays its data over a quieter land.
   const grey = base.dot(vec3(0.3, 0.55, 0.15));
   base = mix(base, mix(vec3(grey).mul(0.5), lens.rgb, lens.a.mul(0.82)), world.lens) as N;
+
+  // Whose land it is: a wash of the nation's colour that keeps the ground's own light.
+  base = mix(
+    base,
+    lens.rgb.mul(grey.mul(1.5).add(0.1)).add(base.mul(0.12)),
+    lens.a.mul(world.veil).mul(float(1).sub(world.lens)),
+  ) as N;
 
   if (fancy) {
     // From close by: turf, stones and the small shadows between them.

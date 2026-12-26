@@ -32,7 +32,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { money } from '../../lib/format';
 import { territoryName } from '../../lib/geo/iso';
 import { useMemo, useState } from 'react';
-import { getEarthTerritory, type GameState } from '@aurion/engine';
+import { territoryDef, type GameState } from '@aurion/engine';
 
 import { cn } from '../../lib/cn';
 import type { ScenarioId } from '../../lib/scenarios';
@@ -319,7 +319,7 @@ export function Briefing() {
     // Land changing hands on Earth.
     for (const [id, holding] of Object.entries(state.territories ?? {})) {
       const mine = holding.owner === state.playerCountryId;
-      const place = territoryName(id, locale, getEarthTerritory(id)?.name ?? id);
+      const place = territoryName(id, locale, territoryDef(state, id)?.name ?? id);
       out.push({
         key: `land:${id}:${holding.sinceTick}`,
         tick: holding.sinceTick,

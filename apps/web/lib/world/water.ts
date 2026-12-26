@@ -15,7 +15,12 @@ export type Rivers = {
   dispose(): void;
 };
 
-export function buildRivers(planet: Planet, land: Ground): Rivers {
+/** `courses` lays given rivers, hills to sea, instead of the planet's own. */
+export function buildRivers(
+  planet: Planet,
+  land: Ground,
+  courses?: readonly (readonly (readonly [number, number, number])[])[],
+): Rivers {
   const { grid, terrain } = planet;
   const center = (cell: number) => new THREE.Vector3().fromArray(grid.centers, cell * 3);
   // Water keeps to the borders between cells, bank by bank, so that towns
@@ -28,35 +33,7 @@ export function buildRivers(planet: Planet, land: Ground): Rivers {
     const drift = (cellRandom(terrain.seed, course[i]!, 61) - 0.5) * 0.26;
     return v.addScaledVector(side, grid.spacing * bank * (0.52 + drift)).normalize();
   };
-  // Each course starts where no river flows in, and stops where it joins one already drawn.
-  const inflow = new Set<number>();
-  for (let c = 0; c < grid.count; c += 1) if (planet.flow[c]! > 0) inflow.add(planet.river[c]!);
-  const drawn = new Set<number>();
-  const pos: number[] = [];
-  const nor: number[] = [];
-  const along: number[] = [];
-  const idx: number[] = [];
-  const spine: THREE.Vector3[] = [];
-  const heads = [...Array(grid.count).keys()]
-    .filter((c) => planet.flow[c]! > 0 && !inflow.has(c))
-    .sort((a, b) => planet.height[b]! - planet.height[a]!);
-  for (const head of heads) {
-    const course = [head];
-    let c = head;
-    while (planet.flow[c]! > 0 && !drawn.has(c)) {
-      drawn.add(c);
-      c = planet.river[c]!;
-      course.push(c);
-    }
-    // Brooks too short to wander would read as a stripe on the ground.
-    if (course.length < 5) continue;
-    const bank = cellRandom(terrain.seed, head, 62) < 0.5 ? -1 : 1;
-    const curve = new THREE.CatmullRomCurve3(
-      course.map((_, i) => bend(course, i, bank)),
-      false,
-      'centripetal',
-    );
-    const steps = course.length * 9;
+  const lay = (curve: THREE.CatmullRomCurve3, steps: number, flowAt: (t: number) => number) => {
     const base = pos.length / 3;
     let kept = 0;
     let length = 0;
@@ -66,9 +43,11 @@ export function buildRivers(planet: Planet, land: Ground): Rivers {
       const p = curve.getPoint(t).normalize();
       const h = land.height(p.x, p.y, p.z);
       // Out to sea: the river is over.
-      if (h < -0.004) break;
-      const at = Math.min(course.length - 1, Math.floor(t * (course.length - 1)));
-      const f = Math.max(planet.flow[course[at]!]!, 0.1);
+      if (h < -0.004) {
+        if (t > 0.5) break;
+        continue;
+      }
+      const f = flowAt(t);
       const width = (0.1 + f * 0.34) * Math.min(1, t * 6 + 0.25);
       const dir = curve.getTangent(t).normalize();
       const side = new THREE.Vector3().crossVectors(p, dir).normalize();
@@ -92,6 +71,64 @@ export function buildRivers(planet: Planet, land: Ground): Rivers {
       }
       kept += 1;
     }
+  };
+  // Each course starts where no river flows in, and stops where it joins one already drawn.
+  const inflow = new Set<number>();
+  for (let c = 0; c < grid.count; c += 1) if (planet.flow[c]! > 0) inflow.add(planet.river[c]!);
+  const drawn = new Set<number>();
+  const pos: number[] = [];
+  const nor: number[] = [];
+  const along: number[] = [];
+  const idx: number[] = [];
+  const spine: THREE.Vector3[] = [];
+  const heads = (courses ? [] : [...Array(grid.count).keys()])
+    .filter((c) => planet.flow[c]! > 0 && !inflow.has(c))
+    .sort((a, b) => planet.height[b]! - planet.height[a]!);
+  for (const head of heads) {
+    const course = [head];
+    let c = head;
+    while (planet.flow[c]! > 0 && !drawn.has(c)) {
+      drawn.add(c);
+      c = planet.river[c]!;
+      course.push(c);
+    }
+    // Brooks too short to wander would read as a stripe on the ground.
+    if (course.length < 5) continue;
+    const bank = cellRandom(terrain.seed, head, 62) < 0.5 ? -1 : 1;
+    const curve = new THREE.CatmullRomCurve3(
+      course.map((_, i) => bend(course, i, bank)),
+      false,
+      'centripetal',
+    );
+    lay(curve, course.length * 9, (t) =>
+      Math.max(
+        planet.flow[course[Math.min(course.length - 1, Math.floor(t * (course.length - 1)))]!]!,
+        0.1,
+      ),
+    );
+  }
+  if (courses) {
+    courses.forEach((course, n) => {
+      // Between two known points the water still wanders.
+      const pts: THREE.Vector3[] = [];
+      course.forEach((p, i) => {
+        const a = new THREE.Vector3(...p);
+        const b = course[i + 1] ? new THREE.Vector3(...course[i + 1]!) : null;
+        pts.push(a);
+        if (!b) return;
+        const span = a.angleTo(b);
+        const bends = Math.floor(span / 0.022);
+        const side = new THREE.Vector3().crossVectors(a, b).normalize();
+        for (let k = 1; k <= bends; k += 1) {
+          const t = k / (bends + 1);
+          const sway = (cellRandom(n, i * 40 + k, 61) - 0.5) * 0.011 + (k % 2 ? 0.004 : -0.004);
+          pts.push(a.clone().lerp(b, t).addScaledVector(side, sway).normalize());
+        }
+      });
+      const curve = new THREE.CatmullRomCurve3(pts, false, 'centripetal');
+      const long = Math.min(1, pts.length / 22);
+      lay(curve, pts.length * 5, (t) => 0.25 + t * (0.3 + long * 0.55));
+    });
   }
   const near = (dir: THREE.Vector3, reach: number) => {
     const cos = Math.cos(reach);

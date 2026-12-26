@@ -200,7 +200,7 @@ const ship = () =>
     [0.182, 0.035, 0.1, 0, 0.24, -0.36, '#ffe6b0', 1],
   ]);
 
-export function buildNetwork(planet: Planet, land: Ground, detail: number): Network {
+export function buildNetwork(planet: Planet, land: Ground, detail: number, scale = 1): Network {
   const { grid, terrain } = planet;
   const group = new THREE.Group();
   const material = wayMaterial();
@@ -247,9 +247,9 @@ export function buildNetwork(planet: Planet, land: Ground, detail: number): Netw
       'centripetal',
     );
     const steps = Math.max(10, last * 18);
-    const half = HALF[link.kind];
+    const half = HALF[link.kind] * scale;
     // A railway beside a road keeps to its own side.
-    const shift = link.kind === 'rail' ? 0.42 : 0;
+    const shift = link.kind === 'rail' ? 0.42 * scale : 0;
     const pts: THREE.Vector3[] = [];
     const over: boolean[] = [];
     for (let i = 0; i <= steps; i += 1) {
@@ -365,7 +365,7 @@ export function buildNetwork(planet: Planet, land: Ground, detail: number): Netw
   const U = new THREE.Vector3();
   const X = new THREE.Vector3();
   /** Put a vehicle on a way at a distance from its start. */
-  const drive = (w: Way, at: number, back: boolean, lane: number, scale: number): boolean => {
+  const drive = (w: Way, at: number, back: boolean, side: number, size: number): boolean => {
     const { curve } = w;
     const n = curve.length / 4;
     let lo = 0;
@@ -375,6 +375,8 @@ export function buildNetwork(planet: Planet, land: Ground, detail: number): Netw
       if (curve[mid * 4 + 3]! <= at) lo = mid;
       else hi = mid;
     }
+    const lane = side * scale;
+    const big = size * scale;
     const span = curve[hi * 4 + 3]! - curve[lo * 4 + 3]! || 1;
     const t = (at - curve[lo * 4 + 3]!) / span;
     A.fromArray(curve, lo * 4);
@@ -386,11 +388,7 @@ export function buildNetwork(planet: Planet, land: Ground, detail: number): Netw
     X.crossVectors(U, F).normalize();
     F.crossVectors(X, U);
     A.addScaledVector(X, -lane).addScaledVector(U, 0.012);
-    M.makeBasis(
-      X.multiplyScalar(scale),
-      U.multiplyScalar(scale),
-      F.multiplyScalar(scale),
-    ).setPosition(A);
+    M.makeBasis(X.multiplyScalar(big), U.multiplyScalar(big), F.multiplyScalar(big)).setPosition(A);
     return true;
   };
   const add = (f: (typeof fleets)['car'], color: THREE.Color) => {
@@ -477,7 +475,7 @@ export function buildNetwork(planet: Planet, land: Ground, detail: number): Netw
         w.mesh.visible = seen;
         if (!seen) continue;
         const { link } = w;
-        const tint = tints[link.nation] ?? tints[0]!;
+        const tint = tints[link.nation % tints.length]!;
         if (link.built < 1) {
           // Settlers and builders on their way.
           for (let k = 0; k < 3; k += 1) {
@@ -503,7 +501,7 @@ export function buildNetwork(planet: Planet, land: Ground, detail: number): Netw
           for (let k = 0; k < trains; k += 1) {
             const head = (clock * 1.9 + (k / trains) * lap) % lap;
             for (let c = 0; c < 4; c += 1) {
-              const at = head - c * 0.46;
+              const at = head - c * 0.46 * scale;
               const pos = ((at % lap) + lap) % lap;
               drive(w, pos < w.length ? pos : lap - pos, pos >= w.length, 0, 1.1);
               add(fleets.wagon, tint);

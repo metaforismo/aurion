@@ -1,5 +1,6 @@
 // Builds the initial GameState from a Scenario and CreateGameOptions.
 
+import { foundAtlas } from './territory/atlas.js';
 import type {
   Country,
   CountryId,
@@ -261,6 +262,7 @@ export function createGame(scenario: Scenario, options: CreateGameOptions): Game
     ...(wantsCumulative ? { unlockedVictories: [], actionLog: [] } : {}),
     ...(eraState !== undefined ? { eraState } : {}),
     ...(spaceMilestones !== undefined ? { spaceMilestones } : {}),
+    ...(scenario.invented ? { atlas: foundAtlas(seed, scenario.countries) } : {}),
   };
   return { ...state, cosmos: initCosmos(state), policies: initPolicies() };
 }

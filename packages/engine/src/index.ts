@@ -167,6 +167,7 @@ export type { EarthTerritory } from './territory/earthData.js';
 export {
   claimableTerritories,
   getEarthTerritory,
+  territoryDef,
   getTerritoryStatus,
   heldTerritories,
   protectorateCost,
@@ -175,6 +176,8 @@ export {
   protectorates,
   territoryOwner,
 } from './territory/earth.js';
+export { ATLAS_LEVEL, chartWorld, foundAtlas } from './territory/atlas.js';
+export type { Chart } from './territory/atlas.js';
 export type { TerritoryStatus } from './territory/earth.js';
 
 export {

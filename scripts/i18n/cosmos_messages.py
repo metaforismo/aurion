@@ -243,6 +243,7 @@ ENTRIES = [
     ("globe.news.spy.destabilize", "Destabilizzazione in corso", "Destabilisation in progress"),
     ("globe.news.spy.assassinate", "Operazione letale in corso", "Wet operation in progress"),
     ("globe.zoomIn", "Avvicina", "Zoom in"),
+    ("globe.forging", "La Terra prende forma", "The Earth takes shape"),
     ("globe.zoomOut", "Allontana", "Zoom out"),
     ("globe.home", "Torna alla tua nazione", "Back to your nation"),
     ("globe.offworld.locked.title", "{body}: nessuna presenza", "{body}: no presence yet"),

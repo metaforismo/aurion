@@ -37,19 +37,24 @@ export function getEarthTerritory(id: string): EarthTerritory | undefined {
   return BY_ID.get(id);
 }
 
+/** A territory of this game's world: of its own invented map if it has one, else of the real Earth. */
+export function territoryDef(state: GameState, id: string): EarthTerritory | undefined {
+  return state.atlas ? state.atlas.lands.find((l) => l.id === id) : BY_ID.get(id);
+}
+
 /** Home ground of each nation in a scenario: territory id → country id. */
-function homes(scenario: Scenario | undefined): Readonly<Record<string, CountryId>> {
-  return scenario?.homeTerritories ?? {};
+function homes(state: GameState, scenario: Scenario | undefined): Readonly<Record<string, CountryId>> {
+  return state.atlas?.homes ?? scenario?.homeTerritories ?? {};
 }
 
 /** Who holds a territory: its home nation, whoever made it a protectorate, or nobody. */
 export function territoryOwner(state: GameState, scenario: Scenario | undefined, id: string): CountryId | null {
-  return homes(scenario)[id] ?? state.territories?.[id]?.owner ?? null;
+  return homes(state, scenario)[id] ?? state.territories?.[id]?.owner ?? null;
 }
 
 /** Every territory a nation holds, home ground first. */
 export function heldTerritories(state: GameState, scenario: Scenario | undefined, owner: CountryId): string[] {
-  const home = Object.entries(homes(scenario))
+  const home = Object.entries(homes(state, scenario))
     .filter(([, c]) => c === owner)
     .map(([id]) => id);
   const taken = Object.entries(state.territories ?? {})
@@ -71,20 +76,20 @@ function unitOf(state: GameState): number {
 }
 
 export function protectorateCost(state: GameState, id: string): number {
-  const t = BY_ID.get(id);
+  const t = territoryDef(state, id);
   if (!t) return 0;
   const held = protectorates(state, state.playerCountryId).length;
   return Math.round(PROTECTORATE_BASE_COST * t.weight * (1 + PROTECTORATE_COST_GROWTH * held) * unitOf(state));
 }
 
-export function protectorateDuration(id: string): number {
-  const t = BY_ID.get(id);
+export function protectorateDuration(state: GameState, id: string): number {
+  const t = territoryDef(state, id);
   return t ? Math.round(PROTECTORATE_BASE_TICKS * (0.6 + 0.4 * t.weight)) : 0;
 }
 
 /** GDP the player gains for good when the protectorate is integrated. */
 export function protectorateGdpGain(state: GameState, id: string): number {
-  const t = BY_ID.get(id);
+  const t = territoryDef(state, id);
   return t ? Math.round(PROTECTORATE_GDP_UNITS * t.weight * unitOf(state)) : 0;
 }
 
@@ -100,14 +105,14 @@ export type TerritoryStatus = {
 };
 
 export function getTerritoryStatus(state: GameState, scenario: Scenario | undefined, id: string): TerritoryStatus | null {
-  const def = BY_ID.get(id);
+  const def = territoryDef(state, id);
   if (!def) return null;
   const owner = territoryOwner(state, scenario, id);
   const mine = new Set(heldTerritories(state, scenario, state.playerCountryId));
   return {
     def,
     owner,
-    home: homes(scenario)[id] !== undefined,
+    home: homes(state, scenario)[id] !== undefined,
     claimable: owner === null && def.neighbours.some((n) => mine.has(n)),
     inProgress: state.territoryWork?.id === id,
   };
@@ -118,7 +123,7 @@ export function claimableTerritories(state: GameState, scenario: Scenario | unde
   const mine = heldTerritories(state, scenario, state.playerCountryId);
   const out = new Set<string>();
   for (const id of mine) {
-    for (const n of BY_ID.get(id)?.neighbours ?? []) {
+    for (const n of territoryDef(state, id)?.neighbours ?? []) {
       if (territoryOwner(state, scenario, n) === null) out.add(n);
     }
   }
@@ -147,7 +152,7 @@ export function applyClaimTerritory(
         ...state.countries,
         [player.id]: { ...player, economy: { ...player.economy, treasury: player.economy.treasury - cost } },
       },
-      territoryWork: { id: action.territoryId, remainingTicks: protectorateDuration(action.territoryId) },
+      territoryWork: { id: action.territoryId, remainingTicks: protectorateDuration(state, action.territoryId) },
     },
     errors: [],
   };
@@ -156,7 +161,7 @@ export function applyClaimTerritory(
 /** Nations (other than the taker) whose land borders a territory. */
 function borderingNations(state: GameState, scenario: Scenario | undefined, id: string, except: CountryId): CountryId[] {
   const out = new Set<CountryId>();
-  for (const n of BY_ID.get(id)?.neighbours ?? []) {
+  for (const n of territoryDef(state, id)?.neighbours ?? []) {
     const owner = territoryOwner(state, scenario, n);
     if (owner && owner !== except) out.add(owner);
   }
@@ -190,7 +195,7 @@ function annex(state: GameState, scenario: Scenario | undefined, id: string, own
 
 /** Weekly step: finish the player's integration, and let rivals expand. */
 export function tickEarthTerritory(state: GameState, scenario: Scenario | undefined): GameState {
-  if (!scenario?.homeTerritories) return state;
+  if (!scenario?.homeTerritories && !state.atlas) return state;
   let next = state;
 
   const work = next.territoryWork;
@@ -213,13 +218,13 @@ export function tickEarthTerritory(state: GameState, scenario: Scenario | undefi
     const reserved = next.territoryWork?.id;
     const options = new Set<string>();
     for (const id of heldTerritories(next, scenario, country.id)) {
-      for (const n of BY_ID.get(id)?.neighbours ?? []) {
+      for (const n of territoryDef(next, id)?.neighbours ?? []) {
         if (n !== reserved && territoryOwner(next, scenario, n) === null) options.add(n);
       }
     }
     if (options.size === 0) continue;
     const target = rng.pick([...options].sort());
-    const weight = BY_ID.get(target)?.weight ?? 1;
+    const weight = territoryDef(next, target)?.weight ?? 1;
     next = annex(next, scenario, target, country.id, Math.round(country.economy.gdp * RIVAL_GDP_SHARE * weight));
   }
   return next;

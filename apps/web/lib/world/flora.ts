@@ -27,7 +27,14 @@ import {
   vec3,
   vertexColor,
 } from 'three/tsl';
-import { Noise3, biomeAt, cellRandom, type Biome, type Planet } from '@aurion/engine/genesis';
+import {
+  Noise3,
+  biomeAt,
+  cellRandom,
+  cellsWithin,
+  type Biome,
+  type Planet,
+} from '@aurion/engine/genesis';
 
 import type { Ground } from './ground';
 import { R, grainAt, reliefAt, rgb, world, type N } from './shared';
@@ -319,11 +326,29 @@ type Stand = {
   matrices: Float32Array;
   colors: Float32Array;
   cells: Uint16Array;
-  /** Distance of each tree from its cell's centre, as a share of the cell. */
-  away: Float32Array;
   center: THREE.Vector3;
   tier: Tier;
 };
+
+export type Disc = { x: number; y: number; z: number; r2: number };
+
+/** Cell → the round clearings that touch it, from the share of each cell built over. */
+export function clearedDiscs(
+  grid: Planet['grid'],
+  land: Ground,
+  cells: ReadonlyMap<number, number>,
+): Map<number, Disc[]> {
+  const out = new Map<number, Disc[]>();
+  for (const [cell, share] of cells) {
+    const r = share * grid.spacing * 0.58 * R;
+    const [x, y, z] = [0, 1, 2].map((k) => grid.centers[cell * 3 + k]!) as [number, number, number];
+    const up = Math.max(R, land.radius(x, y, z));
+    const disc = { x: x * up, y: y * up, z: z * up, r2: r * r };
+    const steps = Math.max(1, Math.ceil(r / (grid.spacing * R) - 0.35));
+    for (const c of cellsWithin(grid, cell, steps)) out.set(c, [...(out.get(c) ?? []), disc]);
+  }
+  return out;
+}
 
 export async function buildFlora(
   planet: Planet,
@@ -331,6 +356,9 @@ export async function buildFlora(
   density: number,
   patchCenters: readonly THREE.Vector3[],
   tick: () => Promise<void>,
+  size = 1,
+  /** Spots taken by something else (see crags). */
+  taken?: (cell: number, x: number, y: number, z: number) => boolean,
 ): Promise<Flora> {
   const { grid, terrain } = planet;
   const material = foliageMaterial(density > 0.5);
@@ -339,7 +367,7 @@ export async function buildFlora(
     for (const tier of [0, 1, 2] as const) geometry.set(`${s}${tier}`, model(s, tier));
   const clump = new Noise3(terrain.seed ^ 0x9d2c5680);
 
-  type Pile = { m: number[]; c: number[]; cell: number[]; away: number[] };
+  type Pile = { m: number[]; c: number[]; cell: number[] };
   const piles = new Map<string, Pile>();
   const M = new THREE.Matrix4();
   const q = new THREE.Quaternion();
@@ -351,6 +379,8 @@ export async function buildFlora(
   const e2 = new THREE.Vector3();
   const scale = new THREE.Vector3();
   const cellRadius = grid.spacing * 0.58;
+  // Finer boards have more cells for the same woods.
+  const crowd = (density * (2562 / grid.count)) / size ** 1.8;
   let count = 0;
 
   for (let cell = 0; cell < grid.count; cell += 1) {
@@ -374,7 +404,7 @@ export async function buildFlora(
     e1.crossVectors(up, Math.abs(up.y) > 0.9 ? new THREE.Vector3(1, 0, 0) : Y).normalize();
     e2.crossVectors(up, e1);
     const river = planet.flow[cell]! > 0 ? 1.35 : 1;
-    const wanted = cover.density * density * river * (1 - planet.ash[cell]! * 0.94);
+    const wanted = cover.density * crowd * river * (1 - planet.ash[cell]! * 0.94);
     const tries = Math.ceil(wanted * 1.7);
     for (let k = 0; k < tries; k += 1) {
       const a = cellRandom(terrain.seed, cell, k * 5 + 1) * Math.PI * 2;
@@ -390,9 +420,10 @@ export async function buildFlora(
         continue;
       const th = land.height(pos.x, pos.y, pos.z);
       if (th < 0.012 || th > 0.52) continue;
+      if (th > 0.12 && taken?.(cell, pos.x, pos.y, pos.z)) continue;
       const pick = cellRandom(terrain.seed, cell, k * 5 + 4);
       // Blossoming trees keep together in groves.
-      const grove = clump.at(pos.x * 6 + 30, pos.y * 6, pos.z * 6) > 0.22;
+      const grove = clump.at(pos.x * 6 + 30, pos.y * 6, pos.z * 6) > 0.3;
       let species = cover.mix.find(([, p]) => pick <= p)?.[0] ?? cover.mix[0]![0];
       if (species === 'blossom' && !grove) species = 'broad';
       else if (species === 'broad' && grove && biomeAt(planet, cell) !== 'taiga')
@@ -400,11 +431,13 @@ export async function buildFlora(
       const key = `${patch}|${species}`;
       let pile = piles.get(key);
       if (!pile) {
-        pile = { m: [], c: [], cell: [], away: [] };
+        pile = { m: [], c: [], cell: [] };
         piles.set(key, pile);
       }
       const s =
-        (0.72 + cellRandom(terrain.seed, k, cell) * 0.62) * (species === 'jungle' ? 1.12 : 1);
+        (0.72 + cellRandom(terrain.seed, k, cell) * 0.62) *
+        (species === 'jungle' ? 1.12 : 1) *
+        size;
       q.setFromUnitVectors(Y, pos);
       spin.setFromAxisAngle(Y, cellRandom(terrain.seed, k + 7, cell) * 6.28);
       scale.set(s, s * (0.88 + cellRandom(terrain.seed, k + 9, cell) * 0.3), s);
@@ -418,7 +451,6 @@ export async function buildFlora(
       const y = cellRandom(terrain.seed, k + 13, cell) * 0.16;
       pile.c.push(v + y, v, v - y);
       pile.cell.push(cell);
-      pile.away.push(rr);
       count += 1;
     }
   }
@@ -444,7 +476,6 @@ export async function buildFlora(
       matrices: Float32Array.from(pile.m),
       colors: Float32Array.from(pile.c),
       cells: Uint16Array.from(pile.cell),
-      away: Float32Array.from(pile.away),
       center: patchCenters[Number(patch)]!,
       tier: 0,
     });
@@ -458,15 +489,26 @@ export async function buildFlora(
     const x = s.matrices[i * 16 + 12]!;
     const y = s.matrices[i * 16 + 13]!;
     const z = s.matrices[i * 16 + 14]!;
-    return lines.some((q) => (q.x - x) ** 2 + (q.y - y) ** 2 + (q.z - z) ** 2 < 0.2);
+    return lines.some((q) => (q.x - x) ** 2 + (q.y - y) ** 2 + (q.z - z) ** 2 < 0.2 * size);
+  };
+  // Towns are round and may reach past their own cell.
+  let discs: ReadonlyMap<number, readonly Disc[]> = new Map();
+  const inTown = (s: Stand, i: number): boolean => {
+    const list = discs.get(s.cells[i]!);
+    if (!list) return false;
+    const m = s.matrices;
+    return list.some(
+      (d) =>
+        (d.x - m[i * 16 + 12]!) ** 2 + (d.y - m[i * 16 + 13]!) ** 2 + (d.z - m[i * 16 + 14]!) ** 2 <
+        d.r2,
+    );
   };
   const fill = (s: Stand) => {
     let k = 0;
     const im = s.mesh.instanceMatrix.array as Float32Array;
     const ic = s.mesh.instanceColor!.array as Float32Array;
     for (let i = 0; i < s.cells.length; i += 1) {
-      const taken = cleared.get(s.cells[i]!) ?? 0;
-      if (s.away[i]! < taken || onRoad(s, i)) continue;
+      if (inTown(s, i) || onRoad(s, i)) continue;
       im.set(s.matrices.subarray(i * 16, i * 16 + 16), k * 16);
       ic.set(s.colors.subarray(i * 3, i * 3 + 3), k * 3);
       k += 1;
@@ -487,6 +529,9 @@ export async function buildFlora(
       for (const c of cleared.keys()) if (!cells.has(c)) changed.add(c);
       if (changed.size === 0) return;
       cleared = new Map(cells);
+      const next = clearedDiscs(grid, land, cells);
+      for (const c of [...changed]) for (const k of cellsWithin(grid, c, 2)) changed.add(k);
+      discs = next;
       for (const s of stands) if (s.cells.some((c) => changed.has(c))) fill(s);
     },
     setRoads(lines) {

@@ -19,12 +19,13 @@ import {
 } from 'three/tsl';
 import { bloom } from 'three/addons/tsl/display/BloomNode.js';
 import { ao } from 'three/addons/tsl/display/GTAONode.js';
-import { buildGrid, cellAt, season, type Planet, type World } from '@aurion/engine/genesis';
+import { cellAt, season, type Planet, type World } from '@aurion/engine/genesis';
 
 import { isSoftwareRenderer } from '../globe/planet-renderer';
 import { GlobeCamera } from './camera';
+import { buildCrags, type Crags } from './crags';
 import { buildFlora, type Flora } from './flora';
-import { buildLand, hazeColor, hazeFactor, type Land } from './land';
+import { buildLand, landColor, hazeColor, hazeFactor, type Land } from './land';
 import { buildNetwork, type Network } from './network';
 import { buildOverlay, type Overlay } from './overlay';
 import { buildSettlements, type Settlements } from './settle';
@@ -45,6 +46,10 @@ export type WorldRendererOptions = {
   /** Menu backdrop: no input, slow turn. */
   decorative?: boolean;
   offsetX?: number;
+  /** Rivers to lay instead of the planet's own (see buildRivers). */
+  courses?: Parameters<typeof buildRivers>[2];
+  /** Size of towns and trees against the living world's. */
+  scale?: number;
   onProgress?: (share: number) => void;
 };
 
@@ -65,6 +70,7 @@ export class WorldRenderer {
   private land!: Land;
   private sky!: Sky;
   private flora!: Flora;
+  private crags!: Crags;
   private undergrowth: Undergrowth | null = null;
   private rivers!: Rivers;
   private towns!: Settlements;
@@ -77,6 +83,8 @@ export class WorldRenderer {
   private cost = 0;
   private disposed = false;
   private readonly reducedMotion: boolean;
+  private readonly scale: number;
+  private readonly courses: WorldRendererOptions['courses'];
   private readonly onProgress: (share: number) => void;
   /** Turn of the sun round the planet, in radians, and its yearly tilt. */
   sunAngle = 0.5;
@@ -94,6 +102,8 @@ export class WorldRenderer {
     this.software = isSoftwareRenderer();
     this.quality = opts.quality ?? (this.software ? 'low' : 'high');
     this.reducedMotion = opts.reducedMotion ?? false;
+    this.courses = opts.courses;
+    this.scale = opts.scale ?? 1;
     this.onProgress = opts.onProgress ?? (() => undefined);
     this.renderer = new THREE.WebGPURenderer({
       canvas: opts.canvas,
@@ -166,6 +176,18 @@ export class WorldRenderer {
     });
     this.scene.add(this.land.group);
     const centers = [...new Set(this.land.patches.map((p) => p.center))];
+    const tone = new THREE.Color();
+    this.crags = buildCrags(
+      this.planet,
+      this.land.ground,
+      centers,
+      (c) =>
+        landColor(tone, this.planet.height[c]!, this.planet.warmth[c]!, this.planet.rain[c]!, 0),
+      this.quality !== 'low',
+      this.scale,
+    );
+    this.scene.add(this.crags.group);
+    await this.breathe();
     let step = 0;
     this.flora = await buildFlora(
       this.planet,
@@ -177,17 +199,19 @@ export class WorldRenderer {
         this.onProgress(0.6 + Math.min(1, step / 10) * 0.3);
         await this.breathe();
       },
+      this.scale,
+      (cell, x, y, z) => this.crags.covers(cell, x, y, z),
     );
     this.scene.add(this.flora.group);
     if (this.quality !== 'low') {
       this.undergrowth = buildUndergrowth(this.planet, this.land.ground, this.flora.material);
       this.scene.add(this.undergrowth.group);
     }
-    this.rivers = buildRivers(this.planet, this.land.ground);
+    this.rivers = buildRivers(this.planet, this.land.ground, this.courses);
     if (this.rivers.mesh) this.scene.add(this.rivers.mesh);
     const detail = this.quality === 'high' ? 1 : this.quality === 'medium' ? 0.7 : 0.35;
-    this.towns = buildSettlements(this.planet, this.land.ground, detail);
-    this.ways = buildNetwork(this.planet, this.land.ground, detail);
+    this.towns = buildSettlements(this.planet, this.land.ground, detail, this.scale);
+    this.ways = buildNetwork(this.planet, this.land.ground, detail, this.scale);
     this.overlay = buildOverlay(this.planet, this.land.ground);
     this.scene.add(this.ways.group, this.towns.group, this.overlay.group);
     this.resize();
@@ -239,6 +263,7 @@ export class WorldRenderer {
     }
     const clearings = this.towns.clearings();
     this.flora.setClearings(clearings);
+    this.crags.setClearings(clearings);
     const built = [...clearings].map(([c, v]) => `${c}:${v.toFixed(2)}`).join();
     if (built !== this.builtOver) {
       this.builtOver = built;
@@ -255,6 +280,11 @@ export class WorldRenderer {
     }
   }
 
+  /** The drawn ground, for whatever else is laid on it. */
+  get ground(): Land['ground'] {
+    return this.land.ground;
+  }
+
   launch(cell: number): void {
     this.towns.launch(cell);
   }
@@ -265,6 +295,12 @@ export class WorldRenderer {
     this.lensGoal = data ? 1 : 0;
   }
   private lensGoal = 0;
+
+  /** Wash cells in their nations' colours, over the world as it is. */
+  setVeil(data: Float32Array): void {
+    this.land.setLens(data);
+    world.veil.value = 1;
+  }
 
   /** Set the scene: the planet to one side, and how fast its day goes. */
   stage(offset: number, pace: number): void {
@@ -344,6 +380,7 @@ export class WorldRenderer {
     this.placeSun();
     this.sky.update(cam, this.view.altitude, this.view.focus);
     this.flora.update(cam, this.view.altitude);
+    this.crags.update(cam, this.view.altitude);
     this.undergrowth?.update(this.view.focus, this.view.altitude);
     this.towns.update(cam, this.view.altitude, dt);
     this.ways.update(cam, this.view.altitude, dt);
@@ -409,7 +446,7 @@ export class WorldRenderer {
 
   cellUnder(x: number, y: number): number | null {
     const dir = this.groundAt(x, y);
-    return dir ? cellAt(buildGrid(4), [dir.x, dir.y, dir.z]) : null;
+    return dir ? cellAt(this.planet.grid, [dir.x, dir.y, dir.z]) : null;
   }
 
   /** Where a point above the globe shows on screen, in CSS pixels. */
@@ -428,12 +465,14 @@ export class WorldRenderer {
 
   dispose(): void {
     this.disposed = true;
+    world.veil.value = 0;
     cancelAnimationFrame(this.raf);
     document.removeEventListener('visibilitychange', this.onVisibility);
     this.sky?.dispose();
     this.land?.dispose();
     this.undergrowth?.dispose();
     this.flora?.dispose();
+    this.crags?.dispose();
     this.rivers?.dispose();
     this.towns?.dispose();
     this.ways?.dispose();

@@ -91,7 +91,7 @@ export default function TerritoryCard({
               <Stat
                 size="sm"
                 label={t('time')}
-                value={t('weeks', { n: protectorateDuration(territoryId) })}
+                value={t('weeks', { n: protectorateDuration(state, territoryId) })}
               />
               <Stat
                 size="sm"

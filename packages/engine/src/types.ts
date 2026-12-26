@@ -487,6 +487,8 @@ export type Scenario = {
    * from its map data; without it Earth territory is switched off.
    */
   homeTerritories?: Record<string, CountryId>;
+  /** Set on a world of its own, drawn anew for every game, instead of the real Earth. */
+  invented?: boolean;
 };
 
 /** A bloc as declared in scenario data (without runtime fields like leader). */
@@ -556,6 +558,17 @@ export type LoseStreaks = {
   allFactionsAngryWeeks: number;
 };
 
+/** The political map of an invented world. */
+export type WorldAtlas = {
+  seed: string;
+  /** Region of each nation, in the order their lands are numbered. */
+  regions: string[];
+  /** Every country of the map: the nations' home grounds and the free lands between them. */
+  lands: { id: string; name: string; weight: number; neighbours: string[] }[];
+  /** Home ground: land id → nation. */
+  homes: Record<string, CountryId>;
+};
+
 export type GameState = {
   /** Monotonically increasing; 1 tick = 1 in-game week. */
   tick: number;
@@ -574,9 +587,13 @@ export type GameState = {
   selectedVictoryCondition: VictoryConditionId;
   /** Stable string fed to the seeded PRNG. */
   rngSeed: string;
-  /** Engine-managed loss-condition streaks. Optional so older saves load cleanly. */
-/** Protectorates on Earth: territory id (ISO numeric) → who holds it. */
+  /** Protectorates on Earth: territory id (ISO numeric, or a land of the atlas) → who holds it. */
   territories?: Record<string, TerritoryHolding>;
+  /**
+   * The invented world this game is played on, for scenarios that are not set
+   * on the real Earth. The land itself comes back from the seed.
+   */
+  atlas?: WorldAtlas;
   /** The protectorate the player is integrating, if any. */
   territoryWork?: { id: string; remainingTicks: number } | null;
   /** Wars in progress, keyed like relations. Absent on saves from before wars kept score. */

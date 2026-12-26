@@ -45,6 +45,8 @@ export const world = {
   drift: uniform(0),
   /** 0 the plain world, 1 a lens is on: colours step back for the data. */
   lens: uniform(0),
+  /** 1 while cells wear their nation's colour over the plain world (Atlas). */
+  veil: uniform(0),
 };
 
 /** Tiling grey noise in two channels, for everything that must not look flat. */

@@ -1704,7 +1704,8 @@
       "yoursHint": "It is part of your sphere. If you capitulate in a war, your latest protectorate goes to the winner.",
       "rivalHint": "A rival got here first. It can only change hands through a capitulation."
     },
-    "capital": "Visit the capital"
+    "capital": "Visit the capital",
+    "forging": "The Earth takes shape"
   },
   "policies": {
     "title": "National policies",

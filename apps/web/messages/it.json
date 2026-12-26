@@ -1704,7 +1704,8 @@
       "yoursHint": "Fa parte della tua sfera. Se capitoli in guerra, il protettorato più recente passa al vincitore.",
       "rivalHint": "Un rivale è arrivato prima. Può cambiare mano solo con una capitolazione."
     },
-    "capital": "Visita la capitale"
+    "capital": "Visita la capitale",
+    "forging": "La Terra prende forma"
   },
   "policies": {
     "title": "Politiche nazionali",

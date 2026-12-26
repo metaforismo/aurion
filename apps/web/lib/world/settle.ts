@@ -620,7 +620,13 @@ export type Settlements = {
   dispose(): void;
 };
 
-export function buildSettlements(planet: Planet, land: Ground, detail: number): Settlements {
+/** `scale` shrinks towns to the size of their map: the Atlas packs real countries close. */
+export function buildSettlements(
+  planet: Planet,
+  land: Ground,
+  detail: number,
+  scale = 1,
+): Settlements {
   const { grid } = planet;
   const group = new THREE.Group();
   const material = buildingMaterial();
@@ -741,9 +747,9 @@ export function buildSettlements(planet: Planet, land: Ground, detail: number): 
       nor.set([P.x, P.y, P.z], i * 3);
       plot.set(
         [
-          x * Math.cos(turn) + z * Math.sin(turn),
-          -x * Math.sin(turn) + z * Math.cos(turn),
-          h < 0.004 ? 0.01 : reach,
+          (x * Math.cos(turn) + z * Math.sin(turn)) / scale,
+          (-x * Math.sin(turn) + z * Math.cos(turn)) / scale,
+          h < 0.004 ? 0.01 : reach / scale,
           groundOf(kind),
         ],
         i * 4,
@@ -778,11 +784,12 @@ export function buildSettlements(planet: Planet, land: Ground, detail: number): 
 
   const build = (d: District, first: boolean): Built => {
     const f = frameOf(d.cell);
-    const { places, reach } = plan(d.kind, d.level, d.cell);
-    const style = styles[d.nation] ?? styles[0]!;
+    const { places, reach: full } = plan(d.kind, d.level, d.cell);
+    const reach = full * scale;
+    const style = styles[d.nation % styles.length]!;
     const out: Built['places'] = [];
     places.forEach((p, i) => {
-      const { m, h } = place(f, p.x, p.z, p.turn, p.size, p.tall);
+      const { m, h } = place(f, p.x * scale, p.z * scale, p.turn, p.size * scale, p.tall);
       if (h < 0.007 || h > 0.75) return;
       const r = (k: number) => cellRandom(d.cell, i, k);
       const roof =
@@ -809,8 +816,9 @@ export function buildSettlements(planet: Planet, land: Ground, detail: number): 
       dir: f.dir,
       reach,
       places: out,
-      landmark: place(f, shore?.x ?? 0, shore?.z ?? 0, turn, shore ? 1.35 : size, 1, 0.05).m,
-      frame: place(f, 0, 0, 0, 1, 1).m,
+      landmark: place(f, shore?.x ?? 0, shore?.z ?? 0, turn, (shore ? 1.35 : size) * scale, 1, 0.05)
+        .m,
+      frame: place(f, 0, 0, 0, scale, 1).m,
       ground: drape(f, d.kind, reach, d.cell),
       radius: reach / R,
       born: first ? -100 : clock,
@@ -857,7 +865,7 @@ export function buildSettlements(planet: Planet, land: Ground, detail: number): 
     const lines = roads.get(b.d.cell) ?? [];
     for (const p of b.places) {
       V.setFromMatrixPosition(p.m);
-      p.blocked = lines.some((q) => q.distanceToSquared(V) < 0.16);
+      p.blocked = lines.some((q) => q.distanceToSquared(V) < 0.16 * scale);
     }
   };
 
@@ -893,7 +901,7 @@ export function buildSettlements(planet: Planet, land: Ground, detail: number): 
       visible.push(b);
       const { d } = b;
       const lit = d.built < 1 ? 0 : THREE.MathUtils.smoothstep(d.power, 0.35, 0.95);
-      const style = styles[d.nation] ?? styles[0]!;
+      const style = styles[d.nation % styles.length]!;
       const pop = Math.min(1, (clock - b.born) / 0.9);
       if (d.travel <= 0) {
         const raised = d.built < 1 ? Math.max(0.04, d.built) : pop < 1 ? pop : 1;
@@ -1092,7 +1100,7 @@ export function buildSettlements(planet: Planet, land: Ground, detail: number): 
         for (const s of stacks(b)) {
           for (let k = 0; k < 7 && n < PUFFS; k += 1) {
             const t = (clock * s.pace * 0.55 + k / 7) % 1;
-            const size = s.size * (0.6 + t * 2.4);
+            const size = s.size * (0.6 + t * 2.4) * scale;
             V.set(
               s.x + t * t * 1.5,
               s.y + t * 1.9,
@@ -1118,7 +1126,7 @@ export function buildSettlements(planet: Planet, land: Ground, detail: number): 
         for (let k = 0; k < 34 && n < PUFFS; k += 1) {
           const y = Math.max(0, lift - k * Math.max(0.12, lift * 0.028));
           const age = k / 34;
-          const size = 0.1 + age * 0.75 + (y === 0 ? age * 0.9 : 0);
+          const size = (0.1 + age * 0.75 + (y === 0 ? age * 0.9 : 0)) * scale;
           const a = k * 2.4;
           V.set(Math.cos(a) * age * 0.5, y, Math.sin(a) * age * 0.5).applyMatrix4(f.d.landmark);
           M.makeScale(size, size, size).setPosition(V);

@@ -5,16 +5,9 @@
 // DOM/WebGL only.
 import * as THREE from 'three/webgpu';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import {
-  buildGrid,
-  cellAt,
-  cellRandom,
-  biomeAt,
-  type Biome,
-  type Planet,
-} from '@aurion/engine/genesis';
+import { cellAt, cellRandom, biomeAt, type Biome, type Planet } from '@aurion/engine/genesis';
 
-import { crown, paint } from './flora';
+import { clearedDiscs, crown, paint, type Disc } from './flora';
 import type { Ground } from './ground';
 
 const KINDS = ['grass', 'reed', 'bush', 'stone', 'flower'] as const;
@@ -127,7 +120,7 @@ export function buildUndergrowth(
   material: THREE.Material,
 ): Undergrowth {
   const { grid, terrain } = planet;
-  const cells = buildGrid(4);
+  const crowd = 2562 / grid.count;
   const group = new THREE.Group();
   group.visible = false;
   const ROOM: Record<Kind, number> = {
@@ -150,7 +143,7 @@ export function buildUndergrowth(
     }),
   ) as Record<Kind, THREE.InstancedMesh>;
 
-  let cleared: ReadonlyMap<number, number> = new Map();
+  let discs: ReadonlyMap<number, readonly Disc[]> = new Map();
   let roads: ReadonlyMap<number, readonly THREE.Vector3[]> = new Map();
   let at = -1;
   const Y = new THREE.Vector3(0, 1, 0);
@@ -165,7 +158,7 @@ export function buildUndergrowth(
   const tint = new THREE.Color();
 
   /** Everything a cell holds, worked out once and kept while it is near. */
-  type Item = { kind: Kind; m: Float32Array; c: [number, number, number]; away: number };
+  type Item = { kind: Kind; m: Float32Array; c: [number, number, number] };
   const cache = new Map<number, Item[]>();
   const sow = (cell: number): Item[] => {
     const known = cache.get(cell);
@@ -179,7 +172,7 @@ export function buildUndergrowth(
       e2.crossVectors(c, e1);
       let k = 0;
       for (const kind of KINDS) {
-        const n = (cover[kind] ?? 0) * (1 - planet.ash[cell]!);
+        const n = (cover[kind] ?? 0) * crowd * (1 - planet.ash[cell]!);
         for (let i = 0; i < n; i += 1, k += 8) {
           // Loose company: a few stand round each spot.
           const spot = Math.floor(i / 5) * 8 + KINDS.indexOf(kind) * 100003;
@@ -205,7 +198,6 @@ export function buildUndergrowth(
             kind,
             m: Float32Array.from(M.elements),
             c: [tint.r, tint.g, tint.b],
-            away: rr,
           });
         }
       }
@@ -222,10 +214,15 @@ export function buildUndergrowth(
     }
     for (const cell of cache.keys()) if (!near.has(cell)) cache.delete(cell);
     for (const cell of near) {
-      const taken = cleared.get(cell) ?? 0;
+      const towns = discs.get(cell);
       const lines = roads.get(cell);
       for (const it of sow(cell)) {
-        if (it.away < taken) continue;
+        if (
+          towns?.some(
+            (d) => (d.x - it.m[12]!) ** 2 + (d.y - it.m[13]!) ** 2 + (d.z - it.m[14]!) ** 2 < d.r2,
+          )
+        )
+          continue;
         const mesh = meshes[it.kind];
         const i = n[it.kind];
         if (i >= ROOM[it.kind]) continue;
@@ -252,7 +249,7 @@ export function buildUndergrowth(
   return {
     group,
     setClearings(next) {
-      cleared = new Map(next);
+      discs = clearedDiscs(grid, land, next);
       at = -1;
     },
     setRoads(lines) {
@@ -262,7 +259,7 @@ export function buildUndergrowth(
     update(focus, altitude) {
       group.visible = altitude < SHOW_BELOW;
       if (!group.visible) return;
-      const cell = cellAt(cells, [focus.x, focus.y, focus.z]);
+      const cell = cellAt(grid, [focus.x, focus.y, focus.z]);
       if (cell === at) return;
       at = cell;
       plant(focus);

@@ -149,8 +149,15 @@ export function biomeAt(p: Planet, cell: number): Biome {
 
 const OCEAN_SHARE = 0.56;
 
-export function generatePlanet(seed: string, nations = 4): Planet {
-  const grid = buildGrid(4);
+export type PlanetOptions = {
+  /** Fineness of the cells: 4 is the living world's 2 562, 5 the Atlas's 10 242. */
+  level?: number;
+  /** No ashen lands and no ruins: a world the Dark never touched. */
+  calm?: boolean;
+};
+
+export function generatePlanet(seed: string, nations = 4, options: PlanetOptions = {}): Planet {
+  const grid = buildGrid(options.level ?? 4);
   const n = grid.count;
   const terrain = new Terrain(seed);
   const rnd = randomFrom(terrain.seed ^ 0xa5a5a5a5);
@@ -217,7 +224,8 @@ export function generatePlanet(seed: string, nations = 4): Planet {
     .sort((a, b) => cellRandom(terrain.seed, a, 5) - cellRandom(terrain.seed, b, 5))[0];
   if (first !== undefined) ruins.push(first);
   const shuffled = [...inland].sort((a, b) => cellRandom(terrain.seed, a, 9) - cellRandom(terrain.seed, b, 9));
-  for (let gap = 0.75; ruins.length < 7 && gap > 0.3; gap -= 0.15) {
+  if (options.calm) ruins.length = 0;
+  for (let gap = options.calm ? 0 : 0.75; ruins.length < 7 && gap > 0.3; gap -= 0.15) {
     for (const c of shuffled) {
       if (ruins.length >= 7) break;
       if (far(c, ruins, gap) && far(c, starts, 0.34)) ruins.push(c);
@@ -314,7 +322,9 @@ function rivers(grid: Grid, height: Float32Array, rain: Float32Array, warmth: Fl
     }
   }
   const water = new Float32Array(n);
-  for (const c of order) water[c] = Math.max(0, rain[c]! - 0.22) * (warmth[c]! > 0.16 ? 1 : 0.2);
+  // Finer boards gather the same rain over more cells.
+  const fine = 2562 / n;
+  for (const c of order) water[c] = Math.max(0, rain[c]! - 0.22) * (warmth[c]! > 0.16 ? 1 : 0.2) * fine;
   for (let i = order.length - 1; i >= 0; i -= 1) {
     const c = order[i]!;
     const to = down[c]!;
