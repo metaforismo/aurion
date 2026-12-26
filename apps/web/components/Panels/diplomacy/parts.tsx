@@ -9,6 +9,7 @@ import type { ReactNode } from 'react';
 
 import { cn } from '../../../lib/cn';
 import { Button, Chip, IconButton, TONE_TEXT, type ButtonProps, type Tone } from '../../ui';
+import { Crest } from '../../ui/Crest';
 
 import { STANCE_TONE, attitudeTone, formatAttitude, type Stance } from './world';
 
@@ -18,19 +19,6 @@ export function StanceChip({ stance }: { stance: Stance }) {
 }
 
 /** Colour swatch that stands for a country wherever its name appears. */
-export function CountryDot({ color, className }: { color: string; className?: string }) {
-  return (
-    <span
-      aria-hidden
-      className={cn(
-        'inline-block h-2.5 w-2.5 shrink-0 rounded-full ring-1 ring-white/20',
-        className,
-      )}
-      style={{ backgroundColor: color }}
-    />
-  );
-}
-
 /**
  * Attitude on its real −100..100 scale: a bar growing from the centre, with
  * optional tick marks for the thresholds that unlock actions.
@@ -79,12 +67,14 @@ export function AttitudeValue({ attitude, className }: { attitude: number; class
 
 /** Header of a dossier: who the current target is, and a way to let go of it. */
 export function TargetHeader({
+  id,
   name,
   color,
   caption,
   aside,
   onClear,
 }: {
+  id: string;
   name: string;
   color: string;
   caption?: ReactNode;
@@ -94,11 +84,7 @@ export function TargetHeader({
   const t = useTranslations('panelDiplomacy.picker');
   return (
     <div className="flex items-start gap-3">
-      <span
-        aria-hidden
-        className="mt-0.5 h-9 w-1.5 shrink-0 rounded-full"
-        style={{ backgroundColor: color }}
-      />
+      <Crest id={id} color={color} size={52} className="-my-0.5" />
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
           <h3 className="truncate font-display font-normal [font-size-adjust:none] text-[21px] leading-tight text-fg">

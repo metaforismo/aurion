@@ -1151,13 +1151,13 @@
       "motion": "Animations",
       "motionReduced": "Reduced",
       "motionFull": "Full",
-      "motionReducedHint": "Your device asks for less motion: the planet doesn't turn on its own and transitions are instant. Change it in your system's accessibility settings.",
-      "motionFullHint": "Aurion follows your device's “reduce motion” option: turn it on and the planet stops turning on its own and transitions become instant.",
+      "motionReducedHint": "Your device asks for less motion: backdrops stay still and transitions are instant. Change it in your system's accessibility settings.",
+      "motionFullHint": "Aurion follows your device's “reduce motion” option: turn it on and backdrops stop moving and transitions become instant.",
       "renderer": "Graphics engine",
-      "rendererNote": "The planet is drawn by your graphics card. The game picks the best engine your browser offers.",
-      "rendererFallback": "WebGPU isn't available in this browser: the planet uses WebGL 2. The game is the same.",
-      "rendererStatic": "Still backdrop",
-      "rendererStaticNote": "This device has no graphics acceleration: in the menus the planet is a still image, so it doesn't slow everything else down. In game the planet stays 3D, but may feel slow."
+      "rendererNote": "Worlds are drawn by your graphics card. The game picks the best engine your browser offers.",
+      "rendererFallback": "WebGPU isn't available in this browser: worlds use WebGL 2. The game is the same.",
+      "rendererStatic": "Processor",
+      "rendererStaticNote": "This device has no graphics acceleration: the game still works, with fewer details, but 3D may feel slow."
     },
     "data": {
       "title": "Data on this device",
@@ -1664,7 +1664,7 @@
       "gdp": "GDP",
       "army": "Army",
       "attitude": "Attitude",
-      "space": "Space projects",
+      "space": "Projects",
       "actions": {
         "diplomacy": "Diplomacy",
         "spies": "Intelligence",
@@ -2085,7 +2085,7 @@
   "guide": {
     "eyebrow": "Codex",
     "title": "How to play",
-    "lead": "First the living world, then the Atlas, the geopolitical game on the real Earth.",
+    "lead": "First the living world, then the Atlas, the geopolitical game of rival nations.",
     "navLabel": "Guide sections",
     "nav": {
       "goal": "Atlas",
@@ -3689,6 +3689,19 @@
       "b": "First we learn what can be done with it"
     }
   },
+  "build": {
+    "title": "Build",
+    "where": "Where to build",
+    "works": "Works",
+    "close": "Close the builder",
+    "slots": "Sites {used}/{total}",
+    "underWay": "Under way",
+    "weeks": "{weeks, plural, =1 {1 week} other {# weeks}}",
+    "done": "Complete",
+    "locked": "Locked",
+    "start": "Build · {price} · {weeks} wk",
+    "upgrade": "Expand · {price} · {weeks} wk"
+  },
   "world": {
     "title": {
       "tagline": "Rekindle the world",
@@ -3703,7 +3716,7 @@
       "creative": "Creative",
       "creativeHint": "Everything unlocked: just build",
       "atlas": "Atlas",
-      "atlasHint": "Geopolitics on the real Earth, in five modes",
+      "atlasHint": "Rival nations on an ever-new planet, or on the real Earth",
       "about": {
         "story": "Your people keep the last lamp. Find the stations of the Ring, learn what happened that night and decide how it ends.",
         "free": "Name a planet and let it grow your way. Up to three nations share it with you: as allies, customers or enemies.",
@@ -4468,18 +4481,5 @@
         "what": "+900 power. A Type I civilisation."
       }
     }
-  },
-  "build": {
-    "title": "Build",
-    "where": "Where to build",
-    "works": "Works",
-    "close": "Close the builder",
-    "slots": "Sites {used}/{total}",
-    "underWay": "Under way",
-    "weeks": "{weeks, plural, =1 {1 week} other {# weeks}}",
-    "done": "Complete",
-    "locked": "Locked",
-    "start": "Build · {price} · {weeks} wk",
-    "upgrade": "Expand · {price} · {weeks} wk"
   }
 }

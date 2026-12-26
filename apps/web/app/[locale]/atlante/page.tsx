@@ -1,6 +1,5 @@
-// Atlas: the geopolitical game on the real Earth, with its own title
-// screen. All of it is client-side: saves live in IndexedDB and the
-// backdrop is a WebGL planet.
+// Atlas: the geopolitical game with its own title screen. All of it
+// is client-side: saves live in IndexedDB.
 
 'use client';
 
@@ -9,10 +8,7 @@ import { MenuFrame, MenuTopBar } from '../../../components/Menu/MenuFrame';
 
 export default function AtlasPage() {
   return (
-    <MenuFrame
-      variant="hero"
-      planet={{ body: 'earth', lon: 12, lat: 28, distance: 3.1, offsetX: 0.21 }}
-    >
+    <MenuFrame variant="hero" view="atlas">
       <MenuTopBar />
       <TitleScreen />
     </MenuFrame>

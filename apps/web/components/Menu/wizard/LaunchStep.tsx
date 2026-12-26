@@ -8,6 +8,7 @@ import { useTranslations } from 'next-intl';
 import { useId, type ReactNode } from 'react';
 
 import { Card, Chip, TextInput } from '../../ui';
+import { Crest } from '../../ui/Crest';
 import { ModifierList } from './DifficultyStep';
 import { nationFacts } from './insight';
 import { usePlanLabels } from './Manifest';
@@ -42,14 +43,15 @@ export function LaunchStep({
 
   return (
     <div className="flex flex-col gap-4">
-      <Card tone="accent" className="flex flex-wrap items-center gap-x-4 gap-y-2 p-4">
-        <span
-          aria-hidden
-          className="h-10 w-10 shrink-0 rounded-xl border border-white/20"
-          style={{ backgroundColor: labels.nationColor ?? 'transparent' }}
-        />
+      <Card
+        tone="accent"
+        className="bg-[linear-gradient(180deg,rgba(72,56,30,0.8),rgba(28,26,34,0.88))] flex flex-wrap items-center gap-x-4 gap-y-2 p-4"
+      >
+        {labels.nationId && labels.nationColor ? (
+          <Crest id={labels.nationId} color={labels.nationColor} size={64} />
+        ) : null}
         <div className="min-w-0 flex-1">
-          <p className="text-lg font-semibold tracking-tight text-fg">
+          <p className="font-display text-[27px] font-normal leading-tight [font-size-adjust:none] text-fg">
             {labels.nation
               ? t('launch.headline', { nation: labels.nation, world: labels.world })
               : t('launch.loadingWorld')}
@@ -168,7 +170,7 @@ function Brief({
 }) {
   const t = useTranslations('setup');
   return (
-    <Card className="p-4">
+    <Card className="bg-[linear-gradient(180deg,rgba(24,33,60,0.88),rgba(10,15,30,0.92))] p-4">
       <div className="mb-2 flex items-center gap-2">
         <Icon aria-hidden className={`h-4 w-4 ${tone}`} />
         <h3 className="flex-1 text-[14px] font-semibold text-fg-muted">{title}</h3>

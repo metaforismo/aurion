@@ -1,8 +1,12 @@
-// A trophy's medal: metal colour says the tier, a padlock says "not yet".
+// A trophy's medal: the ring's metal says the tier, the object struck in the
+// middle says what it was won for, a padlock says "not yet".
 
 import type { AchievementDef } from '@aurion/engine';
 
+import { TROPHY_EMBLEM } from '../../lib/art';
 import { cn } from '../../lib/cn';
+import { Lock } from '../icons';
+import { Emblem } from '../ui/Emblem';
 
 export type Tier = AchievementDef['tier'];
 
@@ -15,53 +19,55 @@ export const TIER_COLOR: Record<Tier, string> = {
   gold: '#e8b45a',
 };
 
+/** Light and shade of each metal's rim, all the way round. */
+const RIM: Record<Tier, string> = {
+  bronze: '#f3c79d, #8a4f28 22%, #d9996a 45%, #6f3c1c 68%, #e8b186 88%, #f3c79d',
+  silver: '#ffffff, #75808c 22%, #d3dce4 45%, #5c6671 68%, #eef3f7 88%, #ffffff',
+  gold: '#fff0bf, #a06d1c 22%, #f0c869 45%, #7d5112 68%, #ffe39a 88%, #fff0bf',
+};
+
 export function Medal({
   tier,
+  trophy,
   locked = false,
   size = 44,
   className,
 }: {
   tier: Tier;
+  /** Which trophy: picks the object. Without one it is the tier's own cup. */
+  trophy?: string;
   locked?: boolean;
   size?: number;
   className?: string;
 }) {
-  const color = locked ? 'rgba(255,255,255,0.28)' : TIER_COLOR[tier];
   return (
-    <svg
+    <span
       aria-hidden
-      viewBox="0 0 44 44"
-      width={size}
-      height={size}
-      className={cn('shrink-0', className)}
-      fill="none"
-      stroke={color}
-      strokeWidth="1.6"
-      strokeLinecap="round"
-      strokeLinejoin="round"
+      className={cn('relative grid shrink-0 place-items-center rounded-full', className)}
+      style={{
+        width: size,
+        height: size,
+        padding: Math.max(2, size * 0.055),
+        background: locked
+          ? 'conic-gradient(from 210deg, #55607a, #232b40 25%, #4a5570 50%, #1d2436 75%, #55607a)'
+          : `conic-gradient(from 210deg, ${RIM[tier]})`,
+        boxShadow: locked
+          ? '0 3px 8px rgba(0,0,0,0.45)'
+          : `0 3px 8px rgba(0,0,0,0.5), 0 0 ${size * 0.4}px -6px ${TIER_COLOR[tier]}`,
+      }}
     >
-      {/* ribbon */}
-      <path d="M15 4l5 11M29 4l-5 11" opacity={locked ? 0.6 : 0.85} />
-      {/* disc */}
-      <circle
-        cx="22"
-        cy="27"
-        r="12"
-        fill={locked ? 'rgba(255,255,255,0.03)' : `${TIER_COLOR[tier]}22`}
-      />
-      <circle cx="22" cy="27" r="8.2" opacity="0.45" />
-      {locked ? (
-        <g>
-          <rect x="18" y="26" width="8" height="6.4" rx="1.4" />
-          <path d="M19.6 26v-2a2.4 2.4 0 014.8 0v2" />
-        </g>
-      ) : (
-        <path
-          d="M22 21.6l1.7 3.5 3.8.5-2.8 2.7.7 3.8-3.4-1.8-3.4 1.8.7-3.8-2.8-2.7 3.8-.5z"
-          fill={color}
-          stroke="none"
+      <span className="grid h-full w-full place-items-center rounded-full bg-[radial-gradient(circle_at_50%_28%,#33436f,#0a1022_72%)] shadow-[inset_0_2px_5px_rgba(0,0,0,0.7)]">
+        <Emblem
+          name={(trophy && TROPHY_EMBLEM[trophy]) || 'trophy'}
+          dim={locked}
+          className="h-[78%] w-[78%]"
         />
-      )}
-    </svg>
+      </span>
+      {locked && size >= 44 ? (
+        <span className="absolute -bottom-0.5 -right-0.5 grid h-[38%] w-[38%] place-items-center rounded-full border border-accent/40 bg-[#0b1122] text-fg-muted">
+          <Lock className="h-[58%] w-[58%]" />
+        </span>
+      ) : null}
+    </span>
   );
 }

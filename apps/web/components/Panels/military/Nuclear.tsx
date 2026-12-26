@@ -17,7 +17,8 @@ import {
   type NuclearLaunchConfirmRequest,
 } from '../../Modals/NuclearLaunchConfirm';
 import { Button, Chip, IconButton, Row } from '../../ui';
-import { CountryDot, Fact } from '../diplomacy/parts';
+import { Crest } from '../../ui/Crest';
+import { Fact } from '../diplomacy/parts';
 import { knowsFigures, useCommit, type World } from '../diplomacy/world';
 
 import { enemiesOf, enemyRegions } from './forces';
@@ -230,7 +231,7 @@ export function NuclearArsenalSection({
                 <li key={c.id}>
                   <Row
                     testId={`nuclear-country-${c.id}`}
-                    leading={<CountryDot color={c.color} />}
+                    leading={<Crest id={c.id} color={c.color} size={34} />}
                     title={w.nameOf(c.id)}
                     subtitle={t(`mad.${mad}`)}
                     selected={enemyTarget?.id === c.id}

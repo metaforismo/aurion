@@ -59,7 +59,7 @@ export function AchievementToast() {
         style={{ backgroundColor: TIER_COLOR[def.tier] }}
       />
       <div className="flex items-center gap-3 py-3 pl-4 pr-2">
-        <Medal tier={def.tier} size={40} />
+        <Medal tier={def.tier} trophy={def.id} size={60} />
         <div className="min-w-0 flex-1">
           <p className="text-[14px] font-semibold" style={{ color: TIER_COLOR[def.tier] }}>
             {tToast('unlocked')} · {tList(`tier.${def.tier}`)}

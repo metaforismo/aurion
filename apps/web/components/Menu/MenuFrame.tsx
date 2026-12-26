@@ -1,11 +1,10 @@
 'use client';
 
-// Shared chrome for every screen outside the play view: the planet turning
+// Shared chrome for every screen outside the play view: a view of the game
 // behind the content, the menu music bed, and the top bar. Pages compose
 // <MenuFrame> + <MenuTopBar> + their own content.
 
 import { ArrowLeft, Volume2, VolumeX } from '../icons';
-import dynamic from 'next/dynamic';
 import { useLocale, useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 
@@ -14,44 +13,41 @@ import { IconButton } from '../ui';
 import { Link, usePathname, useRouter } from '../../i18n/navigation';
 import { routing, type AppLocale } from '../../i18n/routing';
 import { cn } from '../../lib/cn';
-import type { PlanetBackdropProps } from './PlanetBackdrop';
+import { Vista, type VistaName } from './Vista';
 
-// Three.js is heavy and needs the DOM: never render it on the server.
-const PlanetBackdrop = dynamic(() => import('./PlanetBackdrop'), { ssr: false });
-
-/** `hero` keeps the planet visible beside a narrow column (title screen);
+/** `hero` keeps the view visible beside a narrow column (title screen);
  *  `ambient` dims it evenly behind full-width content. */
 type Variant = 'hero' | 'ambient';
 
 const VEIL: Record<Variant, string> = {
   hero: cn(
-    'bg-[linear-gradient(180deg,rgba(1,2,6,0.2)_0%,rgba(1,2,6,0.78)_38%,#010206_72%)]',
-    'lg:bg-[linear-gradient(90deg,#010206_0%,rgba(1,2,6,0.94)_24%,rgba(1,2,6,0.45)_50%,rgba(1,2,6,0)_72%)]',
+    'bg-[linear-gradient(180deg,rgba(4,7,16,0.3)_0%,rgba(4,7,16,0.72)_38%,rgba(4,7,16,0.94)_75%)]',
+    'lg:bg-[linear-gradient(90deg,rgba(4,7,16,0.95)_0%,rgba(4,7,16,0.86)_27%,rgba(4,7,16,0.3)_46%,rgba(4,7,16,0)_62%)]',
   ),
   ambient: cn(
-    'bg-[linear-gradient(180deg,rgba(1,2,6,0.78)_0%,rgba(1,2,6,0.9)_100%)]',
-    'lg:bg-[linear-gradient(90deg,rgba(1,2,6,0.93)_0%,rgba(1,2,6,0.8)_55%,rgba(1,2,6,0.5)_100%)]',
+    'bg-[linear-gradient(180deg,rgba(4,7,16,0.6)_0%,rgba(4,7,16,0.84)_100%)]',
+    'lg:bg-[linear-gradient(90deg,rgba(4,7,16,0.86)_0%,rgba(4,7,16,0.72)_60%,rgba(4,7,16,0.42)_100%)]',
   ),
 };
 
 export function MenuFrame({
-  planet,
+  view,
   variant = 'ambient',
   children,
 }: {
-  planet: PlanetBackdropProps;
+  view: VistaName;
   variant?: Variant;
   children: ReactNode;
 }) {
   return (
     <AudioProvider>
       <MenuMusic />
-      <div className="relative min-h-dvh w-full bg-[#010206] text-fg">
+      <div className="relative min-h-dvh w-full bg-[#040710] text-fg">
         <div aria-hidden className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
-          <PlanetBackdrop {...planet} />
+          <Vista key={view} name={view} />
           <div className={cn('absolute inset-0', VEIL[variant])} />
           {/* Floor fade so footers never sit on bright terrain. */}
-          <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-[#010206] to-transparent" />
+          <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-[#040710] to-transparent" />
         </div>
         <div className="relative z-10 flex min-h-dvh flex-col">{children}</div>
       </div>

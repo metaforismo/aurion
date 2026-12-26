@@ -232,6 +232,7 @@ function Matchup({ w }: { w: World }) {
   return (
     <Card data-testid="military-matchup" className="flex flex-col gap-2.5">
       <TargetHeader
+        id={target.id}
         name={name}
         color={target.color}
         aside={<StanceChip stance={stanceOf(w.relation(target.id))} />}

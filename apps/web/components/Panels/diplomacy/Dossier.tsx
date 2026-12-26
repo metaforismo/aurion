@@ -126,6 +126,7 @@ export function Dossier({
     >
       <Card tone={rel.atWar ? 'danger' : 'neutral'} className="flex flex-col gap-3">
         <TargetHeader
+          id={target.id}
           name={name}
           color={target.color}
           aside={<StanceChip stance={stanceOf(rel)} />}

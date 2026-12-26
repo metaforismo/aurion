@@ -35,11 +35,10 @@ import {
   setTutorialDismissed,
 } from '../../../lib/persistence';
 import { PageHeading } from '../MenuFrame';
-import type { BackdropRenderer } from '../PlanetBackdrop';
 import { downloadSave, useSaveList } from '../saves';
 import { Switch } from '../Switch';
 
-export function SettingsScreen({ renderer }: { renderer: BackdropRenderer | null }) {
+export function SettingsScreen() {
   const t = useTranslations('settings');
   // The server can't know; assume storage works there so hydration matches,
   // then let the browser correct it.
@@ -58,7 +57,7 @@ export function SettingsScreen({ renderer }: { renderer: BackdropRenderer | null
       <div className="mt-6 grid items-start gap-5 lg:grid-cols-2">
         <div className="flex flex-col gap-5">
           <AudioSection />
-          <DisplaySection renderer={renderer} />
+          <DisplaySection />
         </div>
         <div className="flex flex-col gap-5">
           <LanguageSection />
@@ -341,8 +340,28 @@ function GameSection() {
 // Display
 // ---------------------------------------------------------------------------
 
-/** Brand names of the live backends; the still fallback is translated. */
-const RENDERER_NAME: Partial<Record<BackdropRenderer, string>> = {
+/** What will draw the worlds here; `cpu` = no graphics card to lean on. */
+type Backend = 'webgpu' | 'webgl2' | 'cpu';
+
+let probed: Promise<Backend> | null = null;
+
+/** Asks the browser once per visit. */
+function probeBackend(): Promise<Backend> {
+  probed ??= (async () => {
+    const gl = document.createElement('canvas').getContext('webgl2');
+    const info = gl?.getExtension('WEBGL_debug_renderer_info');
+    const card = gl && info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : '';
+    gl?.getExtension('WEBGL_lose_context')?.loseContext();
+    if (!gl || /swiftshader|llvmpipe|softpipe|warp|software/i.test(card)) return 'cpu';
+    const gpu = (navigator as { gpu?: { requestAdapter(): Promise<unknown> } }).gpu;
+    const adapter = await gpu?.requestAdapter().catch(() => null);
+    return adapter ? 'webgpu' : 'webgl2';
+  })();
+  return probed;
+}
+
+/** Brand names of the two real backends; the slow one is translated. */
+const RENDERER_NAME: Partial<Record<Backend, string>> = {
   webgpu: 'WebGPU',
   webgl2: 'WebGL 2',
 };
@@ -355,8 +374,18 @@ function subscribeMotion(onChange: () => void) {
   return () => mq.removeEventListener('change', onChange);
 }
 
-function DisplaySection({ renderer }: { renderer: BackdropRenderer | null }) {
+function DisplaySection() {
   const t = useTranslations('settings.display');
+  const [renderer, setRenderer] = useState<Backend | null>(null);
+  useEffect(() => {
+    let gone = false;
+    void probeBackend().then((b) => {
+      if (!gone) setRenderer(b);
+    });
+    return () => {
+      gone = true;
+    };
+  }, []);
   const reduced = useSyncExternalStore(
     subscribeMotion,
     () => window.matchMedia(MOTION_QUERY).matches,
@@ -376,7 +405,7 @@ function DisplaySection({ renderer }: { renderer: BackdropRenderer | null }) {
           <Stat
             label={t('renderer')}
             value={renderer === null ? '…' : (RENDERER_NAME[renderer] ?? t('rendererStatic'))}
-            tone={renderer === 'webgpu' ? 'success' : renderer === 'static' ? 'warning' : 'neutral'}
+            tone={renderer === 'webgpu' ? 'success' : renderer === 'cpu' ? 'warning' : 'neutral'}
           />
         </Card>
       </div>
@@ -384,7 +413,7 @@ function DisplaySection({ renderer }: { renderer: BackdropRenderer | null }) {
         {reduced ? t('motionReducedHint') : t('motionFullHint')}
       </p>
       <p className="text-pretty text-[13px] leading-relaxed text-fg-faint">
-        {renderer === 'static'
+        {renderer === 'cpu'
           ? t('rendererStaticNote')
           : renderer === 'webgl2'
             ? t('rendererFallback')

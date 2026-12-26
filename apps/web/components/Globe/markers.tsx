@@ -6,6 +6,7 @@
 
 import type { ComponentType, ReactNode, SVGProps } from 'react';
 
+import { Crest } from '../ui/Crest';
 import { cn } from '../../lib/cn';
 
 export type MarkerTone = 'accent' | 'danger' | 'info' | 'success' | 'warning' | 'neutral';
@@ -35,6 +36,7 @@ export function CapitalMarker({
   name,
   tone,
   badge,
+  arms,
   selected,
   testId,
   ariaLabel,
@@ -45,6 +47,8 @@ export function CapitalMarker({
   tone: MarkerTone;
   /** Short chip after the name (e.g. "TU"). */
   badge?: string;
+  /** The nation's arms, before its name. */
+  arms?: { id: string; color: string };
   selected?: boolean;
   testId?: string;
   ariaLabel?: string;
@@ -81,9 +85,12 @@ export function CapitalMarker({
           'flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2 py-[3px] text-[13px] font-semibold leading-none tracking-wide backdrop-blur-md transition-colors',
           selected
             ? 'border-white/60 bg-white/15 text-white'
-            : 'border-accent/20 bg-black/55 text-white/85 group-hover:border-accent/60 group-hover:text-white',
+            : 'border-accent/35 bg-[#0a1124]/75 text-white/90 group-hover:border-accent group-hover:text-white',
         )}
       >
+        {arms ? (
+          <Crest id={arms.id} color={arms.color} size={20} className="-my-1.5 -ml-0.5" />
+        ) : null}
         {name}
         {badge ? (
           <span className="rounded-sm bg-accent px-1 py-px font-mono text-[13px] font-bold text-black">

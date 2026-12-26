@@ -90,7 +90,7 @@ export function Codex() {
     <main className="mx-auto w-full max-w-[1200px] flex-1 px-4 pb-16 pt-6 sm:px-8">
       <PageHeading eyebrow={t('eyebrow')} title={t('title')} lead={t('lead')} />
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-[220px_minmax(0,1fr)]">
+      <div className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[220px_minmax(0,1fr)]">
         <nav
           aria-label={t('navLabel')}
           className="sticky top-0 z-20 -mx-4 lg:top-6 lg:mx-0 lg:self-start"

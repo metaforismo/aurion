@@ -7,7 +7,7 @@ import { MenuFrame, MenuTopBar } from '../../../components/Menu/MenuFrame';
 
 export default function GuidePage() {
   return (
-    <MenuFrame planet={{ body: 'moon', lon: 20, lat: 10, distance: 2.4, offsetX: 0.32 }}>
+    <MenuFrame view="moon">
       <MenuTopBar />
       <Codex />
     </MenuFrame>

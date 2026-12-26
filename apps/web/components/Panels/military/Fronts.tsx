@@ -13,7 +13,8 @@ import { cn } from '../../../lib/cn';
 import { compactNumber, percent, signed } from '../../../lib/format';
 import { useGameStore } from '../../../lib/store';
 import { Button, Card } from '../../ui';
-import { AttitudeValue, CountryDot } from '../diplomacy/parts';
+import { Crest } from '../../ui/Crest';
+import { AttitudeValue } from '../diplomacy/parts';
 import { peaceOutlook } from '../diplomacy/peace';
 import { combatPower, knowsFigures, useCommit, type World } from '../diplomacy/world';
 
@@ -110,7 +111,7 @@ export function Fronts({
                 onClick={() => w.selectTarget(enemy.id)}
                 className="flex min-w-0 items-center gap-2 rounded text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
               >
-                <CountryDot color={enemy.color} />
+                <Crest id={enemy.id} color={enemy.color} size={30} />
                 <span className="truncate text-[13px] font-semibold text-fg hover:underline">
                   {name}
                 </span>

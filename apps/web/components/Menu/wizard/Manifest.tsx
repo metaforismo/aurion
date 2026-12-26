@@ -8,6 +8,7 @@ import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 
 import { Button, Glass } from '../../ui';
+import { Crest } from '../../ui/Crest';
 import { useScenarioMessages } from '../../Panels/shared/useScenarioMessages';
 import { cn } from '../../../lib/cn';
 import { getScenarioMeta } from '../../../lib/scenarios';
@@ -28,6 +29,7 @@ export function usePlanLabels(plan: Plan, resolved: ResolvedPlan) {
     world: worldMeta ? tAll(worldMeta.nameKey) : plan.worldId,
     nation: nation ? tScenario(nation.nameKey) : null,
     nationColor: nation?.color ?? null,
+    nationId: nation?.id ?? null,
     victory: victoryCopy.name(resolved.victory),
     difficulty: difficulty
       ? tAll.has(difficulty.nameKey)
@@ -73,11 +75,9 @@ export function Manifest({
     world: labels.world,
     nation: labels.nation ? (
       <span className="inline-flex items-center gap-1.5">
-        <span
-          aria-hidden
-          className="h-2.5 w-2.5 rounded-full"
-          style={{ backgroundColor: labels.nationColor ?? undefined }}
-        />
+        {labels.nationId && labels.nationColor ? (
+          <Crest id={labels.nationId} color={labels.nationColor} size={22} />
+        ) : null}
         {labels.nation}
       </span>
     ) : (

@@ -10,7 +10,7 @@ import { useMemo, useState, type ReactNode } from 'react';
 
 import { Button, Row, Segmented, TextInput } from '../../ui';
 
-import { CountryDot } from './parts';
+import { Crest } from '../../ui/Crest';
 
 export type PickerItem = {
   id: string;
@@ -140,7 +140,7 @@ export function CountryPicker({
             <li key={it.id}>
               <Row
                 testId={`${testIdPrefix}-${it.id}`}
-                leading={<CountryDot color={it.color} />}
+                leading={<Crest id={it.id} color={it.color} size={34} />}
                 title={it.name}
                 subtitle={it.subtitle}
                 trailing={it.trailing}

@@ -1,7 +1,13 @@
 // Which picture stands for what. Scenes are photographs taken in the game's
 // own 3D views (640 × 360, webp), emblems small objects modelled for the
 // menus (`scripts/art/emblems.js`); both live in `public/art`.
-import type { CosmosProjectId, TechBranch, WorkId } from '@aurion/engine';
+import type {
+  CosmosProjectId,
+  GameMode,
+  TechBranch,
+  VictoryConditionId,
+  WorkId,
+} from '@aurion/engine';
 
 import type { PanelId } from './store';
 
@@ -178,3 +184,53 @@ const TECHS: readonly (readonly [RegExp, string])[] = [
 export function techEmblem(id: string, branch: TechBranch): string {
   return TECHS.find(([re]) => re.test(id))?.[1] ?? BRANCH_ART[branch].emblem;
 }
+
+export const MODE_EMBLEM: Readonly<Record<GameMode, string>> = {
+  eternal: 'orbit',
+  classic: 'flags',
+  'space-race': 'rocket',
+  dethrone: 'laurels',
+  'era-paced': 'hourglass',
+};
+
+export const VICTORY_EMBLEM: Readonly<Record<VictoryConditionId, string>> = {
+  economic: 'coins',
+  military: 'tank',
+  scientific: 'flask',
+  diplomatic: 'handshake',
+  domination: 'globe',
+  ascension: 'starship',
+};
+
+export const DIFFICULTY_EMBLEM: Readonly<Record<string, string>> = {
+  easy: 'wheat',
+  normal: 'scales',
+  hard: 'cannon',
+};
+
+/** What is struck on each trophy's medal; the plain cup when it isn't listed. */
+export const TROPHY_EMBLEM: Readonly<Record<string, string>> = {
+  complete_first_tech: 'flask',
+  popular_leader: 'megaphone',
+  first_alliance: 'handshake',
+  first_spy_op: 'mask',
+  first_century: 'hourglass',
+  master_spy: 'spyglass',
+  peace_through_strength: 'shield',
+  survivor: 'heart',
+  cold_warrior: 'radar',
+  coalition_builder: 'flags',
+  beloved_government: 'temple',
+  top3_economy: 'coins',
+  industrial_powerhouse: 'factory',
+  economic_titan: 'pouch',
+  space_pioneer: 'rocket',
+  global_alliance: 'globe',
+  spy_master_general: 'agent',
+  long_haul: 'book',
+  warlord: 'tank',
+  mars_conqueror: 'marsbase',
+  scorched_earth: 'cannon',
+  mutually_assured: 'warhead',
+  disarmer: 'leafcycle',
+};

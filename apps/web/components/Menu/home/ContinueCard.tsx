@@ -7,6 +7,7 @@ import { useFormatter, useLocale, useNow, useTranslations } from 'next-intl';
 import { kardashevType } from '@aurion/engine';
 
 import { Chip, Glass, Meter } from '../../ui';
+import { Crest } from '../../ui/Crest';
 import { useScenarioMessages } from '../../Panels/shared/useScenarioMessages';
 import { Link } from '../../../i18n/navigation';
 import { cn } from '../../../lib/cn';
@@ -49,12 +50,17 @@ export function ContinueCard({ save }: { save: SaveSummary }) {
         </span>
       </div>
 
-      <p className="mt-2 truncate text-2xl font-semibold tracking-tight text-fg">
-        {digest ? tScenario(digest.nationKey) : save.name}
-      </p>
-      <p className="truncate text-sm text-fg-muted">
-        {digest ? `${world} · ${tMenu('gameDate', gameDate(digest.tick))}` : world}
-      </p>
+      <div className="mt-2 flex items-center gap-3">
+        {digest ? <Crest id={digest.nationId} color={digest.nationColor} size={52} /> : null}
+        <div className="min-w-0">
+          <p className="truncate font-display text-[27px] font-normal leading-tight [font-size-adjust:none] text-fg">
+            {digest ? tScenario(digest.nationKey) : save.name}
+          </p>
+          <p className="truncate text-sm text-fg-muted">
+            {digest ? `${world} · ${tMenu('gameDate', gameDate(digest.tick))}` : world}
+          </p>
+        </div>
+      </div>
 
       <div className="mt-3 flex min-h-[22px] flex-wrap items-center gap-1.5">
         {digest ? (
@@ -87,8 +93,8 @@ export function ContinueCard({ save }: { save: SaveSummary }) {
         data-menu-item
         data-testid="continue-latest"
         className={cn(
-          'mt-3.5 inline-flex h-11 w-full items-center justify-center gap-2.5 rounded-xl bg-accent px-6 text-base font-semibold text-black transition-colors',
-          'shadow-[0_6px_20px_-8px_rgba(232,180,90,0.7)] hover:bg-accent-strong',
+          'mt-3.5 inline-flex h-11 w-full items-center justify-center gap-2.5 rounded-xl bg-[linear-gradient(180deg,#ffe3a6,#dba650)] px-6 text-base font-bold text-[#211603] transition-[filter]',
+          'shadow-[0_6px_20px_-8px_rgba(232,180,90,0.7),inset_0_1px_0_rgba(255,255,255,0.6)] hover:brightness-110',
           'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
         )}
       >

@@ -2,21 +2,14 @@
 
 // Step 2 — the world: which map, which nations, which rules are in play.
 
-import { Earth, GraduationCap, Radiation, Sparkles, type Glyph } from '../../icons';
+import { Radiation } from '../../icons';
 import { useTranslations } from 'next-intl';
 
 import { Chip } from '../../ui';
-import { listScenarios, type ScenarioId } from '../../../lib/scenarios';
+import { listScenarios } from '../../../lib/scenarios';
 import { worldFacts, worldHasEras } from './insight';
 import { OptionCard, RadioCards } from './OptionCard';
 import { RECOMMENDED_WORLD, type StepProps } from './plan';
-
-const WORLD_ICON: Record<ScenarioId, Glyph> = {
-  'quick-start': GraduationCap,
-  'ascesa-aurion': Sparkles,
-  'mondo-contemporaneo': Earth,
-  'guerra-fredda': Radiation,
-};
 
 export function WorldStep({ plan, resolved, worlds, failed, update }: StepProps) {
   const t = useTranslations('setup');
@@ -43,7 +36,7 @@ export function WorldStep({ plan, resolved, worlds, failed, update }: StepProps)
               testId={`scenario-option-${meta.id}`}
               checked={meta.id === plan.worldId}
               onSelect={() => update('world', (prev) => ({ ...prev, worldId: meta.id }))}
-              icon={WORLD_ICON[meta.id]}
+              picture={`/art/worlds/${meta.id}.webp`}
               title={tAll(meta.nameKey)}
               description={t(`worlds.${meta.id}.body`)}
               badges={

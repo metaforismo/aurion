@@ -4,7 +4,6 @@
 // and drawer (left) and the briefing (right) float over it as glass.
 
 import { use, useEffect } from 'react';
-import { useTranslations } from 'next-intl';
 import type { SaveId } from '@aurion/engine';
 
 import { AchievementToast } from '../../../../components/Achievements';
@@ -15,6 +14,7 @@ import Hud from '../../../../components/Hud';
 import ModalRoot from '../../../../components/Modals';
 import { ActionToastStack, VictoryToast } from '../../../../components/Notifications';
 import { Dock, PanelDrawer } from '../../../../components/Panels';
+import { LoadingScreen } from '../../../../components/Play/LoadingScreen';
 import { MilestoneOverlay } from '../../../../components/Play/MilestoneOverlay';
 import { PlayAudio } from '../../../../components/Play/PlayAudio';
 import TutorialOverlay from '../../../../components/Tutorial';
@@ -28,8 +28,6 @@ export default function PlayPage({
   params: Promise<{ saveId: string; locale: string }>;
 }) {
   const { saveId } = use(params);
-  const t = useTranslations('play');
-  const tApp = useTranslations('app');
 
   const state = useGameStore((s) => s.state);
   const storeSaveId = useGameStore((s) => s.saveId);
@@ -50,26 +48,14 @@ export default function PlayPage({
   useTicker();
 
   if (isLoading || !state) {
-    return (
-      <main className="flex min-h-screen flex-col items-center justify-center gap-3 bg-[#010206] text-fg-muted">
-        <span
-          aria-hidden
-          className="animate-pulse select-none font-mono text-xs font-semibold uppercase tracking-[0.32em] text-fg-faint"
-        >
-          {tApp('name')}
-        </span>
-        <span role="status" className="text-sm">
-          {t('loadingState')}
-        </span>
-      </main>
-    );
+    return <LoadingScreen />;
   }
 
   return (
     <AudioProvider>
       {/* Music and sound cues that follow the game state. No DOM. */}
       <PlayAudio />
-      <main className="relative h-[100dvh] overflow-hidden bg-[#010206] text-fg">
+      <main className="relative h-[100dvh] overflow-hidden bg-[#040710] text-fg">
         <MapStage />
         <div className="pointer-events-none absolute inset-0 z-10 flex flex-col gap-1.5 p-2">
           <Hud />

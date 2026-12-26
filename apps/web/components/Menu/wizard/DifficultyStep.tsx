@@ -4,18 +4,17 @@
 // Iron Man as a separate, clearly consequential switch.
 
 import type { DifficultyTuning } from '@aurion/engine';
-import { Flame, Gauge, ShieldCheck, Skull, Sprout, type Glyph } from '../../icons';
+import { ShieldCheck, Skull } from '../../icons';
 import { useLocale, useTranslations } from 'next-intl';
 
 import { useSfx } from '../../Audio';
 import { Card, Chip, EmptyState } from '../../ui';
+import { DIFFICULTY_EMBLEM } from '../../../lib/art';
 import { cn } from '../../../lib/cn';
 import { Switch } from '../Switch';
 import { modifierDeltas } from './insight';
 import { OptionCard, RadioCards } from './OptionCard';
 import { RECOMMENDED_DIFFICULTY, type StepProps } from './plan';
-
-const PRESET_ICON: Record<string, Glyph> = { easy: Sprout, normal: Gauge, hard: Flame };
 
 export function DifficultyStep({ resolved, update }: StepProps) {
   const t = useTranslations('setup');
@@ -59,7 +58,7 @@ export function DifficultyStep({ resolved, update }: StepProps) {
             onSelect={() =>
               update('difficulty', (prev) => ({ ...prev, difficultyId: preset.id, ironMan: false }))
             }
-            icon={PRESET_ICON[preset.id] ?? Gauge}
+            emblem={DIFFICULTY_EMBLEM[preset.id] ?? 'scales'}
             title={nameOf(preset)}
             description={descriptionOf(preset)}
             badges={
@@ -75,7 +74,10 @@ export function DifficultyStep({ resolved, update }: StepProps) {
       </RadioCards>
 
       {ironPreset ? (
-        <Card tone={ironMan ? 'danger' : 'neutral'} className="p-4">
+        <Card
+          tone={ironMan ? 'danger' : 'neutral'}
+          className="bg-[linear-gradient(180deg,rgba(24,33,60,0.88),rgba(10,15,30,0.92))] p-4"
+        >
           <div className="flex items-start gap-3">
             <span
               aria-hidden

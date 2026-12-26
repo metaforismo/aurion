@@ -5,10 +5,11 @@
 // room for the facts that make the choice an informed one. Options are
 // divs (not buttons) so they may hold block content such as stat grids.
 
-import { Check, type Glyph } from '../../icons';
+import { Check } from '../../icons';
 import { useId, type KeyboardEvent, type ReactNode } from 'react';
 
 import { cn } from '../../../lib/cn';
+import { Emblem } from '../../ui/Emblem';
 
 const NEXT_KEYS = ['ArrowDown', 'ArrowRight'];
 const PREV_KEYS = ['ArrowUp', 'ArrowLeft'];
@@ -48,7 +49,8 @@ export function OptionCard({
   onSelect,
   title,
   description,
-  icon: Icon,
+  emblem,
+  picture,
   leading,
   badges,
   disabledReason,
@@ -60,8 +62,11 @@ export function OptionCard({
   onSelect: () => void;
   title: ReactNode;
   description?: ReactNode;
-  icon?: Glyph;
-  /** Replaces the icon tile (e.g. a nation's colour swatch). */
+  /** Modelled object that stands for the option (`public/art/emblems`). */
+  emblem?: string;
+  /** Address of a photograph across the top of the card. */
+  picture?: string;
+  /** Replaces the emblem (e.g. a nation's colour swatch). */
   leading?: ReactNode;
   badges?: ReactNode;
   /** When set the option can't be chosen, and this says why. */
@@ -93,31 +98,36 @@ export function OptionCard({
         }
       }}
       className={cn(
-        'group relative flex w-full cursor-pointer flex-col gap-2 rounded-xl border p-3.5 text-left transition-colors',
+        'group relative flex w-full cursor-pointer flex-col gap-2 overflow-hidden rounded-xl border p-3.5 text-left transition-colors',
         checked
-          ? 'border-accent/60 bg-accent/[0.09] shadow-[inset_0_0_0_1px_rgba(232,180,90,0.25)]'
-          : 'border-white/[0.09] bg-white/[0.03]',
-        disabled
-          ? 'cursor-not-allowed opacity-60'
-          : !checked && 'hover:border-accent/60 hover:bg-white/[0.06]',
+          ? 'border-accent/70 bg-[linear-gradient(180deg,rgba(72,56,30,0.72),rgba(28,26,34,0.82))] shadow-[inset_0_0_0_1px_rgba(232,180,90,0.3),0_0_26px_-10px_rgba(232,180,90,0.7)]'
+          : 'border-accent/20 bg-[linear-gradient(180deg,rgba(24,33,60,0.78),rgba(10,15,30,0.82))]',
+        disabled ? 'cursor-not-allowed opacity-60' : !checked && 'hover:border-accent/60',
         'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
         className,
       )}
     >
+      {picture ? (
+        <span aria-hidden className="relative -mx-3.5 -mt-3.5 mb-1 block h-40 overflow-hidden">
+          {/* eslint-disable-next-line @next/next/no-img-element -- small, already compressed */}
+          <img
+            src={picture}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.05] motion-reduce:transform-none"
+          />
+          <span className="absolute inset-0 bg-[linear-gradient(180deg,transparent_55%,rgba(14,19,36,0.92))]" />
+        </span>
+      ) : null}
       <span className="flex w-full items-start gap-3">
         {leading ??
-          (Icon ? (
-            <span
-              aria-hidden
-              className={cn(
-                'grid h-9 w-9 shrink-0 place-items-center rounded-lg border transition-colors',
-                checked
-                  ? 'border-accent/50 bg-accent/15 text-accent'
-                  : 'border-accent/20 bg-white/[0.04] text-fg-muted',
-              )}
-            >
-              <Icon className="h-4 w-4" />
-            </span>
+          (emblem ? (
+            <Emblem
+              name={emblem}
+              dim={disabled}
+              className="-my-1 h-14 w-14 shrink-0 transition-transform duration-300 group-hover:scale-110 motion-reduce:transform-none"
+            />
           ) : null)}
         <span className="min-w-0 flex-1">
           <span className="flex flex-wrap items-center gap-x-2 gap-y-1">

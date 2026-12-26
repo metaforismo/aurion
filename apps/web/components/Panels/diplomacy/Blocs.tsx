@@ -12,7 +12,8 @@ import { cn } from '../../../lib/cn';
 import { useGameStore } from '../../../lib/store';
 import { Button, Card, Chip, SectionTitle } from '../../ui';
 
-import { AttitudeBar, AttitudeValue, CountryDot } from './parts';
+import { Crest } from '../../ui/Crest';
+import { AttitudeBar, AttitudeValue } from './parts';
 import { useCommit, type World } from './world';
 
 export function Blocs({ w, onErrors }: { w: World; onErrors?: (errors: string[]) => void }) {
@@ -171,10 +172,7 @@ export function Blocs({ w, onErrors }: { w: World; onErrors?: (errors: string[])
                               : 'border-accent/20 text-fg-muted hover:border-accent/60 hover:text-fg',
                           )}
                         >
-                          <CountryDot
-                            color={isPlayer ? 'var(--color-accent)' : c.color}
-                            className="h-2 w-2"
-                          />
+                          <Crest id={id} color={c.color} size={18} />
                           {w.nameOf(id)}
                         </button>
                       </li>

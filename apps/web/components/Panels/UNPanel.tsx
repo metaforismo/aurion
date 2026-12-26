@@ -12,7 +12,7 @@ import { useState } from 'react';
 import { useGameStore } from '../../lib/store';
 import { Button, Chip, EmptyState, SectionTitle, Stat } from '../ui';
 
-import { CountryDot } from './diplomacy/parts';
+import { Crest } from '../ui/Crest';
 import { useWorld, type World } from './diplomacy/world';
 import { UNProposeForm } from './UNProposeForm';
 import { UNResolutionCard } from './UNResolutionCard';
@@ -209,10 +209,7 @@ function Floor({
                     : 'inline-flex items-center gap-1.5 rounded-full border border-accent/20 px-2 py-0.5 text-[13px] text-fg-muted'
                 }
               >
-                <CountryDot
-                  color={isPlayer ? 'var(--color-accent)' : c.color}
-                  className="h-2 w-2"
-                />
+                <Crest id={id} color={c.color} size={18} />
                 {w.nameOf(id)}
               </li>
             );

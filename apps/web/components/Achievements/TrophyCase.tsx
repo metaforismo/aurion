@@ -115,8 +115,8 @@ export function TrophyCase() {
               const got = inTier.filter(has).length;
               return (
                 <li key={tr} className="rounded-xl border border-accent/20 bg-white/[0.03] p-3">
-                  <div className="flex items-center gap-2">
-                    <Medal tier={tr} size={28} />
+                  <div className="flex flex-col items-center gap-1.5 text-center sm:flex-row sm:gap-2.5 sm:text-left">
+                    <Medal tier={tr} size={44} />
                     <div className="min-w-0">
                       <p className="truncate text-xs font-medium text-fg">
                         {tAch(`list.tier.${tr}`)}
@@ -141,7 +141,7 @@ export function TrophyCase() {
           </ul>
           {latest ? (
             <div className="flex items-center gap-3 rounded-xl border border-accent/30 bg-accent/[0.07] p-3">
-              <Medal tier={latest.def.tier} size={34} />
+              <Medal tier={latest.def.tier} trophy={latest.def.id} size={52} />
               <div className="min-w-0">
                 <p className="text-[14px] font-medium text-accent">{t('latest')}</p>
                 <p className="truncate text-sm font-semibold text-fg">{tAll(latest.def.nameKey)}</p>
@@ -203,9 +203,19 @@ export function TrophyCase() {
                   tone={row ? TIER_TONE[def.tier] : 'neutral'}
                   data-testid={`trophy-${def.id}`}
                   data-unlocked={row ? 'true' : 'false'}
-                  className={cn('flex h-full gap-3 p-3.5', !row && 'bg-white/[0.02]')}
+                  className={cn(
+                    'flex h-full gap-3 p-3.5',
+                    row
+                      ? 'bg-[linear-gradient(180deg,rgba(58,50,40,0.9),rgba(18,20,34,0.94))]'
+                      : 'bg-[linear-gradient(180deg,rgba(24,33,60,0.88),rgba(10,15,30,0.92))]',
+                  )}
                 >
-                  <Medal tier={def.tier} locked={!row} />
+                  <Medal
+                    tier={def.tier}
+                    trophy={secret ? 'secret' : def.id}
+                    locked={!row}
+                    size={68}
+                  />
                   <div className="min-w-0 flex-1">
                     <div className="flex items-start justify-between gap-2">
                       <h3

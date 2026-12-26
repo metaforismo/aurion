@@ -8,6 +8,7 @@ import { X } from '../icons';
 import { useFormatter, useTranslations } from 'next-intl';
 
 import { cn } from '../../lib/cn';
+import { Crest } from '../ui/Crest';
 import type { ScenarioId } from '../../lib/scenarios';
 import { useGameStore, type PanelId } from '../../lib/store';
 import { useScenarioMessages } from '../Panels/shared/useScenarioMessages';
@@ -81,11 +82,7 @@ export default function CountryCard() {
       style={{ animation: 'rise-in 260ms cubic-bezier(0.2, 0.8, 0.2, 1) both' }}
     >
       <div className="flex items-start gap-3">
-        <span
-          aria-hidden
-          className="mt-0.5 h-9 w-1.5 shrink-0 rounded-full"
-          style={{ backgroundColor: isPlayer ? 'var(--color-accent)' : country.color }}
-        />
+        <Crest id={country.id} color={country.color} size={58} className="-my-0.5" />
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
             <h3 className="truncate font-display font-normal [font-size-adjust:none] text-[25px] leading-tight text-fg">

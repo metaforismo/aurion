@@ -20,6 +20,7 @@ const WEEKS_PER_YEAR = 52;
 
 /** What the menus show about a save without mounting the game. */
 export type SaveDigest = {
+  nationId: string;
   nationKey: string;
   nationColor: string;
   tick: number;
@@ -45,6 +46,7 @@ export function digestSave(entry: SaveEntry): SaveDigest | null {
   const all = Object.values(state.countries);
   const gdpRank = 1 + all.filter((c) => c.economy.gdp > player.economy.gdp).length;
   return {
+    nationId: player.id,
     nationKey: player.nameKey,
     nationColor: player.color,
     tick: state.tick,

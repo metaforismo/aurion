@@ -2,7 +2,7 @@
 from _merge import merge
 
 ENTRIES = [
-    ("guide.lead", "Prima il mondo vivente, poi l’Atlante, la partita geopolitica sulla Terra vera.", "First the living world, then the Atlas, the geopolitical game on the real Earth."),
+    ("guide.lead", "Prima il mondo vivente, poi l’Atlante, la partita geopolitica fra nazioni rivali.", "First the living world, then the Atlas, the geopolitical game of rival nations."),
     ("guide.nav.world", "Mondo vivente", "Living world"),
     ("guide.nav.goal", "Atlante", "Atlas"),
     ("guide.goal.title", "Atlante in breve", "The Atlas in brief"),

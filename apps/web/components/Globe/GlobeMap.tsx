@@ -518,11 +518,12 @@ export default function GlobeMap({ insets }: { insets: StageInsets | undefined }
           (isPlayer ? 1000 : 0) +
           (c.id === selectedCountryId ? 900 : 0) +
           (c.economy.gdp / maxGdp) * 100,
-        width: name.length * 6.6 + (isPlayer ? 62 : 34),
+        width: name.length * 6.6 + (isPlayer ? 84 : 56),
         node: (
           <CapitalMarker
             name={name}
             tone={tone}
+            arms={{ id: c.id, color: c.color }}
             badge={isPlayer ? t('nation.youMarker') : undefined}
             selected={c.id === selectedCountryId}
             testId={`map-country-${c.id}`}

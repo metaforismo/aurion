@@ -8,6 +8,7 @@ import { useFormatter, useLocale, useNow, useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
 
 import { Button, Card, Chip, EmptyState, IconButton, Segmented, Stat, TextInput } from '../../ui';
+import { Crest } from '../../ui/Crest';
 import { useSfx } from '../../Audio';
 import { useScenarioMessages } from '../../Panels/shared/useScenarioMessages';
 import { Link } from '../../../i18n/navigation';
@@ -432,11 +433,7 @@ function SaveFacts({
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-1.5">
         <span className="inline-flex items-center gap-2 text-sm font-medium text-fg">
-          <span
-            aria-hidden
-            className="h-2.5 w-2.5 rounded-full"
-            style={{ backgroundColor: digest.nationColor }}
-          />
+          <Crest id={digest.nationId} color={digest.nationColor} size={30} />
           {tScenario(digest.nationKey)}
         </span>
         <span className="text-xs text-fg-faint">

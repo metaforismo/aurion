@@ -193,6 +193,7 @@ function Dossier({ w }: { w: World }) {
   return (
     <Card className="flex flex-col gap-3">
       <TargetHeader
+        id={target.id}
         name={w.nameOf(target.id)}
         color={target.color}
         aside={<StanceChip stance={stanceOf(w.relation(target.id))} />}

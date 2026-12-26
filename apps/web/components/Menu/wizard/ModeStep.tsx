@@ -18,6 +18,8 @@ import {
 import { useTranslations } from 'next-intl';
 
 import { Card, Chip } from '../../ui';
+import { Emblem } from '../../ui/Emblem';
+import { MODE_EMBLEM } from '../../../lib/art';
 import { cn } from '../../../lib/cn';
 import { getScenarioMeta, listScenarios } from '../../../lib/scenarios';
 import { MODES, RECOMMENDED_MODE, type ModeMeta } from '../modes';
@@ -85,7 +87,7 @@ export function ModeStep({
               testId={`game-mode-option-${mode.id}`}
               checked={checked}
               onSelect={() => onPick(mode.id)}
-              icon={mode.icon}
+              emblem={MODE_EMBLEM[mode.id]}
               title={tModes(`${mode.key}.name`)}
               description={tModes(`${mode.key}.pitch`)}
               badges={
@@ -109,14 +111,12 @@ export function ModeStep({
         })}
       </RadioCards>
 
-      <Card className="hidden p-5 xl:block" aria-live="polite">
+      <Card
+        className="hidden bg-[linear-gradient(180deg,rgba(24,33,60,0.86),rgba(10,15,30,0.9))] p-5 xl:block"
+        aria-live="polite"
+      >
         <div className="mb-4 flex items-center gap-3">
-          <span
-            aria-hidden
-            className="grid h-11 w-11 place-items-center rounded-xl border border-accent/40 bg-accent/10 text-accent"
-          >
-            <selected.icon className="h-5 w-5" />
-          </span>
+          <Emblem name={MODE_EMBLEM[selected.id]} className="-my-1 h-20 w-20 shrink-0" />
           <div>
             <h3 className="font-display font-normal [font-size-adjust:none] text-[27px] leading-tight text-fg">
               {tModes(`${selected.key}.name`)}

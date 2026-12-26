@@ -8,6 +8,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import type { Scenario } from '@aurion/engine';
 
 import { Chip, EmptyState, Stat, type Tone } from '../../ui';
+import { Crest } from '../../ui/Crest';
 import { useScenarioMessages } from '../../Panels/shared/useScenarioMessages';
 import { cn } from '../../../lib/cn';
 import { compactNumber, money, percent } from '../../../lib/format';
@@ -92,13 +93,7 @@ function NationCard({
       testId={`country-option-${country.id}`}
       checked={checked}
       onSelect={onSelect}
-      leading={
-        <span
-          aria-hidden
-          className="mt-0.5 h-9 w-9 shrink-0 rounded-lg border border-accent/20"
-          style={{ backgroundColor: country.color, boxShadow: `0 0 18px -6px ${country.color}` }}
-        />
-      }
+      leading={<Crest id={country.id} color={country.color} size={58} className="-my-0.5" />}
       title={tScenario(country.nameKey)}
       description={t('nation.summary', {
         capital: tScenario(country.capitalKey),

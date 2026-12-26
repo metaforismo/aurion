@@ -157,6 +157,7 @@ export function UNProposeForm({
           {country ? (
             <div className="rounded-xl border border-accent/20 bg-white/[0.03] p-3">
               <TargetHeader
+                id={country.id}
                 name={w.nameOf(country.id)}
                 color={country.color}
                 aside={<StanceChip stance={stanceOf(w.relation(country.id))} />}

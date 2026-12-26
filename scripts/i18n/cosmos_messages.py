@@ -262,7 +262,7 @@ ENTRIES = [
     ("globe.country.gdp", "PIL", "GDP"),
     ("globe.country.army", "Esercito", "Army"),
     ("globe.country.attitude", "Attitudine", "Attitude"),
-    ("globe.country.space", "Progetti spaziali", "Space projects"),
+    ("globe.country.space", "Progetti", "Projects"),
     ("globe.country.actions.diplomacy", "Diplomazia", "Diplomacy"),
     ("globe.country.actions.spies", "Intelligence", "Intelligence"),
     ("globe.country.actions.military", "Militare", "Military"),

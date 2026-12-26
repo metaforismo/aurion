@@ -20,7 +20,7 @@ put("title", [
     ("creative", "Creativa", "Creative"),
     ("creativeHint", "Tutto sbloccato: costruisci e basta", "Everything unlocked: just build"),
     ("atlas", "Atlante", "Atlas"),
-    ("atlasHint", "Geopolitica sulla Terra vera, in cinque modalità", "Geopolitics on the real Earth, in five modes"),
+    ("atlasHint", "Nazioni rivali su un pianeta sempre nuovo, o sulla Terra vera", "Rival nations on an ever-new planet, or on the real Earth"),
     ("about.story", "La tua gente conserva l’ultima lampada. Ritrova le stazioni dell’Anello, scopri che cosa accadde quella notte e decidi come finisce.", "Your people keep the last lamp. Find the stations of the Ring, learn what happened that night and decide how it ends."),
     ("about.free", "Dai un nome a un pianeta e fallo crescere a modo tuo. Fino a tre nazioni lo abitano con te: alleate, clienti o nemiche.", "Name a planet and let it grow your way. Up to three nations share it with you: as allies, customers or enemies."),
     ("about.creative", "Tutte le scoperte sono già fatte. Disegna città, ferrovie e coste senza fretta.", "Every discovery is already made. Draw cities, railways and coasts at your own pace."),
