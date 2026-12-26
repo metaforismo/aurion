@@ -6,7 +6,10 @@
 //
 // DOM/WebGL only.
 import * as THREE from 'three/webgpu';
+import { float, fwidth, mix, mx_noise_float, positionLocal, smoothstep, vec3, vertexColor } from 'three/tsl';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import type { N } from '../world/shared';
+
 import { hash, lumpy, tint } from './geometry';
 
 export type TreeKind = 'broad' | 'small' | 'conifer' | 'poplar';
@@ -48,8 +51,8 @@ function paintLeaves(size: number): HTMLCanvasElement {
     const len = size * (0.028 + r() * 0.02);
     const rim = d / half;
     // Leaves on the rim catch the light; the ones inside sit in shade.
-    const light = 15 + rim * 15 + r() * 10;
-    const hue = 88 + r() * 30;
+    const light = 23 + rim * 17 + r() * 10;
+    const hue = 78 + r() * 28;
     g.save();
     g.translate(x, y);
     g.rotate(a + (r() - 0.5) * 1.6);
@@ -119,7 +122,21 @@ function canvasTexture(c: HTMLCanvasElement): THREE.CanvasTexture {
   return t;
 }
 
-export type TreeMaterials = { leaves: THREE.MeshStandardNodeMaterial; needles: THREE.MeshStandardNodeMaterial; bark: THREE.MeshStandardNodeMaterial };
+export type TreeMaterials = { leaves: THREE.MeshStandardNodeMaterial; needles: THREE.MeshStandardNodeMaterial; bark: THREE.MeshStandardNodeMaterial; mass: THREE.MeshStandardNodeMaterial };
+
+/** The inside of a crown: leaves by the thousand, light on top of shade. */
+export function leafMass(): THREE.MeshStandardNodeMaterial {
+  const m = new THREE.MeshStandardNodeMaterial({ roughness: 0.9 });
+  const p = positionLocal;
+  const coarse = mx_noise_float(p.mul(2.1)) as unknown as N;
+  const fine = mx_noise_float(p.mul(vec3(7.5, 9, 7.5))) as unknown as N;
+  // Up close every spray is told from the next; from afar they blend.
+  const near = smoothstep(0.16, 0.03, fwidth(p.y)) as unknown as N;
+  const leaves = smoothstep(-0.32, 0.38, fine).mul(0.85).add(0.5) as unknown as N;
+  const tuft = coarse.mul(0.34).add(1) as unknown as N;
+  m.colorNode = (vertexColor(0) as unknown as { rgb: N }).rgb.mul(tuft).mul(mix(float(0.95), leaves, near));
+  return m;
+}
 
 let shared: TreeMaterials | null = null;
 
@@ -139,6 +156,7 @@ export function treeMaterials(software: boolean): TreeMaterials {
     leaves: leafCard(canvasTexture(paintLeaves(software ? 256 : 512))),
     needles: leafCard(canvasTexture(paintNeedles(software ? 256 : 512, software ? 128 : 256))),
     bark: new THREE.MeshStandardNodeMaterial({ vertexColors: true, roughness: 0.95 }),
+    mass: leafMass(),
   };
   for (const m of Object.values(shared)) m.userData.shared = true;
   return shared;
@@ -248,7 +266,25 @@ export function treeGeometry(kind: TreeKind, seed = 1): TreeGeometry {
       const n = new THREE.Vector3(Math.cos(k * 1.57), 0, Math.sin(k * 1.57));
       card(out, new THREE.Vector3(0, height - 0.6, 0), n, up, 1.4, 2.4, o, 0.95, 0.3);
     }
-    const core = tint(lumpy(new THREE.ConeGeometry(1.3, height - 4, 8, 3), 0.12, seed).translate(0, (height - 4) / 2 + 2.4, 0), 0x16281a);
+    // Four skirts of green under the branches: from afar they are the tree.
+    const skirts: THREE.BufferGeometry[] = [];
+    for (let k = 0; k < 4; k += 1) {
+      const t = k / 4;
+      const r0 = (1 - t) * 2.7 + 0.35;
+      const h = height * 0.34;
+      const skirt = new THREE.CylinderGeometry(0.06, r0, h, 18, 3);
+      const q = skirt.getAttribute('position');
+      for (let i = 0; i < q.count; i += 1) {
+        // A ragged hem: every other point of it droops.
+        const reach = Math.hypot(q.getX(i), q.getZ(i)) / r0;
+        const turn = Math.round((Math.atan2(q.getZ(i), q.getX(i)) / (Math.PI * 2)) * 18);
+        const out = 1 + (turn % 2 === 0 ? 0.13 : -0.12) * reach;
+        q.setXYZ(i, q.getX(i) * out, q.getY(i) - (turn % 2 === 0 ? 0.55 : -0.25) * reach * reach, q.getZ(i) * out);
+      }
+      skirt.computeVertexNormals();
+      skirts.push(tint(skirt.rotateY(k).translate(0, 1.7 + t * (height - 3.2) + h / 2, 0), [0x2a4a2c, 0x315533, 0x3a613a, 0x456d42][k]!));
+    }
+    const core = mergeGeometries(skirts, false)!;
     return { trunk, crown: toGeometry(out), core, foliage: 'needles' };
   }
 
@@ -275,12 +311,28 @@ export function treeGeometry(kind: TreeKind, seed = 1): TreeGeometry {
     card(out, centre, n, up, size, size, o, Math.min(1.05, shade), 0.6);
   }
   const trunk = trunkOf(trunkH + ry * 0.6, 0.3 * scale + (poplar ? 0 : 0.05), poplar ? 2 : 4, seed, rx * 0.8);
-  const core = tint(
-    lumpy(new THREE.IcosahedronGeometry(1, 1), 0.25, seed)
-      .scale(rx * 0.5, ry * 0.5, rx * 0.5)
-      .translate(0, cy, 0),
-    0x1c2e16,
-  );
+  // Soft masses that fill the crown; the leaf cards ruffle their surface.
+  const masses: THREE.BufferGeometry[] = [];
+  const lumps = small ? 4 : poplar ? 5 : 7;
+  for (let k = 0; k < lumps; k += 1) {
+    const a = k * 2.4 + seed;
+    const lift = poplar ? (k / (lumps - 1)) * 1.5 - 0.75 : k === 0 ? 0.25 : ((k % 3) - 1) * 0.34;
+    const off = poplar ? 0.12 : k === 0 ? 0 : 0.46;
+    const g = new THREE.IcosahedronGeometry(1, 2);
+    const p = g.getAttribute('position');
+    const n = g.getAttribute('normal');
+    const v = new THREE.Vector3();
+    const size = poplar ? 0.84 - Math.abs(lift) * 0.45 : k === 0 ? 0.68 : 0.47 + hash(seed, k) * 0.14;
+    for (let i = 0; i < p.count; i += 1) {
+      v.fromBufferAttribute(p, i);
+      const s = size * (0.88 + 0.2 * hash(Math.round(v.x * 40) + seed * 3, Math.round(v.y * 60 + v.z * 40) + k));
+      p.setXYZ(i, (v.x * s + Math.cos(a) * off) * rx, v.y * s * (poplar ? ry * 0.42 : ry) + lift * ry, (v.z * s + Math.sin(a) * off) * rx);
+      v.normalize();
+      n.setXYZ(i, v.x, v.y, v.z);
+    }
+    masses.push(tint(g.translate(0, cy, 0), lift > 0.2 ? 0x55813a : lift < -0.2 ? 0x39602b : 0x487233));
+  }
+  const core = mergeGeometries(masses, false)!;
   return { trunk, crown: toGeometry(out), core, foliage: 'leaves' };
 }
 

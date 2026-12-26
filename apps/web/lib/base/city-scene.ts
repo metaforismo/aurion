@@ -12,8 +12,10 @@ import * as THREE from 'three/webgpu';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 import { FACADES, makeFacade, SurfaceCache, type Facade } from './assets';
+import { raise, type Site } from './capital';
 import { BLOCK, PITCH, ROAD, SIDEWALK, lotAt, rand, type CityLayout, type Lot } from './city';
 import { Batch, hash, tint } from './geometry';
+import { Masonry, lookOf, masonryMaterial } from './masonry';
 import { treeGeometry, treeMaterials, type TreeKind } from './trees';
 import { buildWorksLayer, type WorksLayer } from './works-scene';
 import { buildTraffic } from './traffic';
@@ -136,28 +138,28 @@ export function solarTexture(): THREE.CanvasTexture {
 
 
 /** Textured materials that outlive one city: a rebuild reuses them all. */
-export type CityAssets = { surfaces: SurfaceCache; facades: Map<string, Facade> };
+export type CityAssets = { surfaces: SurfaceCache; facades: Map<string, Facade>; town: THREE.Material | null };
 
 export async function buildCityScene(layout: CityLayout, opts: { software: boolean; seed: number; assets: CityAssets }): Promise<CityScene> {
   const group = new THREE.Group();
   const { surfaces, facades } = opts.assets;
+  const look = lookOf(layout.seed);
+  opts.assets.town ??= masonryMaterial(look);
   const solids: CityScene['solids'] = [];
 
-  // Facades used by this city.
-  const styles = new Set<string>(['storefront', 'house_plaster', 'warehouse', ...layout.lots.map((l) => l.style).filter((s) => FACADES[s])]);
+  // Photographed facades, for the farms and the national works.
+  const styles = new Set<string>(['house_plaster', 'warehouse']);
   await Promise.all(
     [...styles].map(async (s, k) => {
       if (!facades.has(s)) facades.set(s, await makeFacade(FACADES[s]!, opts.seed + k * 17, opts.software ? 512 : 1024));
     }),
   );
-  const [asphalt, pavement, plaza, grass, roofGravel, roofBitumen, roofPale, roofTiles, concrete, sandstone, gravelYard] = await Promise.all([
+  const [asphalt, pavement, plaza, grass, roofGravel, roofTiles, concrete, sandstone, gravelYard] = await Promise.all([
     surfaces.get('asphalt_02', { normalScale: 0.6 }),
     surfaces.get('concrete_pavement'),
     surfaces.get('herringbone_pavement'),
-    surfaces.get('lawn'),
+    surfaces.get('lawn', { color: 0xbcc49a }),
     surfaces.get('tarred_gravel', { color: 0x9a9894 }),
-    surfaces.get('tarred_gravel', { color: 0x5f6166 }),
-    surfaces.get('rough_concrete', { color: 0xb9bab6 }),
     surfaces.get('clay_roof_tiles_02'),
     surfaces.get('rough_concrete', { color: 0xc8c4bc }),
     surfaces.get('white_sandstone_blocks_02'),
@@ -259,9 +261,7 @@ export async function buildCityScene(layout: CityLayout, opts: { software: boole
   const roofs = batch(roofGravel);
   const parapets = batch(concrete);
   const flatRoof = (x: number, z: number, w: number, d: number, y: number) => {
-    // Gravel, bitumen or pale membrane: no two roofs in a row alike.
-    const kind = hash(x * 3.7, z * 1.9);
-    (kind < 0.4 ? roofs : kind < 0.72 ? batch(roofBitumen) : batch(roofPale)).flat(x, z, w, d, y, SURFACE_TILE);
+    roofs.flat(x, z, w, d, y, SURFACE_TILE);
     // Parapet: a low wall round the edge, open in the middle so the roof shows.
     const t = 0.35;
     for (const side of [-1, 1]) {
@@ -269,224 +269,27 @@ export async function buildCityScene(layout: CityLayout, opts: { software: boole
       parapets.box(x + side * (w / 2 + 0.25 - t / 2), z, t, d + 0.5 - 2 * t, y, y + 1, SURFACE_TILE);
     }
   };
-  const hvac: THREE.Matrix4[] = [];
-  const tanks: THREE.Matrix4[] = [];
-  const spires: THREE.Matrix4[] = [];
   const m4 = (x: number, y: number, z: number, sx = 1, sy = 1, sz = 1, ry = 0) =>
     new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), ry), new THREE.Vector3(sx, sy, sz));
-  const roofProps = (lot: Lot, x: number, z: number, w: number, d: number, y: number, many: boolean) => {
-    const n = many ? 3 + Math.floor(lot.rand * 4) : 1 + Math.floor(lot.rand * 2);
-    for (let k = 0; k < n; k += 1) {
-      const px = x + (hash(lot.x + k, lot.z) - 0.5) * (w - 6);
-      const pz = z + (hash(lot.z + k, lot.x) - 0.5) * (d - 6);
-      hvac.push(m4(px, y, pz, 1, 1, 1, Math.round(hash(k, lot.x)) * (Math.PI / 2)));
-    }
-    if (lot.rand > 0.55) tanks.push(m4(x - w / 4, y, z + d / 4));
-  };
 
   const ground = slabH + 0.01;
+  /** Trees on terraces, asked for by the buildings themselves. */
+  const terraces: THREE.Matrix4[] = [];
+  const masonry = new Masonry();
+  const site: Site = {
+    m: masonry,
+    look,
+    ground,
+    plant: (x, y, z, size) => terraces.push(m4(x, y, z, size, size, size, hash(x, z) * 6.28)),
+  };
   for (const lot of layout.lots) {
-    const f = facades.get(lot.style);
-    const store = facades.get('storefront')!;
-    switch (lot.kind) {
-      case 'tower': {
-        // Podium with shops, a shaft, one or two setbacks, a mechanical crown.
-        const fac = f!;
-        const podiumH = 5 + fac.tileH / 2;
-        const round = lot.rand < 0.14;
-        batch(store.material).walls(lot.x, lot.z, lot.w + 4, lot.d + 4, ground, ground + 5, store.tileW, store.tileH);
-        batch(fac.material).walls(lot.x, lot.z, lot.w + 4, lot.d + 4, ground + 5, ground + podiumH, fac.tileW, fac.tileH, ground + 5);
-        flatRoof(lot.x, lot.z, lot.w + 4, lot.d + 4, ground + podiumH);
-        let w = lot.w;
-        let d = lot.d;
-        let y = ground + podiumH;
-        const tiers = lot.h > 120 ? 3 : lot.h > 70 ? 2 : 1;
-        const tierH = (lot.h - podiumH) / tiers;
-        for (let t = 0; t < tiers; t += 1) {
-          const top = y + tierH * (t === 0 ? 1.25 : t === 1 ? 0.95 : 0.8);
-          if (round) batch(fac.material).cylinder(lot.x, lot.z, Math.min(w, d) / 2, y, top, fac.tileW, fac.tileH, 28, ground + 5);
-          else batch(fac.material).walls(lot.x, lot.z, w, d, y, top, fac.tileW, fac.tileH, ground + 5);
-          if (round) {
-            roofs.disc(lot.x, lot.z, Math.min(w, d) / 2, top, SURFACE_TILE, 28);
-          } else {
-            flatRoof(lot.x, lot.z, w, d, top);
-          }
-          y = top;
-          w *= 0.78;
-          d *= 0.78;
-        }
-        // Crown: plant room and, on the tallest, a spire.
-        if (!round) {
-          parapets.box(lot.x, lot.z, w * 0.7, d * 0.7, y, y + 5, SURFACE_TILE);
-          roofProps(lot, lot.x, lot.z, w, d, y, true);
-        }
-        if (lot.h > 110 && lot.rand > 0.4) spires.push(m4(lot.x, y + 5, lot.z, 1, 0.6 + lot.rand, 1));
-        solids.push({ x: lot.x, z: lot.z, r: Math.max(lot.w, lot.d) / 2 + 2, h: y + 6 });
-        break;
-      }
-      case 'office':
-      case 'apartment':
-      case 'lab':
-      case 'barracks':
-      case 'datacenter': {
-        const fac = f!;
-        const shops = lot.kind === 'office' || (lot.kind === 'apartment' && lot.rand < 0.55);
-        let y0 = ground;
-        if (shops) {
-          batch(store.material).walls(lot.x, lot.z, lot.w, lot.d, ground, ground + 5, store.tileW, store.tileH);
-          y0 = ground + 5;
-        }
-        const top = ground + lot.h;
-        batch(fac.material).walls(lot.x, lot.z, lot.w, lot.d, y0, top, fac.tileW, fac.tileH, y0);
-        flatRoof(lot.x, lot.z, lot.w, lot.d, top);
-        if (lot.kind === 'apartment') {
-          // Balconies on the street side, floor by floor.
-          for (let y = y0 + FACADES[lot.style]!.floorH; y < top - 1; y += FACADES[lot.style]!.floorH) {
-            for (let k = -1; k <= 1; k += 2) {
-              parapets.box(lot.x + k * lot.w * 0.22, lot.z + lot.d / 2 + 0.7, lot.w * 0.28, 1.4, y - 0.12, y + 0.05, SURFACE_TILE);
-              batch(glassDome).walls(lot.x + k * lot.w * 0.22, lot.z + lot.d / 2 + 1.38, lot.w * 0.28, 0.04, y + 0.05, y + 1.05, 4, 4);
-            }
-          }
-          parapets.box(lot.x - lot.w / 4, lot.z, 4, 4, top + 1, top + 3.5, SURFACE_TILE);
-        }
-        if (lot.kind === 'lab') {
-          batch(whitePanel).add(new THREE.SphereGeometry(3.2, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2).translate(lot.x + lot.w / 4, top + 1, lot.z));
-        }
-        if (lot.kind === 'barracks') {
-          batch(metal).add(new THREE.CylinderGeometry(0.08, 0.1, 12, 6).translate(lot.x + lot.w / 2 + 4, ground + 6, lot.z));
-          batch(redSteel).add(new THREE.BoxGeometry(2.4, 1.4, 0.04).translate(lot.x + lot.w / 2 + 5.3, ground + 11, lot.z));
-        }
-        roofProps(lot, lot.x, lot.z, lot.w, lot.d, top + 0.01, lot.kind === 'office' || lot.kind === 'datacenter');
-        if (lot.kind === 'datacenter') {
-          for (let k = 0; k < 8; k += 1) hvac.push(m4(lot.x - lot.w / 2 + 6 + k * ((lot.w - 12) / 7), top + 0.01, lot.z, 1.4, 1.2, 1.4));
-        }
-        solids.push({ x: lot.x, z: lot.z, r: Math.max(lot.w, lot.d) / 2 + 1, h: top + 3 });
-        break;
-      }
-      case 'house': {
-        const fac = f!;
-        const top = ground + lot.h;
-        batch(fac.material).walls(lot.x, lot.z, lot.w, lot.d, ground, top, fac.tileW, fac.tileH, ground);
-        // Pitched roof along the longer side, tiles running down the slope.
-        const along = lot.w >= lot.d;
-        const span = (along ? lot.d : lot.w) / 2 + 0.5;
-        const len = (along ? lot.w : lot.d) / 2 + 0.5;
-        const rise = span * 0.62;
-        const ridge = top + rise;
-        const slope = Math.hypot(span, rise);
-        const V = (a: number, y: number, b: number) => (along ? new THREE.Vector3(lot.x + a, y, lot.z + b) : new THREE.Vector3(lot.x + b, y, lot.z + a));
-        const rb = batch(roofTiles);
-        const sL = (2 * len) / SURFACE_TILE;
-        const sS = slope / SURFACE_TILE;
-        // Each slope wound so its normal faces outwards whatever the orientation.
-        const face = (a: THREE.Vector3, b: THREE.Vector3, c: THREE.Vector3, d: THREE.Vector3) => {
-          const n = new THREE.Vector3().subVectors(b, a).cross(new THREE.Vector3().subVectors(c, a));
-          if (n.y >= 0) rb.quad(a, b, c, d, [0, 0], [sL, 0], [sL, sS], [0, sS]);
-          else rb.quad(a, d, c, b, [0, 0], [0, sS], [sL, sS], [sL, 0]);
-        };
-        face(V(-len, top - 0.2, span), V(len, top - 0.2, span), V(len, ridge, 0), V(-len, ridge, 0));
-        face(V(len, top - 0.2, -span), V(-len, top - 0.2, -span), V(-len, ridge, 0), V(len, ridge, 0));
-        // Gable ends in the wall material.
-        const wb = batch(fac.material);
-        for (const e of [-1, 1]) {
-          const a = V(e * (len - 0.5), top, span - 0.5);
-          const b = V(e * (len - 0.5), top, -(span - 0.5));
-          const c = V(e * (len - 0.5), ridge - 0.3, 0);
-          const n = new THREE.Vector3().subVectors(b, a).cross(new THREE.Vector3().subVectors(c, a));
-          const outward = along ? e : e;
-          const ok = (along ? n.x : n.z) * outward > 0;
-          if (ok) wb.tri(a, b, c, [0, 0.9], [span / fac.tileW, 0.9], [span / 2 / fac.tileW, 1]);
-          else wb.tri(a, c, b, [0, 0.9], [span / 2 / fac.tileW, 1], [span / fac.tileW, 0.9]);
-        }
-        if (lot.rand > 0.5) batch(concrete).box(lot.x - lot.w / 4, lot.z + lot.d / 4, 0.8, 0.8, top, ridge + 0.8, SURFACE_TILE);
-        solids.push({ x: lot.x, z: lot.z, r: Math.max(lot.w, lot.d) / 2, h: ridge + 1 });
-        break;
-      }
-      case 'factory':
-      case 'warehouse': {
-        const fac = f!;
-        const top = ground + lot.h;
-        batch(fac.material).walls(lot.x, lot.z, lot.w, lot.d, ground, top, fac.tileW, fac.tileH, ground);
-        if (lot.kind === 'factory') {
-          // Saw-tooth roof with north lights.
-          const n = Math.max(3, Math.round(lot.w / 9));
-          const tw = lot.w / n;
-          for (let k = 0; k < n; k += 1) {
-            const x0 = lot.x - lot.w / 2 + k * tw;
-            const a = new THREE.Vector3(x0, top, lot.z + lot.d / 2);
-            const b = new THREE.Vector3(x0 + tw, top, lot.z + lot.d / 2);
-            const c = new THREE.Vector3(x0 + tw, top + 3.2, lot.z + lot.d / 2);
-            const a2 = new THREE.Vector3(x0, top, lot.z - lot.d / 2);
-            const b2 = new THREE.Vector3(x0 + tw, top, lot.z - lot.d / 2);
-            const c2 = new THREE.Vector3(x0 + tw, top + 3.2, lot.z - lot.d / 2);
-            batch(metal).quad(a, a2, c2, c, [0, 0], [lot.d / 3, 0], [lot.d / 3, 1], [0, 1]);
-            batch(glassDome).quad(b, c, c2, b2, [0, 0], [1, 0], [1, 1], [0, 1]);
-            batch(concrete).tri(a, b, c, [0, 0], [1, 0], [1, 1]);
-            batch(concrete).tri(a2, c2, b2, [0, 0], [1, 1], [1, 0]);
-          }
-          // Chimneys and tanks.
-          batch(concrete).cylinder(lot.x - lot.w / 2 + 6, lot.z - lot.d / 2 - 5, 1.6, ground, ground + 28, SURFACE_TILE, SURFACE_TILE, 14);
-          batch(whitePanel).add(new THREE.CylinderGeometry(4, 4, 12, 18).translate(lot.x + lot.w / 2 - 6, ground + 6, lot.z - lot.d / 2 - 6));
-          batch(whitePanel).add(new THREE.SphereGeometry(4, 18, 8, 0, Math.PI * 2, 0, Math.PI / 2).translate(lot.x + lot.w / 2 - 6, ground + 12, lot.z - lot.d / 2 - 6));
-        } else {
-          batch(metal).add(new THREE.BoxGeometry(lot.w + 1, 0.4, lot.d + 1).translate(lot.x, top + 0.2, lot.z));
-          // Loading docks.
-          for (let k = 0; k < 4; k += 1) batch(darkMetal).add(new THREE.BoxGeometry(3.4, 4, 0.2).translate(lot.x - lot.w / 3 + k * (lot.w / 5), ground + 2, lot.z + lot.d / 2 + 0.1));
-        }
-        solids.push({ x: lot.x, z: lot.z, r: Math.max(lot.w, lot.d) / 2, h: top + 4 });
-        break;
-      }
-      case 'arcology': {
-        const fac = f!;
-        let w = lot.w;
-        let y = ground;
-        const tiers = 5;
-        for (let t = 0; t < tiers; t += 1) {
-          const h = lot.h / tiers;
-          batch(fac.material).walls(lot.x, lot.z, w, w, y, y + h, fac.tileW, fac.tileH, ground);
-          const nw = w * 0.8;
-          // Terrace gardens round each setback.
-          batch(grass).flat(lot.x, lot.z, w, w, y + h + 0.05, 3.2);
-          y += h;
-          w = nw;
-        }
-        batch(glassDome).add(new THREE.SphereGeometry(w / 2, 28, 14, 0, Math.PI * 2, 0, Math.PI / 2).translate(lot.x, y, lot.z));
-        solids.push({ x: lot.x, z: lot.z, r: lot.w / 2 + 2, h: y + w / 2 });
-        break;
-      }
-      case 'capitol': {
-        const fac = f!;
-        const top = ground + lot.h;
-        // Steps, the hall, two wings, a colonnaded portico, drum and dome.
-        for (let s = 0; s < 4; s += 1) batch(sandstone).box(lot.x, lot.z + lot.d / 2 + 4 - s * 0.9, lot.w * 0.5 - s, 4 - s * 0.6, ground, ground + 0.35 * (s + 1), SURFACE_TILE);
-        batch(fac.material).walls(lot.x, lot.z, lot.w * 0.6, lot.d, ground, top, fac.tileW, fac.tileH, ground);
-        batch(sandstone).flat(lot.x, lot.z, lot.w * 0.6, lot.d, top, SURFACE_TILE);
-        for (const sx of [-1, 1]) {
-          batch(fac.material).walls(lot.x + sx * lot.w * 0.38, lot.z, lot.w * 0.24, lot.d * 0.8, ground, top - 3, fac.tileW, fac.tileH, ground);
-          batch(sandstone).flat(lot.x + sx * lot.w * 0.38, lot.z, lot.w * 0.24, lot.d * 0.8, top - 3, SURFACE_TILE);
-        }
-        for (let k = -3; k <= 3; k += 1) batch(sandstone).cylinder(lot.x + k * 2.6, lot.z + lot.d / 2 + 2.2, 0.55, ground + 1.4, top - 1.4, SURFACE_TILE, SURFACE_TILE, 12);
-        batch(sandstone).box(lot.x, lot.z + lot.d / 2 + 2.2, 19, 2.4, top - 1.4, top, SURFACE_TILE);
-        // Pediment.
-        const pa = new THREE.Vector3(lot.x - 9.5, top, lot.z + lot.d / 2 + 3.4);
-        const pb = new THREE.Vector3(lot.x + 9.5, top, lot.z + lot.d / 2 + 3.4);
-        const pc = new THREE.Vector3(lot.x, top + 4, lot.z + lot.d / 2 + 3.4);
-        batch(sandstone).tri(pa, pb, pc, [0, 0], [8, 0], [4, 1.6]);
-        batch(fac.material).cylinder(lot.x, lot.z, 7.5, top, top + 7, fac.tileW, fac.tileH, 28, ground);
-        batch(copper).add(new THREE.SphereGeometry(7.6, 32, 14, 0, Math.PI * 2, 0, Math.PI / 2).translate(lot.x, top + 7, lot.z));
-        batch(sandstone).cylinder(lot.x, lot.z, 1.4, top + 14, top + 17.5, SURFACE_TILE, SURFACE_TILE, 12);
-        batch(copper).add(new THREE.ConeGeometry(1.6, 2.4, 12).translate(lot.x, top + 18.7, lot.z));
-        for (const sx of [-1, 1]) {
-          batch(metal).add(new THREE.CylinderGeometry(0.08, 0.1, 14, 6).translate(lot.x + sx * 16, ground + 7, lot.z + lot.d / 2 + 10));
-          batch(redSteel).add(new THREE.BoxGeometry(3, 1.8, 0.04).translate(lot.x + sx * 16 + 1.5, ground + 13, lot.z + lot.d / 2 + 10));
-        }
-        solids.push({ x: lot.x, z: lot.z, r: lot.w / 2, h: top + 20 });
-        break;
-      }
-      case 'site':
-        break;
-    }
+    const h = raise(site, lot);
+    if (h > 0) solids.push({ x: lot.x, z: lot.z, r: Math.max(lot.w, lot.d) / 2 + 2, h });
   }
+  const town = new THREE.Mesh(masonry.build(), opts.assets.town);
+  town.castShadow = true;
+  town.receiveShadow = true;
+  group.add(town);
 
   // ---- Specials -----------------------------------------------------------
   const cranes: THREE.Object3D[] = [];
@@ -660,6 +463,7 @@ export async function buildCityScene(layout: CityLayout, opts: { software: boole
   const country = buildCountryside(layout, group, {
     software: opts.software,
     batch,
+    water,
     house: facades.get('house_plaster')!,
     barn: facades.get('warehouse')!,
     roof: roofTiles,
@@ -717,26 +521,6 @@ export async function buildCityScene(layout: CityLayout, opts: { software: boole
     group.add(mesh);
     return mesh;
   };
-  const hvacGeo = mergeGeometries(
-    [
-      tint(new THREE.BoxGeometry(3.2, 1.6, 2).translate(0, 0.8, 0), 0xb9bdc2),
-      tint(new THREE.CylinderGeometry(0.7, 0.7, 0.1, 16).translate(-0.7, 1.65, 0), 0x2a2d31),
-      tint(new THREE.CylinderGeometry(0.7, 0.7, 0.1, 16).translate(0.8, 1.65, 0), 0x2a2d31),
-    ],
-    false,
-  )!;
-  instanced(hvacGeo, new THREE.MeshStandardNodeMaterial({ vertexColors: true, roughness: 0.5, metalness: 0.5 }), hvac);
-  const tankGeo = mergeGeometries(
-    [tint(new THREE.CylinderGeometry(1.8, 1.8, 3.4, 16).translate(0, 4.4, 0), 0x8b6a4c), ...[[1, 1], [1, -1], [-1, 1], [-1, -1]].map(([a, b]) => tint(new THREE.BoxGeometry(0.15, 2.7, 0.15).translate(a! * 1.2, 1.35, b! * 1.2), 0x3a3d40)), tint(new THREE.ConeGeometry(1.9, 0.9, 16).translate(0, 6.55, 0), 0x6a5038)],
-    false,
-  )!;
-  instanced(tankGeo, new THREE.MeshStandardNodeMaterial({ vertexColors: true, roughness: 0.8 }), tanks);
-  instanced(
-    tint(new THREE.CylinderGeometry(0.15, 0.5, 18, 6).translate(0, 9, 0), 0xc8ccd0),
-    new THREE.MeshStandardNodeMaterial({ vertexColors: true, roughness: 0.4, metalness: 0.8 }),
-    spires,
-  );
-
   // Trees: along the sidewalks, in parks, in gardens and on terraces.
   const broad: THREE.Matrix4[] = [];
   const poplars: THREE.Matrix4[] = [];
@@ -772,22 +556,12 @@ export async function buildCityScene(layout: CityLayout, opts: { software: boole
     }
   }
   for (const lot of layout.lots) {
-    if (lot.kind === 'house') {
-      const back = lot.z > 0 ? -1 : 1;
-      small.push(m4(lot.x + (lot.rand - 0.5) * 6, slabH, lot.z + back * (lot.d / 2 + 4), 0.9, 0.9, 0.9, lot.rand * 6.28));
-    }
-    if (lot.kind === 'arcology') {
-      for (let k = 0; k < 16; k += 1) {
-        const tier = 1 + (k % 4);
-        const wt = lot.w * 0.8 ** (tier - 1);
-        const a = (k / 16) * Math.PI * 2;
-        small.push(m4(lot.x + Math.cos(a) * wt * 0.45, slabH + (lot.h / 5) * tier, lot.z + Math.sin(a) * wt * 0.45, 0.7, 0.7, 0.7, a));
-      }
-    }
+    if (lot.kind !== 'house') continue;
+    const back = lot.z > 0 ? -1 : 1;
+    small.push(m4(lot.x + (lot.rand - 0.5) * 6, slabH, lot.z + back * (lot.d / 2 + 4), 0.9, 0.9, 0.9, lot.rand * 6.28));
   }
   for (const [x, y, z] of works.trees) broad.push(m4(x, y, z, 0.9 + hash(x, z) * 0.3, 0.9 + hash(z, x) * 0.3, 0.9 + hash(x, z) * 0.3, hash(x, z) * 6.28));
   const foliage = treeMaterials(opts.software);
-  const coreMat = new THREE.MeshStandardNodeMaterial({ vertexColors: true, roughness: 0.95 });
   const plant = (kind: TreeKind, list: THREE.Matrix4[], variants: number) => {
     // A few shapes of each kind, so neighbours are never twins.
     for (let v = 0; v < variants; v += 1) {
@@ -796,7 +570,7 @@ export async function buildCityScene(layout: CityLayout, opts: { software: boole
       const g = treeGeometry(kind, v + 1);
       instanced(g.trunk, foliage.bark, some);
       instanced(g.crown, g.foliage === 'needles' ? foliage.needles : foliage.leaves, some);
-      if (g.core) instanced(g.core, coreMat, some);
+      if (g.core) instanced(g.core, foliage.mass, some);
     }
   };
   // Country trees are drawn apart from the town's, so each can be culled.
@@ -806,6 +580,7 @@ export async function buildCityScene(layout: CityLayout, opts: { software: boole
   plant('poplar', poplars, 2);
   plant('small', small, 2);
   plant('conifer', conifer, 2);
+  plant('small', terraces, 1);
   const lamp = lampGeometry();
   instanced(lamp.pole, new THREE.MeshStandardNodeMaterial({ vertexColors: true, roughness: 0.45, metalness: 0.6 }), lamps);
   instanced(lamp.head, bulbMaterial(), lamps, false);

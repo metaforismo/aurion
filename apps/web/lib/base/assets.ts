@@ -303,35 +303,16 @@ export async function makeFacade(spec: FacadeSpec, seed: number, size = 1024): P
 // Sky
 // ---------------------------------------------------------------------------
 
-export type Sky = { background: THREE.Texture; environment: THREE.Texture; sun: THREE.Vector3; haze: THREE.Color };
+export type Sky = { environment: THREE.Texture; sun: THREE.Vector3 };
 
-/** The band of haze the sky meets the land in. */
-const HAZE = '#aebbd0';
-
+/** The light of a clear morning, photographed; the sky itself is painted (`earth-sky`). */
 export async function loadEarthSky(): Promise<Sky> {
-  const [img, env, info] = await Promise.all([
-    loadImage(`${BASE}/sky/earth.jpg`),
+  const [env, info] = await Promise.all([
     new RGBELoader().loadAsync(`${BASE}/sky/earth.hdr`),
     fetch(`${BASE}/sky/earth.json`).then((r) => r.json() as Promise<{ sun: [number, number, number] }>),
   ]);
-  // The photograph has nothing below its horizon but smears; seen from high
-  // up, past the last hills, that is what would show. Haze goes there.
-  const c = document.createElement('canvas');
-  c.width = img.naturalWidth;
-  c.height = img.naturalHeight;
-  const g = c.getContext('2d')!;
-  g.drawImage(img, 0, 0);
-  const haze = g.createLinearGradient(0, c.height * 0.43, 0, c.height * 0.5);
-  haze.addColorStop(0, `${HAZE}00`);
-  haze.addColorStop(1, HAZE);
-  g.fillStyle = haze;
-  g.fillRect(0, c.height * 0.43, c.width, c.height * 0.57);
-  const background = new THREE.CanvasTexture(c);
-  background.mapping = THREE.EquirectangularReflectionMapping;
-  background.colorSpace = THREE.SRGBColorSpace;
-  background.needsUpdate = true;
   env.mapping = THREE.EquirectangularReflectionMapping;
-  return { background, environment: env, haze: new THREE.Color(HAZE), sun: new THREE.Vector3(...info.sun).normalize() };
+  return { environment: env, sun: new THREE.Vector3(...info.sun).normalize() };
 }
 
 /** Tiling material from a surface name, cached per renderer. */

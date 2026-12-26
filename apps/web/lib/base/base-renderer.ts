@@ -23,6 +23,7 @@ import { releaseTreeMaterials, treeGeometry, treeMaterials } from './trees';
 import { buildColonyScene, buildingKey, colonyKit, type ColonyKit, type ColonyScene } from './colony-scene';
 import { COLONY_SUN, LAND, ambience, heavens, landHeight, scatterCraters } from './off-world';
 import { buildCityScene, type CityAssets, type CityScene } from './city-scene';
+import { HAZE, earthSky, type EarthSky } from './earth-sky';
 import { night } from './night';
 import { lumpy } from './geometry';
 
@@ -44,14 +45,12 @@ const PALETTE = {
 } as const;
 
 const SUN = new THREE.Vector3(-0.62, 0.5, 0.42).normalize();
-/** The photographed sky is a little dim for a sunny noon. */
-const SKY_GAIN = 1.45;
 
 /** Ground of each world: size, flat centre, relief and its photographed surface. */
 const WORLD = {
   moon: { size: LAND.half * 2, flat: LAND.flat, relief: 46, surface: 'moon_dusted_03', tile: 7, light: 0xffffff, dark: 0x9fa0a8 },
   mars: { size: LAND.half * 2, flat: LAND.flat, relief: 46, surface: 'terrain_red_01', tile: 9, light: 0xffe6cc, dark: 0xa3745c },
-  earth: { size: 6000, flat: 1750, relief: 130, surface: 'lawn', tile: 3.2, light: 0xffffff, dark: 0x8d9a6e },
+  earth: { size: 6000, flat: 1750, relief: 130, surface: 'lawn', tile: 3.2, light: 0xdcd3a4, dark: 0x79885c },
 } as const;
 
 // ---------------------------------------------------------------------------
@@ -126,6 +125,8 @@ export class BaseRenderer {
   /** The colony, on the Moon or Mars. */
   private colony: ColonyScene | null = null;
   private sky: THREE.Group | null = null;
+  /** The sky over the capital. */
+  private air: EarthSky | null = null;
   private readonly surfaces = new SurfaceCache();
   private readonly sun: THREE.DirectionalLight;
   private readonly initialModel: BaseModel;
@@ -154,8 +155,8 @@ export class BaseRenderer {
     this.renderer.onDeviceLost = (info) => {
       if (!this.disposed) this.onDeviceLost?.(String(info?.message ?? 'device lost'));
     };
-    this.renderer.toneMapping = this.body === 'earth' ? THREE.ACESFilmicToneMapping : THREE.NeutralToneMapping;
-    this.renderer.toneMappingExposure = this.body === 'moon' ? 1.05 : 1.1;
+    this.renderer.toneMapping = THREE.NeutralToneMapping;
+    this.renderer.toneMappingExposure = this.body === 'moon' ? 1.05 : this.body === 'mars' ? 1.1 : 0.84;
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
 
     const palette = PALETTE[this.body];
@@ -247,7 +248,7 @@ export class BaseRenderer {
   private shadowReach = 0;
   private shadowAge = 0;
   /** Textures and materials the capital keeps between rebuilds. */
-  private readonly cityAssets: CityAssets = { surfaces: this.surfaces, facades: new Map() };
+  private readonly cityAssets: CityAssets = { surfaces: this.surfaces, facades: new Map(), town: null };
 
   // Night: 0 at midday, 1 after dark; `nightGoal` is where it is heading.
   private nightNow = 0;
@@ -285,7 +286,10 @@ export class BaseRenderer {
       this.sun.color.set(0x9db6ff);
       this.sun.intensity = 0.5 * dark;
     }
-    this.scene.backgroundIntensity = THREE.MathUtils.lerp(SKY_GAIN, 0.05, night.value);
+    if (this.air) {
+      this.air.sun.value.copy(dark === 0 ? this.sunDir : this.daySun);
+      this.air.gold.value = Math.max(0, warm);
+    }
     const ambient = THREE.MathUtils.lerp(1, 0.07, night.value);
     if (ambient !== this.scene.environmentIntensity) {
       this.scene.environmentIntensity = ambient;
@@ -300,7 +304,7 @@ export class BaseRenderer {
       });
     }
     if (this.fill) {
-      this.fill.intensity = THREE.MathUtils.lerp(0.35, 0.5, night.value);
+      this.fill.intensity = THREE.MathUtils.lerp(0.12, 0.5, night.value);
       this.fill.color.set(0xcfe6ff).lerp(new THREE.Color(0x34509a), night.value);
       this.fill.groundColor.set(0x5a6a48).lerp(new THREE.Color(0x141a24), night.value);
     }
@@ -386,10 +390,11 @@ export class BaseRenderer {
   private async buildWorld(): Promise<void> {
     if (this.body === 'earth') {
       const sky = await loadEarthSky();
-      this.scene.background = sky.background;
       this.scene.environment = sky.environment;
-      this.haze.copy(sky.haze).multiplyScalar(SKY_GAIN);
-      this.scene.backgroundIntensity = SKY_GAIN;
+      this.haze.copy(HAZE);
+      this.air = earthSky(this.software && !this.fine);
+      this.air.sun.value.copy(sky.sun);
+      this.scene.add(this.air.dome);
       (this.scene.fog as THREE.Fog).color.copy(this.haze);
       this.daySun.copy(sky.sun);
       this.setSun(sky.sun);
@@ -581,7 +586,6 @@ export class BaseRenderer {
     if (this.body === 'earth') {
       // Woods on the hills around the city: mixed conifers and broadleaves.
       const foliage = treeMaterials(this.software);
-      const coreMat = new THREE.MeshStandardNodeMaterial({ vertexColors: true, roughness: 0.95 });
       const kinds = [treeGeometry('conifer', 3), treeGeometry('conifer', 4), treeGeometry('broad', 5), treeGeometry('broad', 6)];
       const n = this.software ? 1200 : 4800;
       const per = Math.ceil(n / kinds.length);
@@ -589,7 +593,7 @@ export class BaseRenderer {
         const parts = [
           new THREE.InstancedMesh(g.trunk, foliage.bark, per),
           new THREE.InstancedMesh(g.crown, g.foliage === 'needles' ? foliage.needles : foliage.leaves, per),
-          ...(g.core ? [new THREE.InstancedMesh(g.core, coreMat, per)] : []),
+          ...(g.core ? [new THREE.InstancedMesh(g.core, foliage.mass, per)] : []),
         ];
         return [parts];
       });
@@ -680,7 +684,7 @@ export class BaseRenderer {
   private async applyModel(model: BaseModel): Promise<void> {
     const version = (this.version += 1);
     if (model.city) {
-      const city = await buildCityScene(model.city, { software: this.software, seed: 7, assets: this.cityAssets });
+      const city = await buildCityScene(model.city, { software: this.software && !this.fine, seed: 7, assets: this.cityAssets });
       if (version !== this.version || this.disposed) return;
       this.clearBase();
       this.city = city;
@@ -739,6 +743,10 @@ export class BaseRenderer {
     this.city?.update(step, this.clock, this.camera.position.distanceTo(this.controls.target));
     this.colony?.update(step, this.clock);
     // The sky has no distance: it goes where the eye goes.
+    if (this.air) {
+      this.air.dome.position.set(this.camera.position.x, 0, this.camera.position.z);
+      this.air.time.value = this.clock;
+    }
     if (this.sky) this.sky.position.set(this.camera.position.x, 0, this.camera.position.z);
   }
 

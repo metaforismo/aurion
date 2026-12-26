@@ -80,6 +80,8 @@ export type Special = { kind: SpecialKind; x: number; z: number; site: boolean }
 export type Road = { axis: 'x' | 'z'; at: number; from: number; to: number; width: number };
 
 export type CityLayout = {
+  /** Whose city it is: decides how it builds. */
+  seed: string;
   /** Blocks from the centre to the edge of the grid. */
   radius: number;
   blocks: Block[];
@@ -436,7 +438,7 @@ export function layoutCity(stats: CityStats): CityLayout {
     ...specials.map((s) => Math.max(Math.abs(s.x), Math.abs(s.z)) + 160),
     ...works.map((w) => Math.max(Math.abs(w.x) + w.w / 2, Math.abs(w.z) + w.d / 2) + 40),
   );
-  return { radius, blocks, lots, specials, roads, pylons, extent, works };
+  return { seed, radius, blocks, lots, specials, roads, pylons, extent, works };
 }
 
 /** Join collinear stretches that touch into one. */

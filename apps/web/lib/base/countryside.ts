@@ -8,10 +8,12 @@
 //
 // DOM/WebGL only.
 import * as THREE from 'three/webgpu';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 import type { Facade } from './assets';
 import { BLOCK, PITCH, type CityLayout } from './city';
-import { Batch, hash } from './geometry';
+import { Batch, hash, tint } from './geometry';
+import { treeMaterials } from './trees';
 
 type Rect = { x: number; z: number; w: number; d: number };
 
@@ -21,11 +23,85 @@ export type Field = Rect & { crop: number; turned: boolean };
 const REACH = 1680;
 
 /** Colour of each crop, as light through a pale furrow texture. */
-const CROPS = [0xd9bd68, 0x86b04c, 0x4f8038, 0x916a48, 0xdcca45, 0xcdb680, 0x6f9a45] as const;
+const CROPS = [0xc2a45c, 0x7e9a4c, 0x55773c, 0x85644a, 0xc4b04c, 0xb7a272, 0x6b8a48] as const;
 const STUBBLE = 5;
 const ORCHARD = 6;
 
 const overlaps = (a: Rect, b: Rect) => Math.abs(a.x - b.x) < (a.w + b.w) / 2 && Math.abs(a.z - b.z) < (a.d + b.d) / 2;
+
+/** Which way the river lies from the city, and how wide it runs. */
+const BANK = [-0.6, -0.8] as const;
+const RIVER = 34;
+
+/** The river: a slow meander past the far side of town, clear of whatever stands there. */
+export function river(layout: CityLayout): { points: [number, number][]; near: (x: number, z: number) => number } {
+  let out = 820;
+  for (const r of built(layout)) {
+    const reach = r.x * BANK[0] + r.z * BANK[1] + (r.w * Math.abs(BANK[0]) + r.d * Math.abs(BANK[1])) / 2;
+    out = Math.max(out, reach + 150);
+  }
+  const bend = (t: number) => out + Math.sin(t * 0.0042) * 70 + Math.sin(t * 0.0101 + 2) * 26;
+  const points: [number, number][] = [];
+  for (let t = -2400; t <= 2400; t += 30) {
+    const o = bend(t);
+    points.push([BANK[0] * o - BANK[1] * t, BANK[1] * o + BANK[0] * t]);
+  }
+  /** Metres from the middle of the stream, near enough. */
+  const near = (x: number, z: number) => Math.abs(x * BANK[0] + z * BANK[1] - bend(-x * BANK[1] + z * BANK[0]));
+  return { points, near };
+}
+
+/** A strip along the river, `half` metres to either side. */
+function strip(b: Batch, points: [number, number][], half: (i: number) => number, y: number, tile: number): void {
+  const edge = points.map((p, i) => {
+    const a = points[Math.max(0, i - 1)]!;
+    const c = points[Math.min(points.length - 1, i + 1)]!;
+    const l = Math.hypot(c[0] - a[0], c[1] - a[1]) || 1;
+    const n = [-(c[1] - a[1]) / l, (c[0] - a[0]) / l] as const;
+    const h = half(i);
+    return [new THREE.Vector3(p[0] + n[0] * h, y, p[1] + n[1] * h), new THREE.Vector3(p[0] - n[0] * h, y, p[1] - n[1] * h)] as const;
+  });
+  const uv = (v: THREE.Vector3): [number, number] => [v.x / tile, v.z / tile];
+  for (let i = 1; i < edge.length; i += 1) {
+    const [a, b0] = edge[i - 1]!;
+    const [c, d] = edge[i]!;
+    const up = new THREE.Vector3().subVectors(b0, a).cross(new THREE.Vector3().subVectors(d, a)).y > 0;
+    if (up) b.quad(a, b0, d, c, uv(a), uv(b0), uv(d), uv(c));
+    else b.quad(a, c, d, b0, uv(a), uv(c), uv(d), uv(b0));
+  }
+}
+
+/** How wooded the land is at a point, 0..1: broad patches, ragged at the edge. */
+function wooded(x: number, z: number): number {
+  return (
+    0.5 +
+    0.28 * Math.sin(x * 0.0061 + 1.3 + Math.sin(z * 0.004) * 1.4) * Math.cos(z * 0.0072 - 0.4) +
+    0.2 * Math.sin(x * 0.017 + z * 0.011) * Math.sin(z * 0.019 - x * 0.006)
+  );
+}
+
+/** A tree as it looks from the road out of town: three soft masses on a trunk. */
+function copseTree(seed: number): THREE.BufferGeometry {
+  const parts: THREE.BufferGeometry[] = [tint(new THREE.CylinderGeometry(0.28, 0.42, 3.4, 5).translate(0, 1.7, 0), 0x5a4634)];
+  const tones = [0x3b5c2a, 0x4b7032, 0x5f843c];
+  for (let k = 0; k < 3; k += 1) {
+    const r = 2.9 - k * 0.55;
+    const a = hash(seed, k) * 6.28;
+    const g = new THREE.IcosahedronGeometry(r, 1);
+    const p = g.getAttribute('position');
+    const n = g.getAttribute('normal');
+    const v = new THREE.Vector3();
+    for (let i = 0; i < p.count; i += 1) {
+      v.fromBufferAttribute(p, i);
+      const s = 0.82 + 0.34 * hash(Math.round(v.x * 30) + seed, Math.round(v.y * 50 + v.z * 30) + k);
+      p.setXYZ(i, v.x * s, v.y * s * 0.86, v.z * s);
+      v.normalize();
+      n.setXYZ(i, v.x, v.y, v.z);
+    }
+    parts.push(tint(g.translate(Math.cos(a) * 1.3 * (k ? 1 : 0.3), 4.2 + k * 1.75, Math.sin(a) * 1.3 * (k ? 1 : 0.3)), tones[k]!));
+  }
+  return mergeGeometries(parts, false)!;
+}
 
 /** Everything a field must keep clear of. */
 function built(layout: CityLayout): Rect[] {
@@ -44,6 +120,7 @@ function built(layout: CityLayout): Rect[] {
 /** The patchwork: columns of uneven width, each cut into fields of its own. */
 export function layoutFields(layout: CityLayout): Field[] {
   const taken = built(layout);
+  const stream = river(layout);
   const fields: Field[] = [];
   let x = -REACH;
   for (let i = 0; x < REACH; i += 1) {
@@ -63,6 +140,8 @@ export function layoutFields(layout: CityLayout): Field[] {
       // Beyond the last crop: left as meadow. Round off the corners of the plain.
       if (f.crop >= CROPS.length || Math.hypot(f.x, f.z) > REACH) continue;
       if (taken.some((t) => overlaps(f, t))) continue;
+      if (stream.near(f.x, f.z) < Math.hypot(f.w, f.d) / 2 + RIVER + 30) continue;
+      if (wooded(f.x, f.z) > 0.64) continue;
       fields.push(f);
     }
     x += w;
@@ -111,6 +190,7 @@ export type CountrysideKit = {
   roof: THREE.Material;
   yard: THREE.Material;
   metal: THREE.Material;
+  water: THREE.Material;
 };
 
 /** A gable roof over a w × d box whose eaves are at y, ridge along x. */
@@ -190,6 +270,45 @@ export function buildCountryside(layout: CityLayout, group: THREE.Group, kit: Co
       for (let x = x0; x < x1; x += 11) if (hash(x, i) < 0.72) hedges.push(place(x + hash(i, x) * 4, z1 + 3.5, 0.6 + hash(x, z1) * 0.55, x));
       if (hash(i, 402) < 0.5) for (let z = z0; z < z1; z += 11) if (hash(z, i) < 0.72) hedges.push(place(x1 + 3.5, z + hash(i, z) * 4, 0.6 + hash(z, x1) * 0.55, z));
     }
+  });
+
+  // The river, its shingle and its woods; copses wherever nobody ploughs.
+  const stream = river(layout);
+  const width = (i: number) => RIVER + Math.sin(i * 0.7) * 5 + Math.sin(i * 0.23) * 7;
+  strip(kit.batch(kit.yard), stream.points, (i) => width(i) + 9 + Math.sin(i * 1.3) * 4, 0.04, 2.4);
+  strip(kit.batch(kit.water), stream.points, width, 0.14, 10);
+  const taken = built(layout);
+  const clear = (x: number, z: number) =>
+    taken.every((t) => Math.abs(x - t.x) > t.w / 2 - 14 || Math.abs(z - t.z) > t.d / 2 - 14) &&
+    fields.every((f) => Math.abs(x - f.x) > f.w / 2 + 2 || Math.abs(z - f.z) > f.d / 2 + 2);
+  const wanted = kit.software ? 1300 : 9000;
+  const copses: THREE.Matrix4[][] = [[], [], []];
+  for (let i = 0, n = 0; n < wanted && i < wanted * 9; i += 1) {
+    const x = (hash(i, 11) * 2 - 1) * REACH;
+    const z = (hash(i, 12) * 2 - 1) * REACH;
+    if (Math.hypot(x, z) > REACH) continue;
+    const bank = stream.near(x, z);
+    if (bank < RIVER + 20) continue;
+    if (wooded(x, z) + (bank < RIVER + 70 ? 0.12 : 0) + (hash(i, 13) - 0.5) * 0.22 < 0.58) continue;
+    if (!clear(x, z)) continue;
+    const s = 0.75 + hash(i, 14) * 0.75;
+    copses[n % 3]!.push(place(x, z, s, hash(i, 15) * 6.28));
+    n += 1;
+  }
+  const foliage = treeMaterials(kit.software).mass;
+  copses.forEach((list, k) => {
+    if (!list.length) return;
+    const mesh = new THREE.InstancedMesh(copseTree(k + 3), foliage, list.length);
+    const c = new THREE.Color();
+    list.forEach((m, i) => {
+      mesh.setMatrixAt(i, m);
+      // Some lighter, some turning.
+      const t = hash(i, k + 91);
+      mesh.setColorAt(i, c.setRGB(0.82 + t * 0.4, 0.84 + t * 0.28, 0.8));
+    });
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    group.add(mesh);
   });
 
   if (bales.length > 1) {
