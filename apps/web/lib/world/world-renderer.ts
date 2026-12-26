@@ -204,6 +204,12 @@ export class WorldRenderer {
   }
   private lensGoal = 0;
 
+  /** Set the scene: the planet to one side, and how fast its day goes. */
+  stage(offset: number, pace: number): void {
+    this.view.offsetGoal = offset;
+    this.sunSpeed = pace;
+  }
+
   /** Draw one picture and stop. */
   still(): void {
     if (!this.built) return;
@@ -313,7 +319,7 @@ export class WorldRenderer {
   resize(): void {
     const w = this.canvas.clientWidth || 1;
     const h = this.canvas.clientHeight || 1;
-    const scale = this.software ? 0.6 : this.sharpness;
+    const scale = this.software && this.quality !== 'high' ? 0.6 : this.sharpness;
     this.renderer.setPixelRatio(
       Math.min(window.devicePixelRatio || 1, this.quality === 'high' ? 2 : 1.25) * scale,
     );

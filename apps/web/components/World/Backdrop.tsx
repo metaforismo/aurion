@@ -8,6 +8,7 @@ import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three/webgpu';
 
 import { cn } from '../../lib/cn';
+import { isSoftwareRenderer } from '../../lib/globe/planet-renderer';
 import { WorldRenderer } from '../../lib/world/world-renderer';
 
 export default function Backdrop({ world }: { world: World }) {
@@ -19,13 +20,17 @@ export default function Backdrop({ world }: { world: World }) {
     let gone = false;
     let r: WorldRenderer | null = null;
     let watch: ResizeObserver | null = null;
+    // Without a graphics card the picture already on screen is enough;
+    // `?quality=` asks for the real thing anyway.
+    const asked = new URLSearchParams(window.location.search).get('quality');
     const begin = () => {
+      if (!asked && isSoftwareRenderer()) return;
       const wide = window.innerWidth >= 1024;
       const planet = generatePlanet(world.seed);
       const it = new WorldRenderer({
         canvas,
         planet,
-        quality: wide ? undefined : 'low',
+        quality: asked === 'high' ? 'high' : wide ? undefined : 'low',
         decorative: true,
         offsetX: wide ? 0.2 : 0,
         reducedMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches,

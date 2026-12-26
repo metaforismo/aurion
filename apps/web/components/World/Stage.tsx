@@ -55,7 +55,7 @@ export default function Stage({
     let watch: ResizeObserver | null = null;
     const begin = () => {
       const params = new URLSearchParams(window.location.search);
-      const wanted = params.get('quality');
+      const wanted = params.get('quality') ?? useWorld.getState().detail;
       const small = Math.min(window.innerWidth, window.innerHeight) < 600;
       const r = new WorldRenderer({
         canvas,
@@ -73,7 +73,10 @@ export default function Stage({
       r.onDeviceLost = () => callbacks.current.onLost();
       const home = new THREE.Vector3().fromArray(planet.grid.centers, planet.starts[0]! * 3);
       r.view.jump(home, r.software ? 46 : 150);
-      r.sunAngle = Math.atan2(home.z, home.x) + 0.75;
+      // A story opens in the last hour of the night, with one lamp lit.
+      const now = useWorld.getState().world;
+      const eve = now?.mode === 'story' && now.tick === 0;
+      r.sunAngle = Math.atan2(home.z, home.x) + (eve ? -1.85 : 0.75);
       r.init()
         .then(() => {
           if (gone) return;
@@ -105,9 +108,14 @@ export default function Stage({
     let lensKey = '';
     let markKey = '';
     let flightAt = 0;
+    const pace = renderer.sunSpeed;
     const follow = () => {
       const s = useWorld.getState();
       if (!s.world) return;
+      // A chapter is told beside the capital: the planet steps aside and waits.
+      const told = s.interludes[0]?.kind === 'chapter';
+      renderer.stage(told && window.innerWidth >= 900 ? 0.2 : 0, told ? 0 : pace);
+      if (labelsRef.current) labelsRef.current.style.opacity = told ? '0' : '1';
       if (s.world !== shown) {
         const before = shown;
         shown = s.world;
@@ -198,7 +206,7 @@ export default function Stage({
       const show = (key: string, el: HTMLDivElement, lift: number, visible: boolean) => {
         live.add(key);
         const p = renderer.project(dirs.get(key)!, lift);
-        const on = visible && p.visible;
+        const on = visible && p.visible && p.y > 92;
         el.style.opacity = on ? '1' : '0';
         if (on)
           el.style.transform = `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px) translate(-50%, -100%)`;
@@ -368,7 +376,7 @@ export default function Stage({
       <div
         ref={labelsRef}
         aria-hidden
-        className="pointer-events-none absolute inset-0 overflow-hidden"
+        className="pointer-events-none absolute inset-0 overflow-hidden transition-opacity duration-500"
       />
     </div>
   );

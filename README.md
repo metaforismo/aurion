@@ -11,7 +11,15 @@
 
 Aurion is a single-player browser game with the pacing of *Plague Inc.* — one glance at the whole world, a handful of powerful levers — and a long game borrowed from the Kardashev scale. You start as one country among many. You research, trade, spy, ally and fight your way up. Then you leave: orbit, the Moon, Mars, the belt, a Dyson swarm around the Sun, and a generation ship to Proxima.
 
+There are two games in one front door. **The living world** (Story, Open world, Creative) hands you the last lit lamp on a dark planet of its own. **The Atlas** is the geopolitical game on the real Earth described in the paragraph above.
+
 It runs entirely in the browser. No backend, no account, no tracking.
+
+![A grown nation on the living planet: towers, farmland, railways and a power station by the sea](./assets/world-play.jpg)
+
+![The title screen: the planet at dusk, with its cities lit](./assets/world-title.jpg)
+
+### The Atlas
 
 ![Play screen: the satellite globe with the system dock, the briefing and live-map pins](./assets/play.jpg)
 
@@ -23,8 +31,9 @@ It runs entirely in the browser. No backend, no account, no tracking.
 
 ## Contents
 
-- [What you do](#what-you-do)
-- [Game modes](#game-modes)
+- [The living world](#the-living-world)
+- [The Atlas: what you do](#the-atlas-what-you-do)
+- [Atlas game modes](#atlas-game-modes)
 - [The long game](#the-long-game)
 - [Quick start](#quick-start)
 - [Architecture](#architecture)
@@ -36,7 +45,23 @@ It runs entirely in the browser. No backend, no account, no tracking.
 
 ---
 
-## What you do
+## The living world
+
+One night every light on the planet went out. A century later one city is still lit, and it is yours.
+
+- **Touch the land.** Every place has a character: fertile, windy, rich in ore. The game lists what could be built there, best first, and says why when something cannot.
+- **Watch it grow.** Districts go up in front of you, roads and railways carry what they make, cities thicken into towers, and night shows how far the light has come.
+- **Govern.** Discoveries on a star chart, a council that votes, a treasury, dilemmas with their price written down.
+- **You are not alone.** Three other nations grow on the same planet. Trade, ally, spy, or defend yourself.
+- **Find out what happened.** Seven ruined stations tell the story of the night, chapter by chapter, up to a choice that is yours.
+
+| Mode | What it is |
+| --- | --- |
+| **Story** | Seven chapters, from one lamp to orbit |
+| **Open world** | A new planet each time, rivals included, no ending |
+| **Creative** | Everything unlocked: build and enjoy |
+
+## The Atlas: what you do
 
 **The world is the interface.** The play screen is a satellite globe rendered with Three.js: day and night with city lights, clouds, atmosphere, and a political layer drawn on top. Your country glows gold. Wars, covert operations, UN votes and your rivals' space launches appear as pins where they happen. Click any country for its card and one-tap routes into the systems that act on it.
 
@@ -63,7 +88,7 @@ Big steps get their own moment — the first base on the Moon, the day you becom
 
 Also: four scenarios (a six-nation starter, a fictional continent, the contemporary world, the Cold War), three difficulty presets plus Iron Man, 23 trophies that persist across runs, save / load / export / import, a first-run tour, a full how-to-play codex, and Italian and English throughout.
 
-## Game modes
+## Atlas game modes
 
 Picked first, because the mode decides how you win, how you lose and how long it takes.
 
@@ -103,11 +128,11 @@ pnpm install
 pnpm dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) and press **Quick play**.
+Open [http://localhost:3000](http://localhost:3000) and press **Story**. The geopolitical game is under **Atlas**.
 
 `pnpm dev` builds the engine package first. If you start the web app on its own (`pnpm --filter @aurion/web dev`), build the engine once with `pnpm --filter @aurion/engine build`.
 
-**Graphics.** The planet uses Three.js' WebGPU renderer and falls back to WebGL2 by itself when WebGPU is missing, when only a software adapter is available, or if the GPU device is lost. On slow machines it lowers its own resolution and drops the blur behind the glass panels.
+**Graphics.** The planet uses Three.js' WebGPU renderer and falls back to WebGL2 by itself when WebGPU is missing, when only a software adapter is available, or if the GPU device is lost. On slow machines it lowers its own resolution and drops the blur behind the glass panels. In the living world the pause menu also lets you choose the level of detail.
 
 ## Architecture
 
@@ -125,9 +150,10 @@ Design notes for the interface are in [`docs/DESIGN.md`](./docs/DESIGN.md). The 
 ```
 aurion/
 ├── apps/web/                      # Next.js app (@aurion/web)
-│   ├── app/[locale]/              # /, /new, /play/[saveId], /guida, /trofei, /settings
+│   ├── app/[locale]/              # /, /world/[slot], /atlante, /new, /play/[saveId], /guida, /trofei, /settings
 │   ├── components/
 │   │   ├── ui/                    # the UI kit every screen is built from
+│   │   ├── World/                 # the living world: title, HUD, rooms, chapters
 │   │   ├── Globe/                 # planet view, political layer, pins, Moon / Mars / system stages
 │   │   ├── Hud/  Briefing/  Modals/  Tutorial/
 │   │   ├── Panels/                # the eight systems
@@ -142,6 +168,7 @@ aurion/
 ├── packages/engine/               # the game (@aurion/engine)
 │   ├── src/
 │   │   ├── tick.ts  createGame.ts  checkWinLoss.ts  types.ts
+│   │   ├── genesis/               # rules of the living world
 │   │   ├── actions/               # one reducer per player action
 │   │   ├── cosmos/                # megaprojects, space race, Kardashev scale
 │   │   ├── policies/              # national policies
@@ -187,6 +214,7 @@ All 28 sound effects and 5 music beds were rendered offline with [earshot](https
 
 ## Credits and licences
 
+- Typeface of the living world: Marcellus, under the SIL Open Font License (licence next to the file in `apps/web/app/fonts`).
 - Code: [MIT](./LICENSE) — © 2026 Francesco Giannicola and Aurion contributors.
 - Planet textures: [Solar System Scope](https://www.solarsystemscope.com/textures/) (CC BY 4.0), derived from NASA imagery; the ocean mask comes from [three-globe](https://github.com/vasturiano/three-globe) (MIT). See [`apps/web/public/textures/LICENSES.md`](./apps/web/public/textures/LICENSES.md).
 - Fonts: Space Grotesk and JetBrains Mono, bundled under the SIL Open Font License (`apps/web/app/fonts/`).

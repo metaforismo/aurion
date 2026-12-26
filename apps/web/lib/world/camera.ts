@@ -28,6 +28,8 @@ export class GlobeCamera {
   autoSpin = 0;
   /** Sideways shift of the globe's centre, as a share of the width. */
   offsetX = 0;
+  /** Where `offsetX` is heading; null leaves it alone. */
+  offsetGoal: number | null = null;
   private readonly spin = new THREE.Vector3();
   private readonly fling = new THREE.Vector3();
   private readonly keys = new Set<string>();
@@ -41,7 +43,11 @@ export class GlobeCamera {
   } | null = null;
   interactive = true;
 
+  private width = 1;
+  private height = 1;
   setAspect(w: number, h: number): void {
+    this.width = w;
+    this.height = h;
     this.camera.aspect = w / h;
     // Tall screens see as much globe across as wide ones see down.
     this.camera.fov = w >= h ? 34 : Math.min(62, 34 * (h / w) * 0.82);
@@ -176,6 +182,14 @@ export class GlobeCamera {
         (this.altitudeGoal - this.altitude) * (reducedMotion ? 1 : 1 - Math.exp(-dt * 7));
     }
     this.heading += (this.headingGoal - this.heading) * (1 - Math.exp(-dt * 8));
+    if (this.offsetGoal !== null && this.offsetGoal !== this.offsetX) {
+      const gap = this.offsetGoal - this.offsetX;
+      this.offsetX =
+        reducedMotion || Math.abs(gap) < 0.0005
+          ? this.offsetGoal
+          : this.offsetX + gap * (1 - Math.exp(-dt * 3));
+      this.setAspect(this.width, this.height);
+    }
     this.place();
   }
 

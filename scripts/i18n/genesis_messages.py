@@ -68,6 +68,7 @@ put("hud", [
     ("pause", "Pausa", "Pause"), ("play", "Riprendi", "Resume"), ("speed", "Velocità {n}", "Speed {n}"), ("paused", "In pausa", "Paused"),
     ("menu", "Menu di gioco", "Game menu"), ("resume", "Torna al gioco", "Back to game"), ("save", "Salva ora", "Save now"), ("saved", "Salvato", "Saved"), ("quit", "Esci al menu", "Quit to menu"),
     ("soundOn", "Attiva l’audio", "Turn sound on"), ("soundOff", "Disattiva l’audio", "Turn sound off"),
+    ("detail", "Dettaglio grafico", "Graphics detail"), ("detailLow", "Leggero", "Light"), ("detailMedium", "Medio", "Medium"), ("detailHigh", "Alto", "High"),
     ("home", "Vai alla capitale", "Go to the capital"), ("orbit", "Guarda dall’orbita", "View from orbit"),
     ("lens", "Lenti", "Lenses"), ("pages", "Governo", "Government"), ("close", "Chiudi", "Close"), ("back", "Indietro", "Back"),
     ("advisor", "Serve attenzione", "Needs attention"), ("goals", "Obiettivi", "Goals"), ("chapter", "Capitolo {n}", "Chapter {n}"), ("hideGoals", "Nascondi obiettivi", "Hide goals"), ("showGoals", "Mostra obiettivi", "Show goals"),

@@ -203,6 +203,8 @@ export function PauseMenu({ world }: { world: World }) {
   const router = useRouter();
   const sfx = useSfx();
   const [saved, setSaved] = useState(false);
+  const detail = useWorld((s) => s.detail);
+  const setDetail = useWorld((s) => s.setDetail);
   const close = () => {
     sfx('sfx.panel-close');
     set({ menu: false });
@@ -237,6 +239,24 @@ export function PauseMenu({ world }: { world: World }) {
             {t('hud.quit')}
           </Act>
         </div>
+        <fieldset className="mt-6">
+          <legend className="mx-auto text-sm text-[color:var(--paper-dim)]">
+            {t('hud.detail')}
+          </legend>
+          <div className="mt-2 grid grid-cols-3 gap-1.5">
+            {(['low', 'medium', 'high'] as const).map((v) => (
+              <button
+                key={v}
+                type="button"
+                aria-pressed={detail === v}
+                className={cn(css.card, detail === v && css.cardOn, 'py-2 text-center text-sm')}
+                onClick={() => setDetail(v)}
+              >
+                {t(`hud.detail${v === 'low' ? 'Low' : v === 'medium' ? 'Medium' : 'High'}`)}
+              </button>
+            ))}
+          </div>
+        </fieldset>
       </div>
     </Curtain>
   );

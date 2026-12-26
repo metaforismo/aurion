@@ -32,6 +32,18 @@ export type Interlude =
   | { kind: 'chapter'; id: string }
   | { kind: 'fragment'; n: number }
   | { kind: 'ending'; choice: 'share' | 'keep' };
+export type Detail = 'low' | 'medium' | 'high';
+const DETAIL_KEY = 'aurion.world.detail';
+/** What the player asked for, or null to let the machine decide. */
+export function savedDetail(): Detail | null {
+  try {
+    const v = window.localStorage.getItem(DETAIL_KEY);
+    return v === 'low' || v === 'medium' || v === 'high' ? v : null;
+  } catch {
+    return null;
+  }
+}
+
 export type Toast = { id: number; entry: LogEntry };
 export type Flight = { cell: number; altitude?: number; at: number };
 
@@ -59,6 +71,7 @@ type Store = {
   error: { id: string; at: number } | null;
   flight: Flight | null;
   savedAt: number;
+  detail: Detail | null;
 
   open(id: string): Promise<void>;
   close(): void;
@@ -66,6 +79,7 @@ type Store = {
   tick(): void;
   /** Try something; returns whether it went through. */
   act<T extends Outcome>(fn: (world: World, planet: Planet) => T): T | null;
+  setDetail(detail: Detail): void;
   setSpeed(speed: 0 | 1 | 2 | 3): void;
   togglePause(): void;
   select(cell: number | null): void;
@@ -148,11 +162,13 @@ export const useWorld = create<Store>((set, get) => ({
   error: null,
   flight: null,
   savedAt: 0,
+  detail: null,
 
   async open(id) {
     set({
       id,
       status: 'loading',
+      detail: savedDetail(),
       world: null,
       planet: null,
       selected: null,
@@ -227,6 +243,14 @@ export const useWorld = create<Store>((set, get) => ({
       ],
     }));
     return out;
+  },
+  setDetail(detail) {
+    try {
+      window.localStorage.setItem(DETAIL_KEY, detail);
+    } catch {
+      // Private windows: it lasts for this visit.
+    }
+    set({ detail });
   },
   setSpeed(speed) {
     set((s) => ({ speed, lastSpeed: speed === 0 ? s.lastSpeed : speed }));

@@ -52,3 +52,30 @@ Number formatting lives in `apps/web/lib/format.ts` (`money`, `signed`,
 - **Play** — HUD (top), dock + drawer (left), briefing (right), stage
   (Earth / Moon / Mars / System), overlays and the selected-country card
   (bottom).
+
+## The living world: "astrolabe"
+
+The front door and the Story / Open world / Creative modes (`components/World`,
+`lib/world`, engine in `packages/engine/src/genesis`) speak a second dialect of
+the same language: ink, brass and lamplight instead of glass.
+
+- **The planet is the picture.** Title, chapters and play share one renderer
+  (`WorldRenderer`). Nothing opaque covers it unless the player opened it.
+- **Type:** Marcellus for names, titles and prose that is told; Space Grotesk
+  for anything operated; JetBrains Mono for figures.
+- **Plates** (`css.plate`) carry a brass hairline, a second one inside and four
+  engraved corners. One filled brass button per view: the thing to do next.
+- **The dial** is the clock: season ring, week hand, light of the nation, play.
+  Time is held whenever a room, a chapter, a choice or the menu is open.
+- **Places first:** touching land lists vocations by how well they would do
+  there; touching a district shows how it fares and what it can become. Every
+  refusal says why, from the engine's own error ids (`world.error.*`).
+- **Rooms** (`Pages.tsx`): science is a star chart, the council a chamber with
+  its seats, orbit five circles being drawn. Rooms keep focus and close on Esc.
+- **Lenses** colour the land itself, never a second map.
+- **Without a graphics card** the title shows a still portrait
+  (`public/worlds/title-*.webp`) and play starts in light detail. To redraw the
+  portraits open `/it?quality=high`, wait for the planet and capture it.
+
+Screens: `/` title, `/world/[slot]` play, `/atlante` the Atlas (the geopolitical
+game on the real Earth described above, with its own title screen).

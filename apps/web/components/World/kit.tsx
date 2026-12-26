@@ -249,6 +249,11 @@ export function useModal(ref: RefObject<HTMLElement | null>, onClose?: () => voi
         const first = items[0];
         const last = items[items.length - 1];
         if (!first || !last) return;
+        if (!el.contains(document.activeElement)) {
+          e.preventDefault();
+          first.focus();
+          return;
+        }
         if (e.shiftKey && (document.activeElement === first || document.activeElement === el)) {
           e.preventDefault();
           last.focus();
@@ -258,9 +263,11 @@ export function useModal(ref: RefObject<HTMLElement | null>, onClose?: () => voi
         }
       }
     };
-    el?.addEventListener('keydown', onKey);
+    // On the window, because focus falls back to the page when the button
+    // that held it goes away.
+    window.addEventListener('keydown', onKey, true);
     return () => {
-      el?.removeEventListener('keydown', onKey);
+      window.removeEventListener('keydown', onKey, true);
       before?.focus?.();
     };
   }, [ref]);

@@ -171,7 +171,9 @@ export function buildSky(planet: Planet, software: boolean): Sky {
     const s = dir.dot(world.sun);
     const thick = exp(h.div(-3.4))
       .mul(0.85)
-      .add(exp(h.div(-9)).mul(0.28));
+      .add(exp(h.div(-9)).mul(0.28))
+      // Down to nothing before the shell that carries it ends.
+      .mul(smoothstep(31, 12, h));
     const day = smoothstep(-0.32, 0.25, s);
     const blue = mix(vec3(0.1, 0.3, 0.75), vec3(0.4, 0.68, 1), exp(h.div(-3)));
     const ember = smoothstep(-0.52, 0.02, s).mul(smoothstep(0.44, 0, s));

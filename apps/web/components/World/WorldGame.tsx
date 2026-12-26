@@ -113,7 +113,7 @@ function useSoundscape(): void {
 function Game({ slot }: { slot: string }) {
   const t = useTranslations('world');
   const router = useRouter();
-  const { status, world, planet, selected, page, menu, interludes, open } = useWorld();
+  const { status, world, planet, selected, page, menu, interludes, open, detail } = useWorld();
   const [progress, setProgress] = useState(0);
   const [ready, setReady] = useState(false);
   const [lost, setLost] = useState(false);
@@ -144,6 +144,7 @@ function Game({ slot }: { slot: string }) {
       {planet && world ? (
         <div className="absolute inset-0" inert={busy}>
           <Stage
+            key={detail ?? 'auto'}
             onProgress={setProgress}
             onReady={() => setReady(true)}
             onLost={() => setLost(true)}

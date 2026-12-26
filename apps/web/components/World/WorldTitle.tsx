@@ -8,6 +8,7 @@ import {
   ArrowLeft,
   BookOpen,
   Dices,
+  Globe2,
   Settings,
   Trash2,
   Trophy,
@@ -113,7 +114,21 @@ function Title() {
   return (
     <div className={cn(css.root, 'relative min-h-dvh overflow-hidden bg-[#03050c]')}>
       <div aria-hidden className="pointer-events-none fixed inset-0">
-        {scene ? <Backdrop world={scene} /> : null}
+        {/* A portrait of the planet, there from the first moment. */}
+        <picture>
+          <source media="(min-width: 1024px)" srcSet="/worlds/title-wide.webp" />
+          <img
+            src="/worlds/title-tall.webp"
+            alt=""
+            fetchPriority="high"
+            className="absolute inset-0 h-full w-full object-cover"
+          />
+        </picture>
+        {scene ? (
+          <div className="absolute inset-0">
+            <Backdrop world={scene} />
+          </div>
+        ) : null}
         <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(3,5,12,.35)_0%,rgba(3,5,12,.12)_24%,rgba(3,5,12,.86)_58%,#03050c_100%)] lg:bg-[linear-gradient(90deg,rgba(3,5,12,.94)_0%,rgba(3,5,12,.76)_26%,rgba(3,5,12,.12)_54%,transparent_100%)]" />
       </div>
       <div
@@ -177,7 +192,7 @@ function Title() {
                 </ul>
                 <ul className="mt-5 flex flex-wrap gap-x-1 gap-y-1 border-t border-[color:var(--brass-dim)] pt-3">
                   <Small
-                    icon={<Dices className="h-4 w-4" />}
+                    icon={<Globe2 className="h-4 w-4" />}
                     id="worlds"
                     onSelect={() => go('worlds')}
                     label={t('worlds')}

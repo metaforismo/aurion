@@ -48,7 +48,8 @@ export function buildRivers(planet: Planet, land: Ground): Rivers {
       c = planet.river[c]!;
       course.push(c);
     }
-    if (course.length < 3) continue;
+    // Brooks too short to wander would read as a stripe on the ground.
+    if (course.length < 5) continue;
     const bank = cellRandom(terrain.seed, head, 62) < 0.5 ? -1 : 1;
     const curve = new THREE.CatmullRomCurve3(
       course.map((_, i) => bend(course, i, bank)),

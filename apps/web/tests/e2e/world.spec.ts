@@ -43,7 +43,9 @@ test.describe('front door', () => {
 });
 
 test.describe('living world', () => {
+  // The first pictures are drawn on the processor here: leave them room.
   test.setTimeout(120_000);
+  test.use({ actionTimeout: 30_000 });
 
   test('a story opens on its chapter, takes a discovery and is there to continue', async ({
     page,
