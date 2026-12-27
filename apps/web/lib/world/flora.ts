@@ -27,6 +27,7 @@ import {
   vec3,
   vertexColor,
 } from 'three/tsl';
+import { Crowd, crowdMaterial } from './crowd';
 import {
   Noise3,
   biomeAt,
@@ -321,7 +322,7 @@ export type Flora = {
 
 type Stand = {
   species: Species;
-  mesh: THREE.InstancedMesh;
+  mesh: Crowd;
   /** All its trees; what is drawn is the part not cleared. */
   matrices: Float32Array;
   colors: Float32Array;
@@ -361,7 +362,7 @@ export async function buildFlora(
   taken?: (cell: number, x: number, y: number, z: number) => boolean,
 ): Promise<Flora> {
   const { grid, terrain } = planet;
-  const material = foliageMaterial(density > 0.5);
+  const material = crowdMaterial(foliageMaterial(density > 0.5), true);
   const geometry = new Map<string, THREE.BufferGeometry>();
   for (const s of SPECIES)
     for (const tier of [0, 1, 2] as const) geometry.set(`${s}${tier}`, model(s, tier));
@@ -460,15 +461,9 @@ export async function buildFlora(
   for (const [key, pile] of piles) {
     const [patch, species] = key.split('|') as [string, Species];
     const n = pile.cell.length;
-    // Never a lone instance: the renderer can misplace those.
-    const mesh = new THREE.InstancedMesh(geometry.get(`${species}0`)!, material, Math.max(2, n));
-    mesh.instanceColor = new THREE.InstancedBufferAttribute(
-      new Float32Array(Math.max(2, n) * 3),
-      3,
-    );
+    const mesh = new Crowd(geometry.get(`${species}0`)!, material, n, { tinted: true });
     mesh.castShadow = true;
     mesh.receiveShadow = true;
-    mesh.frustumCulled = false;
     group.add(mesh);
     stands.push({
       species,
@@ -505,17 +500,16 @@ export async function buildFlora(
   };
   const fill = (s: Stand) => {
     let k = 0;
-    const im = s.mesh.instanceMatrix.array as Float32Array;
-    const ic = s.mesh.instanceColor!.array as Float32Array;
+    const im = s.mesh.places;
+    const ic = s.mesh.tints;
     for (let i = 0; i < s.cells.length; i += 1) {
       if (inTown(s, i) || onRoad(s, i)) continue;
       im.set(s.matrices.subarray(i * 16, i * 16 + 16), k * 16);
       ic.set(s.colors.subarray(i * 3, i * 3 + 3), k * 3);
       k += 1;
     }
-    s.mesh.count = k;
-    s.mesh.instanceMatrix.needsUpdate = true;
-    s.mesh.instanceColor!.needsUpdate = true;
+    s.mesh.many = k;
+    s.mesh.refresh();
   };
   stands.forEach(fill);
 
@@ -548,13 +542,13 @@ export async function buildFlora(
       const horizon = Math.acos(Math.min(1, R / Math.max(R + 0.1, camera.length()))) + 0.36;
       for (const s of stands) {
         const a = Math.acos(Math.min(1, s.center.dot(eye)));
-        s.mesh.visible = s.mesh.count > 0 && a < horizon;
+        s.mesh.visible = s.mesh.many > 0 && a < horizon;
         if (!s.mesh.visible) continue;
         const tier: Tier =
           density > 0.5 && altitude < 36 && a < 0.36 ? 2 : altitude < 75 && a < 0.62 ? 1 : 0;
         if (tier !== s.tier) {
           s.tier = tier;
-          s.mesh.geometry = geometry.get(`${s.species}${tier}`)!;
+          s.mesh.wear(geometry.get(`${s.species}${tier}`)!);
         }
         s.mesh.castShadow = altitude < 150 && a < 0.7;
       }

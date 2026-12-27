@@ -4,6 +4,7 @@
 //
 // DOM/WebGL only.
 import * as THREE from 'three/webgpu';
+import { Crowd } from './crowd';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { cellAt, cellRandom, biomeAt, type Biome, type Planet } from '@aurion/engine/genesis';
 
@@ -132,16 +133,13 @@ export function buildUndergrowth(
   };
   const meshes = Object.fromEntries(
     KINDS.map((k) => {
-      const m = new THREE.InstancedMesh(model(k), material, ROOM[k]);
-      m.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(ROOM[k] * 3), 3);
-      m.count = 0;
-      m.frustumCulled = false;
+      const m = new Crowd(model(k), material, ROOM[k], { tinted: true });
       m.receiveShadow = true;
       m.castShadow = k === 'bush' || k === 'stone';
       group.add(m);
       return [k, m];
     }),
-  ) as Record<Kind, THREE.InstancedMesh>;
+  ) as Record<Kind, Crowd>;
 
   let discs: ReadonlyMap<number, readonly Disc[]> = new Map();
   let roads: ReadonlyMap<number, readonly THREE.Vector3[]> = new Map();
@@ -232,17 +230,15 @@ export function buildUndergrowth(
           )
         )
           continue;
-        (mesh.instanceMatrix.array as Float32Array).set(it.m, i * 16);
-        (mesh.instanceColor!.array as Float32Array).set(it.c, i * 3);
+        mesh.places.set(it.m, i * 16);
+        mesh.tints.set(it.c, i * 3);
         n[it.kind] = i + 1;
       }
     }
     for (const k of KINDS) {
-      // Never a lone instance: the renderer can misplace those.
-      meshes[k].count = n[k] > 1 ? n[k] : 0;
-      meshes[k].visible = n[k] > 1;
-      meshes[k].instanceMatrix.needsUpdate = true;
-      meshes[k].instanceColor!.needsUpdate = true;
+      meshes[k].many = n[k];
+      meshes[k].visible = n[k] > 0;
+      meshes[k].refresh();
     }
   };
 

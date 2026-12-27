@@ -20,6 +20,7 @@ import {
   transformNormalToView,
   vec3,
 } from 'three/tsl';
+import { Crowd, crowdMaterial } from './crowd';
 import { Noise3, cellRandom, cellsWithin, type Planet } from '@aurion/engine/genesis';
 
 import { clearedDiscs } from './flora';
@@ -133,7 +134,7 @@ export function buildCrags(
 ): Crags {
   const { grid, terrain } = planet;
   const group = new THREE.Group();
-  const material = rockMaterial(fancy);
+  const material = crowdMaterial(rockMaterial(fancy), false);
   const shapes = Array.from({ length: KINDS }, (_, k) => [peak(k, false), peak(k, true)] as const);
   const piles = new Map<string, Spot[]>();
   const byCell = new Map<number, Spot[]>();
@@ -209,7 +210,7 @@ export function buildCrags(
   }
 
   type Stand = {
-    mesh: THREE.InstancedMesh;
+    mesh: Crowd;
     foot: THREE.InstancedBufferAttribute;
     spots: Spot[];
     geometry: [THREE.BufferGeometry, THREE.BufferGeometry];
@@ -219,27 +220,23 @@ export function buildCrags(
   const stands: Stand[] = [];
   for (const [key, spots] of piles) {
     const [patch, kind] = key.split('|').map(Number) as [number, number];
-    // Never a lone instance: the renderer can misplace those.
-    const room = Math.max(2, spots.length);
+    const room = spots.length;
     const foot = new THREE.InstancedBufferAttribute(new Float32Array(room * 4), 4);
     const geometry = shapes[kind]!.map((g) => {
       const own = new THREE.BufferGeometry();
       own.setAttribute('position', g.getAttribute('position'));
       own.setAttribute('normal', g.getAttribute('normal'));
-      own.setAttribute('foot', foot);
       return own;
     }) as Stand['geometry'];
-    const mesh = new THREE.InstancedMesh(geometry[0], material, room);
+    const mesh = new Crowd(geometry[0], material, room, { extra: { foot } });
     mesh.castShadow = true;
     mesh.receiveShadow = true;
-    mesh.frustumCulled = false;
     group.add(mesh);
     stands.push({ mesh, foot, spots, geometry, center: patchCenters[patch]!, near: false });
   }
   const fill = (s: Stand, discs: ReturnType<typeof clearedDiscs>) => {
     let n = 0;
-    const im = s.mesh.instanceMatrix.array as Float32Array;
-    im.fill(0);
+    const im = s.mesh.places;
     for (const spot of s.spots) {
       const x = spot.m.elements[12]!;
       const y = spot.m.elements[13]!;
@@ -252,9 +249,8 @@ export function buildCrags(
       (s.foot.array as Float32Array).set(spot.foot, n * 4);
       n += 1;
     }
-    s.mesh.count = n === 0 ? 0 : Math.max(2, n);
-    s.mesh.instanceMatrix.needsUpdate = true;
-    s.foot.needsUpdate = true;
+    s.mesh.many = n;
+    s.mesh.refresh();
   };
   for (const s of stands) fill(s, new Map());
   let known = '';
@@ -279,12 +275,12 @@ export function buildCrags(
       const horizon = Math.acos(Math.min(1, R / Math.max(R + 0.1, camera.length()))) + 0.4;
       for (const s of stands) {
         const a = Math.acos(Math.min(1, s.center.dot(eye)));
-        s.mesh.visible = s.mesh.count > 0 && a < horizon;
+        s.mesh.visible = s.mesh.many > 0 && a < horizon;
         if (!s.mesh.visible) continue;
         const near = altitude < 85 && a < 0.6;
         if (near !== s.near) {
           s.near = near;
-          s.mesh.geometry = s.geometry[near ? 1 : 0];
+          s.mesh.wear(s.geometry[near ? 1 : 0]);
         }
         s.mesh.castShadow = altitude < 170 && a < 0.8;
       }

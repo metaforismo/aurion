@@ -16,6 +16,7 @@ import {
   smoothstep,
   step,
 } from 'three/tsl';
+import { Crowd, crowdMaterial } from './crowd';
 import { cellRandom, type Link, type Planet, type World } from '@aurion/engine/genesis';
 
 import type { Ground } from './ground';
@@ -204,15 +205,13 @@ export function buildNetwork(planet: Planet, land: Ground, detail: number, scale
   const { grid, terrain } = planet;
   const group = new THREE.Group();
   const material = wayMaterial();
-  const paint = bodyMaterial();
+  const paint = crowdMaterial(bodyMaterial(), true);
   const ways = new Map<number, Way>();
   let clock = 0;
   const tints = NATION_COLORS.map((c) => new THREE.Color(c));
 
   const fleet = (geometry: THREE.BufferGeometry, room: number) => {
-    const mesh = new THREE.InstancedMesh(geometry, paint, room);
-    mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(room * 3).fill(1), 3);
-    mesh.frustumCulled = false;
+    const mesh = new Crowd(geometry, paint, room, { tinted: true });
     mesh.castShadow = true;
     group.add(mesh);
     return { mesh, room, n: 0 };
@@ -224,8 +223,11 @@ export function buildNetwork(planet: Planet, land: Ground, detail: number, scale
     ship: fleet(ship(), 160),
   };
   const pierGeo = new THREE.BoxGeometry(0.1, 1, 0.22).translate(0, -0.5, 0);
-  const pierMat = new THREE.MeshStandardNodeMaterial({ color: 0xb9b1a2, roughness: 0.9 });
-  let piers: THREE.InstancedMesh | null = null;
+  const pierMat = crowdMaterial(
+    new THREE.MeshStandardNodeMaterial({ color: 0xb9b1a2, roughness: 0.9 }),
+    false,
+  );
+  let piers: Crowd | null = null;
 
   /** Every way through a cell passes the same point, so roads meet. */
   const knot = (cell: number, end: boolean) => {
@@ -393,8 +395,8 @@ export function buildNetwork(planet: Planet, land: Ground, detail: number, scale
   };
   const add = (f: (typeof fleets)['car'], color: THREE.Color) => {
     if (f.n >= f.room - 1) return;
-    M.toArray(f.mesh.instanceMatrix.array as Float32Array, f.n * 16);
-    color.toArray(f.mesh.instanceColor!.array as Float32Array, f.n * 3);
+    M.toArray(f.mesh.places, f.n * 16);
+    color.toArray(f.mesh.tints, f.n * 3);
     f.n += 1;
   };
   const cars = ['#e9e4d8', '#c94f42', '#3f6f9e', '#e0b04c', '#4d5661', '#6f9c78'].map(
@@ -447,11 +449,11 @@ export function buildNetwork(planet: Planet, land: Ground, detail: number, scale
           piers = null;
         }
         const list = [...ways.values()].flatMap((w) => w.piers);
-        if (list.length > 1) {
-          piers = new THREE.InstancedMesh(pierGeo, pierMat, list.length);
-          list.forEach((m, i) => piers!.setMatrixAt(i, m));
+        if (list.length > 0) {
+          piers = new Crowd(pierGeo.clone(), pierMat, list.length);
+          list.forEach((m, i) => m.toArray(piers!.places, i * 16));
+          piers.many = list.length;
           piers.castShadow = true;
-          piers.frustumCulled = false;
           group.add(piers);
         }
       }
@@ -523,11 +525,9 @@ export function buildNetwork(planet: Planet, land: Ground, detail: number, scale
         }
       }
       for (const f of Object.values(fleets)) {
-        if (f.n === 1) (f.mesh.instanceMatrix.array as Float32Array).fill(0, 16, 32);
-        f.mesh.count = f.n === 1 ? 2 : f.n;
+        f.mesh.many = f.n;
         f.mesh.visible = f.n > 0;
-        f.mesh.instanceMatrix.needsUpdate = true;
-        f.mesh.instanceColor!.needsUpdate = true;
+        f.mesh.refresh();
       }
     },
     dispose() {

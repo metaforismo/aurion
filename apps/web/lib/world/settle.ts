@@ -26,6 +26,7 @@ import {
   floor,
   fwidth,
 } from 'three/tsl';
+import { Crowd, crowdMaterial } from './crowd';
 import {
   cellRandom,
   type District,
@@ -587,7 +588,9 @@ type Built = {
 
 /** One model drawn many times, growing its buffers as needed. */
 class Herd {
-  mesh: THREE.InstancedMesh;
+  mesh: Crowd;
+  private wall!: THREE.InstancedBufferAttribute;
+  private roof!: THREE.InstancedBufferAttribute;
   private room = 0;
   n = 0;
   constructor(
@@ -598,14 +601,15 @@ class Herd {
   ) {
     this.mesh = this.make(room);
   }
-  private make(room: number): THREE.InstancedMesh {
-    const g = this.geometry.clone();
-    g.setAttribute('iWall', new THREE.InstancedBufferAttribute(new Float32Array(room * 4), 4));
-    g.setAttribute('iRoof', new THREE.InstancedBufferAttribute(new Float32Array(room * 4), 4));
-    const mesh = new THREE.InstancedMesh(g, this.material, room);
+  private make(room: number): Crowd {
+    const slot = () => new THREE.InstancedBufferAttribute(new Float32Array(room * 4), 4);
+    this.wall = slot();
+    this.roof = slot();
+    const mesh = new Crowd(this.geometry.clone(), this.material, room, {
+      extra: { iWall: this.wall, iRoof: this.roof },
+    });
     mesh.castShadow = true;
     mesh.receiveShadow = true;
-    mesh.frustumCulled = false;
     this.room = room;
     this.group.add(mesh);
     return mesh;
@@ -614,25 +618,19 @@ class Herd {
     this.n = 0;
   }
   push(m: THREE.Matrix4, wall: THREE.Color, roof: THREE.Color, lit: number, seed: number): void {
-    if (this.n + 2 >= this.room) {
-      const old = this.mesh;
-      const next = this.make(this.room * 2);
-      (next.instanceMatrix.array as Float32Array).set(old.instanceMatrix.array as Float32Array);
-      for (const k of ['iWall', 'iRoof'])
-        ((next.geometry.getAttribute(k) as THREE.BufferAttribute).array as Float32Array).set(
-          (old.geometry.getAttribute(k) as THREE.BufferAttribute).array as Float32Array,
-        );
+    if (this.n >= this.room) {
+      const { mesh: old, wall: oldWall, roof: oldRoof } = this;
+      this.mesh = this.make(this.room * 2);
+      this.mesh.places.set(old.places);
+      (this.wall.array as Float32Array).set(oldWall.array as Float32Array);
+      (this.roof.array as Float32Array).set(oldRoof.array as Float32Array);
       this.group.remove(old);
-      old.geometry.dispose();
       old.dispose();
-      this.mesh = next;
     }
     const i = this.n;
-    m.toArray(this.mesh.instanceMatrix.array as Float32Array, i * 16);
-    const w = (this.mesh.geometry.getAttribute('iWall') as THREE.BufferAttribute)
-      .array as Float32Array;
-    const r = (this.mesh.geometry.getAttribute('iRoof') as THREE.BufferAttribute)
-      .array as Float32Array;
+    m.toArray(this.mesh.places, i * 16);
+    const w = this.wall.array as Float32Array;
+    const r = this.roof.array as Float32Array;
     w[i * 4] = wall.r;
     w[i * 4 + 1] = wall.g;
     w[i * 4 + 2] = wall.b;
@@ -644,19 +642,11 @@ class Herd {
     this.n += 1;
   }
   end(): void {
-    const n = this.n;
-    // Never a lone instance: pad with one of no size.
-    if (n === 1) {
-      (this.mesh.instanceMatrix.array as Float32Array).fill(0, 16, 32);
-      this.mesh.count = 2;
-    } else this.mesh.count = n;
-    this.mesh.visible = n > 0;
-    this.mesh.instanceMatrix.needsUpdate = true;
-    (this.mesh.geometry.getAttribute('iWall') as THREE.BufferAttribute).needsUpdate = true;
-    (this.mesh.geometry.getAttribute('iRoof') as THREE.BufferAttribute).needsUpdate = true;
+    this.mesh.many = this.n;
+    this.mesh.visible = this.n > 0;
+    this.mesh.refresh();
   }
   dispose(): void {
-    this.mesh.geometry.dispose();
     this.mesh.dispose();
     this.geometry.dispose();
   }
@@ -683,7 +673,7 @@ export function buildSettlements(
 ): Settlements {
   const { grid } = planet;
   const group = new THREE.Group();
-  const material = buildingMaterial();
+  const material = crowdMaterial(buildingMaterial(), false);
   const groundMat = groundMaterial();
   const herds = new Map<string, Herd>();
   const herd = (key: string, make: () => THREE.BufferGeometry, room = 8): Herd => {
@@ -718,9 +708,8 @@ export function buildSettlements(
   }
   const PUFFS = Math.round(260 * detail) + 8;
   const puffGeo = new THREE.IcosahedronGeometry(1, 2);
-  puffGeo.setAttribute('iPuff', new THREE.InstancedBufferAttribute(new Float32Array(PUFFS * 4), 4));
-  const puffs = new THREE.InstancedMesh(puffGeo, puffMat, PUFFS);
-  puffs.frustumCulled = false;
+  const iPuff = new THREE.InstancedBufferAttribute(new Float32Array(PUFFS * 4), 4);
+  const puffs = new Crowd(puffGeo, crowdMaterial(puffMat, false), PUFFS, { extra: { iPuff } });
   puffs.renderOrder = 8;
   group.add(puffs);
 
@@ -1137,7 +1126,7 @@ export function buildSettlements(
       // Turbines and smoke are the only things that move here every frame.
       bladeHerd.begin();
       let n = 0;
-      const tone = (puffGeo.getAttribute('iPuff') as THREE.BufferAttribute).array as Float32Array;
+      const tone = iPuff.array as Float32Array;
       const near = altitude < 175;
       for (const b of visible) {
         const { d } = b;
@@ -1161,7 +1150,7 @@ export function buildSettlements(
               s.z + Math.sin(k * 3 + clock * 0.2) * 0.08 * t,
             ).applyMatrix4(b.landmark);
             M.makeScale(size, size, size).setPosition(V);
-            M.toArray(puffs.instanceMatrix.array as Float32Array, n * 16);
+            M.toArray(puffs.places, n * 16);
             tone[n * 4] = s.tone[0];
             tone[n * 4 + 1] = s.tone[1];
             tone[n * 4 + 2] = s.tone[2];
@@ -1184,7 +1173,7 @@ export function buildSettlements(
           const a = k * 2.4;
           V.set(Math.cos(a) * age * 0.5, y, Math.sin(a) * age * 0.5).applyMatrix4(f.d.landmark);
           M.makeScale(size, size, size).setPosition(V);
-          M.toArray(puffs.instanceMatrix.array as Float32Array, n * 16);
+          M.toArray(puffs.places, n * 16);
           tone.set(
             k < 5
               ? [2.6, 1.5, 0.6, 0.95]
@@ -1199,11 +1188,9 @@ export function buildSettlements(
       if (flying && !rocketMesh.parent) group.add(rocketMesh);
       else if (!flying && rocketMesh.parent) group.remove(rocketMesh);
       bladeHerd.end();
-      if (n === 1) (puffs.instanceMatrix.array as Float32Array).fill(0, 16, 32);
-      puffs.count = n === 1 ? 2 : n;
+      puffs.many = n;
       puffs.visible = n > 0;
-      puffs.instanceMatrix.needsUpdate = true;
-      (puffGeo.getAttribute('iPuff') as THREE.BufferAttribute).needsUpdate = true;
+      puffs.refresh();
     },
     dispose() {
       for (const h of herds.values()) h.dispose();

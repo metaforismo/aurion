@@ -379,7 +379,7 @@ export class BaseRenderer {
   private placeCamera(): void {
     if (this.body === 'earth') {
       this.controls.target.set(0, 8, 30);
-      this.camera.position.set(430, 290, 620);
+      this.camera.position.set(415, 205, 600);
     } else {
       this.controls.target.set(0, 8, 0);
       this.camera.position.set(172, 82, 236);

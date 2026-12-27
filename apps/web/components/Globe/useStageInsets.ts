@@ -4,7 +4,7 @@
 // cover, measured from the DOM because both can be opened, closed or
 // collapsed. Also published as CSS variables so floating controls can centre
 // themselves in the space that is actually free:
-//   left: var(--stage-center)
+//   left: var(--stage-center); max-width: var(--stage-width)
 
 import { useEffect, useState, useSyncExternalStore } from 'react';
 
@@ -35,6 +35,7 @@ export function useStageInsets(): StageInsets | undefined {
     const root = document.documentElement;
     if (!wide) {
       root.style.setProperty('--stage-center', '50%');
+      root.style.removeProperty('--stage-width');
       return;
     }
     const measure = () => {
@@ -45,6 +46,7 @@ export function useStageInsets(): StageInsets | undefined {
         right: Math.round(rail ? window.innerWidth - rail.left + 8 : 8),
       };
       root.style.setProperty('--stage-center', `${(next.left + window.innerWidth - next.right) / 2}px`);
+      root.style.setProperty('--stage-width', `${window.innerWidth - next.left - next.right - 16}px`);
       setInsets((prev) => (prev && prev.left === next.left && prev.right === next.right ? prev : next));
     };
     measure();
@@ -52,6 +54,7 @@ export function useStageInsets(): StageInsets | undefined {
     return () => {
       window.clearInterval(id);
       root.style.removeProperty('--stage-center');
+      root.style.removeProperty('--stage-width');
     };
   }, [wide]);
 

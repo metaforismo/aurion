@@ -383,7 +383,7 @@ export default function SystemView() {
       {/* Selected world card */}
       <section
         aria-live="polite"
-        className="glass-panel absolute bottom-[5.75rem] z-10 w-[min(30rem,calc(100%-2rem))] -translate-x-1/2 rounded-2xl p-4 lg:bottom-[7rem]"
+        className="glass-panel absolute bottom-[5.75rem] z-10 w-[min(30rem,calc(100%-2rem))] lg:max-w-[var(--stage-width,30rem)] -translate-x-1/2 rounded-2xl p-4 lg:bottom-[7rem]"
         style={{ left: 'var(--stage-center, 50%)' }}
       >
         <div className="flex items-start justify-between gap-3">

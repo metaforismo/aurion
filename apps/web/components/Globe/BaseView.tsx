@@ -217,7 +217,7 @@ export default function BaseView({ body, onLeave }: { body: BaseBody; onLeave: (
         </p>
       </div>
 
-      <div className="glass-panel absolute bottom-[5.75rem] left-4 z-10 w-[min(30rem,calc(100%-5.5rem))] rounded-2xl px-4 py-3 lg:bottom-[7rem] lg:left-[var(--stage-center,50%)] lg:-translate-x-1/2">
+      <div className="glass-panel absolute bottom-[5.75rem] left-4 z-10 w-[min(30rem,calc(100%-5.5rem))] lg:max-w-[var(--stage-width,30rem)] rounded-2xl px-4 py-3 lg:bottom-[7rem] lg:left-[var(--stage-center,50%)] lg:-translate-x-1/2">
         <div className="flex items-center justify-between gap-2">
           <h3 className="font-display font-normal [font-size-adjust:none] text-[19px] leading-tight text-fg">
             {t(`label.${body}`)}
@@ -289,10 +289,7 @@ export default function BaseView({ body, onLeave }: { body: BaseBody; onLeave: (
         </div>
       </div>
 
-      <div
-        className="absolute bottom-[5.75rem] right-4 z-10 flex flex-col gap-1 lg:bottom-[7rem]"
-        data-stage-inset="right"
-      >
+      <div className="absolute bottom-[5.75rem] right-4 z-10 flex flex-col gap-1 rounded-xl bg-black/45 p-1 backdrop-blur-md lg:bottom-[7rem] lg:flex-row">
         {body === 'earth' ? (
           <IconButton
             icon={night ? Sun : Moon}

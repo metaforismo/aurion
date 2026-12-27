@@ -50,8 +50,8 @@ export function LaunchStep({
         {labels.nationId && labels.nationColor ? (
           <Crest id={labels.nationId} color={labels.nationColor} size={64} />
         ) : null}
-        <div className="min-w-0 flex-1">
-          <p className="font-display text-[27px] font-normal leading-tight [font-size-adjust:none] text-fg">
+        <div className="min-w-0 flex-[1_1_14rem]">
+          <p className="font-display text-[23px] sm:text-[27px] font-normal leading-tight [font-size-adjust:none] text-fg">
             {labels.nation
               ? t('launch.headline', { nation: labels.nation, world: labels.world })
               : t('launch.loadingWorld')}

@@ -128,23 +128,18 @@ function Step1({
   onCancel: () => void;
   t: (key: string, values?: Record<string, string | number>) => string;
 }) {
-  // Countdown from STEP_1_COOLDOWN_MS to 0 in 100 ms increments, so the player
+  // Countdown from STEP_1_COOLDOWN_MS to 0, refreshed every 100 ms, so the player
   // sees the timer tick down on the button label. We start the timer as soon
   // as the component mounts (the modal's focus-trap also activates here).
   const [remainingMs, setRemainingMs] = useState(STEP_1_COOLDOWN_MS);
   useEffect(() => {
-    // Single interval for the whole countdown (instead of re-creating one per
-    // 100ms state change). Cleared either when the countdown bottoms out or
-    // when the modal unmounts mid-count.
+    // Measured on the clock, not in ticks: on a busy machine ticks arrive
+    // late, and three seconds must stay three seconds.
+    const end = performance.now() + STEP_1_COOLDOWN_MS;
     const id = window.setInterval(() => {
-      setRemainingMs((prev) => {
-        const next = prev - 100;
-        if (next <= 0) {
-          window.clearInterval(id);
-          return 0;
-        }
-        return next;
-      });
+      const left = Math.max(0, end - performance.now());
+      setRemainingMs(left);
+      if (left === 0) window.clearInterval(id);
     }, 100);
     return () => window.clearInterval(id);
   }, []);
