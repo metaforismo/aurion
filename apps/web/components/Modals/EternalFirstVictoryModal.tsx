@@ -49,9 +49,7 @@ export function EternalFirstVictoryModal() {
         </button>
       }
     >
-      <p className="leading-relaxed text-fg">
-        {t('body', { condition: conditionName })}
-      </p>
+      <p className="leading-relaxed text-fg">{t('body', { condition: conditionName })}</p>
     </Modal>
   );
 }

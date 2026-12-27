@@ -5,14 +5,14 @@
 // the assembly has already decided.
 
 import type { UNResolution } from '@aurion/engine';
-import { Globe, Plus, X } from 'lucide-react';
+import { Globe, Plus, X } from '../icons';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 import { useGameStore } from '../../lib/store';
 import { Button, Chip, EmptyState, SectionTitle, Stat } from '../ui';
 
-import { CountryDot } from './diplomacy/parts';
+import { Crest } from '../ui/Crest';
 import { useWorld, type World } from './diplomacy/world';
 import { UNProposeForm } from './UNProposeForm';
 import { UNResolutionCard } from './UNResolutionCard';
@@ -67,7 +67,15 @@ export function UNPanel({ onErrors }: { onErrors?: (errors: string[]) => void })
             {t('empty')}
           </EmptyState>
         ) : (
-          open.map((r) => <UNResolutionCard key={r.id} w={w} resolution={r} isCouncil={isCouncil} onErrors={onErrors} />)
+          open.map((r) => (
+            <UNResolutionCard
+              key={r.id}
+              w={w}
+              resolution={r}
+              isCouncil={isCouncil}
+              onErrors={onErrors}
+            />
+          ))
         )}
       </section>
 
@@ -90,10 +98,15 @@ export function UNPanel({ onErrors }: { onErrors?: (errors: string[]) => void })
           </>
         ) : (
           <>
-            <p className="text-[11px] leading-snug text-fg-faint">
+            <p className="text-[13px] leading-snug text-fg-faint">
               {isCouncil ? t('propose.introCouncil') : t('propose.introAssembly')}
             </p>
-            <Button variant="primary" icon={Plus} onClick={() => setProposing(true)} data-testid="un-propose-open">
+            <Button
+              variant="primary"
+              icon={Plus}
+              onClick={() => setProposing(true)}
+              data-testid="un-propose-open"
+            >
               {t('propose.open')}
             </Button>
           </>
@@ -107,10 +120,21 @@ export function UNPanel({ onErrors }: { onErrors?: (errors: string[]) => void })
         ) : (
           <>
             {shownClosed.map((r) => (
-              <UNResolutionCard key={r.id} w={w} resolution={r} isCouncil={isCouncil} onErrors={onErrors} />
+              <UNResolutionCard
+                key={r.id}
+                w={w}
+                resolution={r}
+                isCouncil={isCouncil}
+                onErrors={onErrors}
+              />
             ))}
             {closed.length > HISTORY_PREVIEW ? (
-              <Button size="sm" variant="ghost" aria-expanded={allHistory} onClick={() => setAllHistory((v) => !v)}>
+              <Button
+                size="sm"
+                variant="ghost"
+                aria-expanded={allHistory}
+                onClick={() => setAllHistory((v) => !v)}
+              >
                 {allHistory ? t('historyLess') : t('historyAll', { n: closed.length })}
               </Button>
             ) : null}
@@ -143,7 +167,7 @@ function Floor({
   return (
     <section
       aria-label={t('hero.label')}
-      className="rounded-xl border border-accent/25 bg-gradient-to-br from-accent/[0.09] via-transparent to-[#5cc8ff]/[0.06] p-4"
+      className="rounded-xl border border-accent/25 bg-gradient-to-br from-accent/[0.09] via-transparent to-info/[0.06] p-4"
     >
       <div className="flex items-start justify-between gap-3">
         <Stat
@@ -153,15 +177,24 @@ function Floor({
           value={waiting}
           hint={t('hero.onFloor', { n: open.length })}
         />
-        <Chip tone={isCouncil ? 'accent' : 'neutral'}>{isCouncil ? t('councilMember') : t('assemblyMember')}</Chip>
+        <Chip tone={isCouncil ? 'accent' : 'neutral'}>
+          {isCouncil ? t('councilMember') : t('assemblyMember')}
+        </Chip>
       </div>
-      <p className="mt-2 text-[11px] leading-snug text-fg-muted">{isCouncil ? t('hero.seatCouncil') : t('hero.seatAssembly')}</p>
-      <dl className="mt-3 grid grid-cols-2 gap-2 border-t border-white/10 pt-3">
+      <p className="mt-2 text-[13px] leading-snug text-fg-muted">
+        {isCouncil ? t('hero.seatCouncil') : t('hero.seatAssembly')}
+      </p>
+      <dl className="mt-3 grid grid-cols-2 gap-2 border-t border-accent/20 pt-3">
         <Stat size="sm" label={t('hero.tabled')} value={tabled} />
-        <Stat size="sm" label={t('hero.passed')} value={passed} tone={passed > 0 ? 'success' : 'neutral'} />
+        <Stat
+          size="sm"
+          label={t('hero.passed')}
+          value={passed}
+          tone={passed > 0 ? 'success' : 'neutral'}
+        />
       </dl>
-      <div className="mt-3 border-t border-white/10 pt-3">
-        <div className="mb-1.5 text-[10px] font-medium uppercase tracking-[0.12em] text-fg-faint">{t('hero.council')}</div>
+      <div className="mt-3 border-t border-accent/20 pt-3">
+        <div className="mb-1.5 text-[14px] font-medium text-fg-muted">{t('hero.council')}</div>
         <ul className="flex flex-wrap gap-1.5">
           {council.map((id) => {
             const c = w.state.countries[id];
@@ -172,11 +205,11 @@ function Floor({
                 key={id}
                 className={
                   isPlayer
-                    ? 'inline-flex items-center gap-1.5 rounded-full border border-accent/40 bg-accent/10 px-2 py-0.5 text-[11px] text-accent'
-                    : 'inline-flex items-center gap-1.5 rounded-full border border-white/10 px-2 py-0.5 text-[11px] text-fg-muted'
+                    ? 'inline-flex items-center gap-1.5 rounded-full border border-accent/40 bg-accent/10 px-2 py-0.5 text-[13px] text-accent'
+                    : 'inline-flex items-center gap-1.5 rounded-full border border-accent/20 px-2 py-0.5 text-[13px] text-fg-muted'
                 }
               >
-                <CountryDot color={isPlayer ? 'var(--color-accent)' : c.color} className="h-2 w-2" />
+                <Crest id={id} color={c.color} size={18} />
                 {w.nameOf(id)}
               </li>
             );

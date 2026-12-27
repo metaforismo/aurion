@@ -15,8 +15,8 @@ import {
   Sparkles,
   UserSearch,
   Users,
-  type LucideIcon,
-} from 'lucide-react';
+  type Glyph,
+} from '../icons';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useMemo } from 'react';
 import {
@@ -44,7 +44,7 @@ export type EventModalProps = {
   scenario: Scenario;
 };
 
-const TAG_META: Record<EventTag, { icon: LucideIcon; tone: Tone }> = {
+const TAG_META: Record<EventTag, { icon: Glyph; tone: Tone }> = {
   politics: { icon: Landmark, tone: 'neutral' },
   faction: { icon: Users, tone: 'neutral' },
   economy: { icon: Coins, tone: 'accent' },
@@ -110,7 +110,9 @@ export function EventModal({ event, scenario }: EventModalProps) {
           </Button>
         }
       >
-        <p className="text-fg-muted">{t('modals.event.unknownDefinition', { id: event.definitionId })}</p>
+        <p className="text-fg-muted">
+          {t('modals.event.unknownDefinition', { id: event.definitionId })}
+        </p>
       </Modal>
     );
   }
@@ -122,7 +124,11 @@ export function EventModal({ event, scenario }: EventModalProps) {
     <Modal
       title={
         <span className="flex flex-col gap-2">
-          <Chip tone={meta?.tone ?? 'neutral'} icon={meta?.icon ?? Newspaper} className="self-start">
+          <Chip
+            tone={meta?.tone ?? 'neutral'}
+            icon={meta?.icon ?? Newspaper}
+            className="self-start"
+          >
             {tFx(`tag.${tag ?? 'default'}`)}
           </Chip>
           <span>{tScenario(definition.nameKey)}</span>
@@ -132,11 +138,14 @@ export function EventModal({ event, scenario }: EventModalProps) {
       size="md"
       descriptionId={`event-${event.definitionId}-desc`}
     >
-      <p id={`event-${event.definitionId}-desc`} className="text-[15px] leading-relaxed text-fg-muted">
+      <p
+        id={`event-${event.definitionId}-desc`}
+        className="text-[15px] leading-relaxed text-fg-muted"
+      >
         {tScenario(definition.descriptionKey)}
       </p>
 
-      <p className="mt-5 text-[11px] font-semibold uppercase tracking-[0.16em] text-fg-faint">{tFx('choose')}</p>
+      <p className="mt-5 text-[14px] font-semibold text-fg-faint">{tFx('choose')}</p>
       <ul className="mt-2 flex flex-col gap-2">
         {definition.choices.map((choice, idx) => {
           const chips = state
@@ -150,14 +159,16 @@ export function EventModal({ event, scenario }: EventModalProps) {
                 type="button"
                 onClick={() => pick(idx)}
                 aria-label={`${tFx('option', { n: idx + 1 })}: ${tScenario(choice.labelKey)}`}
-                className="group w-full rounded-xl border border-white/12 bg-white/[0.04] px-4 py-3 text-left transition-colors hover:border-accent/70 hover:bg-accent/10 focus-visible:border-accent focus-visible:bg-accent/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+                className="group w-full rounded-xl border border-accent/20 bg-white/[0.04] px-4 py-3 text-left transition-colors hover:border-accent/70 hover:bg-accent/10 focus-visible:border-accent focus-visible:bg-accent/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
               >
                 <span className="flex items-start gap-3">
                   <span className="mt-0.5">
                     <Kbd>{idx + 1}</Kbd>
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block text-sm font-medium text-fg">{tScenario(choice.labelKey)}</span>
+                    <span className="block text-sm font-medium text-fg">
+                      {tScenario(choice.labelKey)}
+                    </span>
                     <span className="mt-2 flex flex-wrap gap-1">
                       {chips.length === 0 ? (
                         <Chip>{tFx('none')}</Chip>
@@ -221,7 +232,10 @@ function describeEffect(
       };
     case 'research': {
       const tech = scenario.techTree.find((x) => x.id === summary.techId);
-      return { label: tFx('research', { name: tech ? tScenario(tech.nameKey) : summary.techId }), tone: 'info' };
+      return {
+        label: tFx('research', { name: tech ? tScenario(tech.nameKey) : summary.techId }),
+        tone: 'info',
+      };
     }
     case 'none':
       return null;

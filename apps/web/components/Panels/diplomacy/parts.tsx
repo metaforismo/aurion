@@ -3,12 +3,13 @@
 // Small building blocks shared by the foreign-affairs panels, so a country,
 // an attitude or a priced action looks the same in all four.
 
-import { ArrowRight, X } from 'lucide-react';
+import { ArrowRight, X } from '../../icons';
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 
 import { cn } from '../../../lib/cn';
 import { Button, Chip, IconButton, TONE_TEXT, type ButtonProps, type Tone } from '../../ui';
+import { Crest } from '../../ui/Crest';
 
 import { STANCE_TONE, attitudeTone, formatAttitude, type Stance } from './world';
 
@@ -18,16 +19,6 @@ export function StanceChip({ stance }: { stance: Stance }) {
 }
 
 /** Colour swatch that stands for a country wherever its name appears. */
-export function CountryDot({ color, className }: { color: string; className?: string }) {
-  return (
-    <span
-      aria-hidden
-      className={cn('inline-block h-2.5 w-2.5 shrink-0 rounded-full ring-1 ring-white/20', className)}
-      style={{ backgroundColor: color }}
-    />
-  );
-}
-
 /**
  * Attitude on its real −100..100 scale: a bar growing from the centre, with
  * optional tick marks for the thresholds that unlock actions.
@@ -50,7 +41,7 @@ export function AttitudeBar({
       <span
         className={cn(
           'absolute top-0 h-full rounded-full transition-[width,left] duration-500',
-          tone === 'success' ? 'bg-success' : tone === 'danger' ? 'bg-[#ff5d4d]' : 'bg-white/60',
+          tone === 'success' ? 'bg-success' : tone === 'danger' ? 'bg-danger' : 'bg-white/60',
         )}
         style={{ left: clamped >= 0 ? '50%' : `${50 - width}%`, width: `${Math.max(1.5, width)}%` }}
       />
@@ -76,12 +67,14 @@ export function AttitudeValue({ attitude, className }: { attitude: number; class
 
 /** Header of a dossier: who the current target is, and a way to let go of it. */
 export function TargetHeader({
+  id,
   name,
   color,
   caption,
   aside,
   onClear,
 }: {
+  id: string;
   name: string;
   color: string;
   caption?: ReactNode;
@@ -91,15 +84,24 @@ export function TargetHeader({
   const t = useTranslations('panelDiplomacy.picker');
   return (
     <div className="flex items-start gap-3">
-      <span aria-hidden className="mt-0.5 h-9 w-1.5 shrink-0 rounded-full" style={{ backgroundColor: color }} />
+      <Crest id={id} color={color} size={52} className="-my-0.5" />
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-          <h3 className="truncate text-base font-semibold leading-tight text-fg">{name}</h3>
+          <h3 className="truncate font-display font-normal [font-size-adjust:none] text-[21px] leading-tight text-fg">
+            {name}
+          </h3>
           {aside}
         </div>
-        {caption ? <p className="mt-0.5 text-[11px] leading-snug text-fg-faint">{caption}</p> : null}
+        {caption ? (
+          <p className="mt-0.5 text-[13px] leading-snug text-fg-faint">{caption}</p>
+        ) : null}
       </div>
-      <IconButton icon={X} label={t('clear')} onClick={onClear} className="-mr-1.5 -mt-1.5 h-8 w-8" />
+      <IconButton
+        icon={X}
+        label={t('clear')}
+        onClick={onClear}
+        className="-mr-1.5 -mt-1.5 h-8 w-8"
+      />
     </div>
   );
 }
@@ -132,11 +134,11 @@ export function ActionCard({
   children?: ReactNode;
 }) {
   return (
-    <li className="rounded-xl border border-white/[0.08] bg-white/[0.03] p-3">
+    <li className="rounded-xl border border-accent/20 bg-white/[0.03] p-3">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
           <h4 className="text-[13px] font-semibold leading-tight text-fg">{title}</h4>
-          <p className="mt-1 text-[11px] leading-snug text-fg-muted">{effect}</p>
+          <p className="mt-1 text-[13px] leading-snug text-fg-muted">{effect}</p>
         </div>
         <Button
           size="sm"
@@ -150,7 +152,7 @@ export function ActionCard({
           {cta}
         </Button>
       </div>
-      {blocked ? <p className="mt-2 text-[11px] leading-snug text-warning">{blocked}</p> : null}
+      {blocked ? <p className="mt-2 text-[13px] leading-snug text-warning">{blocked}</p> : null}
       {children}
     </li>
   );
@@ -162,7 +164,7 @@ export function PanelLink({ children, onClick }: { children: ReactNode; onClick:
     <button
       type="button"
       onClick={onClick}
-      className="inline-flex items-center gap-1 rounded text-[11px] font-medium text-accent underline-offset-2 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+      className="inline-flex items-center gap-1 rounded text-[13px] font-medium text-accent underline-offset-2 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
     >
       {children}
       <ArrowRight aria-hidden className="h-3 w-3" />
@@ -184,9 +186,14 @@ export function Fact({
   words?: boolean;
 }) {
   return (
-    <div className="flex items-baseline justify-between gap-3 text-[11px]">
+    <div className="flex items-baseline justify-between gap-3 text-[13px]">
       <dt className="text-fg-faint">{label}</dt>
-      <dd className={cn('text-right', words ? 'text-fg-muted' : cn('numeric-tabular font-mono', TONE_TEXT[tone]))}>
+      <dd
+        className={cn(
+          'text-right',
+          words ? 'text-fg-muted' : cn('numeric-tabular font-mono', TONE_TEXT[tone]),
+        )}
+      >
         {children}
       </dd>
     </div>

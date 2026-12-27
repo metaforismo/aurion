@@ -5,7 +5,7 @@
 // ballot, when the player has not cast theirs yet.
 
 import type { UNResolution, UNVote } from '@aurion/engine';
-import { Check, ChevronDown, Minus, ShieldX, X } from 'lucide-react';
+import { Check, ChevronDown, Minus, ShieldX, X } from '../icons';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
@@ -26,7 +26,7 @@ const STATUS_TONE: Record<UNResolution['status'], Tone> = {
 
 const VOTE_FILL: Record<UNVote, string> = {
   yes: 'bg-success',
-  no: 'bg-[#ff5d4d]',
+  no: 'bg-danger',
   abstain: 'bg-white/40',
   veto: 'bg-warning',
 };
@@ -100,17 +100,21 @@ export function UNResolutionCard({
         <div className="min-w-0 flex-1">
           <h4 className="text-[13px] font-semibold leading-tight text-fg">{text.title}</h4>
           {text.title !== t(`kind.${resolution.kind}`) ? (
-            <p className="mt-0.5 text-[10px] font-medium uppercase tracking-[0.12em] text-fg-faint">
+            <p className="mt-0.5 text-[14px] font-medium text-fg-muted">
               {t(`kind.${resolution.kind}`)}
             </p>
           ) : null}
         </div>
         <Chip tone={STATUS_TONE[resolution.status]}>{t(`status.${resolution.status}`)}</Chip>
       </div>
-      {text.description ? <p className="text-[11px] leading-snug text-fg-muted">{text.description}</p> : null}
+      {text.description ? (
+        <p className="text-[13px] leading-snug text-fg-muted">{text.description}</p>
+      ) : null}
 
       <dl className="flex flex-col gap-1">
-        <Fact label={t('card.proposer')} words>{w.nameOf(resolution.proposerCountryId)}</Fact>
+        <Fact label={t('card.proposer')} words>
+          {w.nameOf(resolution.proposerCountryId)}
+        </Fact>
         {target ? (
           <Fact label={t('card.target')} words>
             {target}
@@ -131,34 +135,48 @@ export function UNResolutionCard({
         <div
           className="flex h-2 overflow-hidden rounded-full bg-white/10"
           role="img"
-          aria-label={t('tally.aria', { yes: tally.yes, no: tally.no, abstain: tally.abstain, veto: tally.veto })}
+          aria-label={t('tally.aria', {
+            yes: tally.yes,
+            no: tally.no,
+            abstain: tally.abstain,
+            veto: tally.veto,
+          })}
         >
           {VOTES.map((v) =>
             tally[v] > 0 ? (
-              <span key={v} className={cn('h-full', VOTE_FILL[v])} style={{ width: `${(tally[v] / total) * 100}%` }} />
+              <span
+                key={v}
+                className={cn('h-full', VOTE_FILL[v])}
+                style={{ width: `${(tally[v] / total) * 100}%` }}
+              />
             ) : null,
           )}
         </div>
-        <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[11px] text-fg-muted">
+        <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[13px] text-fg-muted">
           {VOTES.filter((v) => v !== 'veto' || tally.veto > 0).map((v) => (
             <span key={v} className="inline-flex items-center gap-1">
               <span aria-hidden className={cn('h-2 w-2 rounded-full', VOTE_FILL[v])} />
               {t(`vote.${v}`)} <span className="numeric-tabular text-fg">{tally[v]}</span>
             </span>
           ))}
-          {voting && tally.pending > 0 ? <span className="text-fg-faint">{t('tally.pending', { n: tally.pending })}</span> : null}
+          {voting && tally.pending > 0 ? (
+            <span className="text-fg-faint">{t('tally.pending', { n: tally.pending })}</span>
+          ) : null}
         </div>
         <button
           type="button"
           aria-expanded={showVotes}
           onClick={() => setShowVotes((v) => !v)}
-          className="mt-1.5 inline-flex items-center gap-1 rounded text-[11px] font-medium text-fg-muted hover:text-fg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className="mt-1.5 inline-flex items-center gap-1 rounded text-[13px] font-medium text-fg-muted hover:text-fg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           {t('detailedVotes')}
-          <ChevronDown aria-hidden className={cn('h-3.5 w-3.5 transition-transform', showVotes && 'rotate-180')} />
+          <ChevronDown
+            aria-hidden
+            className={cn('h-3.5 w-3.5 transition-transform', showVotes && 'rotate-180')}
+          />
         </button>
         {showVotes ? (
-          <dl className="mt-1.5 flex flex-col gap-1.5 text-[11px] leading-snug">
+          <dl className="mt-1.5 flex flex-col gap-1.5 text-[13px] leading-snug">
             {VOTES.filter((v) => tally[v] > 0).map((v) => (
               <div key={v}>
                 <dt className="font-semibold text-fg">{t(`vote.${v}`)}</dt>
@@ -174,7 +192,7 @@ export function UNResolutionCard({
         ) : null}
       </div>
 
-      <div className="flex flex-col gap-1.5 border-t border-white/10 pt-2.5 text-[11px] leading-snug">
+      <div className="flex flex-col gap-1.5 border-t border-accent/20 pt-2.5 text-[13px] leading-snug">
         {voting ? (
           <>
             <p className="text-fg-muted">
@@ -182,7 +200,8 @@ export function UNResolutionCard({
             </p>
             {onFail.length > 0 ? (
               <p className="text-fg-muted">
-                <span className="font-semibold text-[#ff8a7d]">{t('effects.ifFailed')}</span> {onFail.join(' ')}
+                <span className="font-semibold text-danger">{t('effects.ifFailed')}</span>{' '}
+                {onFail.join(' ')}
               </p>
             ) : null}
           </>
@@ -203,30 +222,46 @@ export function UNResolutionCard({
         myVote === undefined ? (
           <div className="flex flex-col gap-2" role="group" aria-label={t('vote.label')}>
             <div className="grid grid-cols-3 gap-2">
-              <Button size="sm" icon={Check} onClick={() => void cast('yes')} data-testid="un-vote-yes">
+              <Button
+                size="sm"
+                icon={Check}
+                onClick={() => void cast('yes')}
+                data-testid="un-vote-yes"
+              >
                 {t('vote.yes')}
               </Button>
               <Button size="sm" icon={X} onClick={() => void cast('no')} data-testid="un-vote-no">
                 {t('vote.no')}
               </Button>
-              <Button size="sm" icon={Minus} onClick={() => void cast('abstain')} data-testid="un-vote-abstain">
+              <Button
+                size="sm"
+                icon={Minus}
+                onClick={() => void cast('abstain')}
+                data-testid="un-vote-abstain"
+              >
                 {t('vote.abstain')}
               </Button>
             </div>
             {isCouncil ? (
-              <Button size="sm" variant="danger" icon={ShieldX} onClick={veto} data-testid="un-vote-veto">
+              <Button
+                size="sm"
+                variant="danger"
+                icon={ShieldX}
+                onClick={veto}
+                data-testid="un-vote-veto"
+              >
                 {t('vote.vetoCta')}
               </Button>
             ) : null}
-            <p className="text-[11px] leading-snug text-fg-faint">{t('vote.rules')}</p>
+            <p className="text-[13px] leading-snug text-fg-faint">{t('vote.rules')}</p>
           </div>
         ) : (
-          <p role="status" className="text-[11px] text-fg-muted" data-testid="un-voted">
+          <p role="status" className="text-[13px] text-fg-muted" data-testid="un-voted">
             {t('alreadyVoted', { vote: t(`vote.${myVote}`) })}
           </p>
         )
       ) : myVote !== undefined ? (
-        <p className="text-[11px] text-fg-faint">{t('youVoted', { vote: t(`vote.${myVote}`) })}</p>
+        <p className="text-[13px] text-fg-faint">{t('youVoted', { vote: t(`vote.${myVote}`) })}</p>
       ) : null}
     </Card>
   );

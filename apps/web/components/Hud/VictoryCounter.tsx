@@ -29,7 +29,6 @@
 
 'use client';
 
-import { Trophy } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useId, useRef, useState } from 'react';
 import type { VictoryConditionDef, VictoryConditionId } from '@aurion/engine';
@@ -38,6 +37,7 @@ import { cn } from '../../lib/cn';
 import type { ScenarioId } from '../../lib/scenarios';
 import { useGameStore } from '../../lib/store';
 import { useScenarioMessages } from '../Panels/shared/useScenarioMessages';
+import { Emblem } from '../ui/Emblem';
 // Note: a `selectVictoryProgress` selector is exported from the store for
 // callers (and tests) that want both numbers as one object. We deliberately
 // don't subscribe through it here because it would allocate a fresh object
@@ -58,9 +58,7 @@ export function VictoryCounter() {
   // in the scenario side-car bundle, not in the global UI messages. We load
   // the side-car here so the popover can resolve them; the hook returns the
   // raw key on miss, which we degrade further to a sensible fallback below.
-  const scenarioId = useGameStore(
-    (s) => (s.scenario?.id ?? null) as ScenarioId | null,
-  );
+  const scenarioId = useGameStore((s) => (s.scenario?.id ?? null) as ScenarioId | null);
   const { t: tScenario } = useScenarioMessages(scenarioId);
 
   // Close on outside click while open.
@@ -99,8 +97,7 @@ export function VictoryCounter() {
   // reading in Eternal mode. We hide it when there's no condition to
   // measure (`total === 0`) so the chip never grows a rule under "0/0".
   const showProgress = total > 0;
-  const progressPct =
-    total > 0 ? Math.min(100, Math.max(0, (count / total) * 100)) : 0;
+  const progressPct = total > 0 ? Math.min(100, Math.max(0, (count / total) * 100)) : 0;
 
   return (
     <div ref={containerRef} className="relative flex items-center gap-2">
@@ -117,7 +114,7 @@ export function VictoryCounter() {
         title={t('counter', { unlocked: count, total })}
         disabled={popoverDisabled}
         className={cn(
-          'flex items-baseline gap-1.5 text-sm transition-colors',
+          'flex items-center gap-1.5 text-sm transition-colors [text-shadow:0_1px_3px_rgba(0,0,0,0.8)]',
           popoverDisabled
             ? 'cursor-default text-fg-muted opacity-70'
             : open
@@ -127,8 +124,8 @@ export function VictoryCounter() {
                 : 'text-fg-muted hover:text-accent',
         )}
       >
-        <Trophy aria-hidden className="h-4 w-4" />
-        <span className="numeric-tabular font-mono">
+        <Emblem name="trophy" className="h-8 w-8 self-center" />
+        <span className="numeric-tabular text-[18px] font-extrabold">
           {count}/{total}
         </span>
         <span className="hidden text-xs xl:inline">{t('unlocked')}</span>
@@ -140,7 +137,7 @@ export function VictoryCounter() {
           aria-valuenow={count}
           aria-valuemin={0}
           aria-valuemax={total}
-          className="block h-[3px] w-[60px] overflow-hidden rounded-lg bg-accent-soft"
+          className="block h-[3px] w-[60px] overflow-hidden rounded-lg bg-white/20"
         >
           <span
             aria-hidden="true"
@@ -150,11 +147,7 @@ export function VictoryCounter() {
         </span>
       ) : null}
       {open && !popoverDisabled ? (
-        <VictoryPopover
-          conditions={conditionList}
-          unlocked={unlockedList}
-          tScenario={tScenario}
-        />
+        <VictoryPopover conditions={conditionList} unlocked={unlockedList} tScenario={tScenario} />
       ) : null}
     </div>
   );
@@ -172,11 +165,7 @@ type VictoryPopoverProps = {
   tScenario: (key: string | undefined | null) => string;
 };
 
-function VictoryPopover({
-  conditions,
-  unlocked,
-  tScenario,
-}: VictoryPopoverProps) {
+function VictoryPopover({ conditions, unlocked, tScenario }: VictoryPopoverProps) {
   const t = useTranslations('hud.victory');
   // We also keep the root translator as a fallback — generic victory keys
   // (`victory.economic.name`) are shipped in the global UI bundle and only
@@ -191,12 +180,9 @@ function VictoryPopover({
       role="dialog"
       aria-modal={false}
       aria-labelledby={titleId}
-      className="glass-surface absolute right-0 z-30 mt-2 w-64 rounded-lg glass-panel p-3 "
+      className="glass-surface absolute right-0 top-full z-30 mt-2 w-64 rounded-lg glass-panel p-3 "
     >
-      <h3
-        id={titleId}
-        className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-fg-muted"
-      >
+      <h3 id={titleId} className="mb-2 text-[14px] font-semibold text-fg-muted">
         {t('popoverTitle')}
       </h3>
       <ul className="flex flex-col gap-1.5">
@@ -214,7 +200,7 @@ function VictoryPopover({
                 'flex items-center justify-between gap-2 rounded-xl border px-2 py-1.5 text-xs',
                 isUnlocked
                   ? 'border-accent/40 bg-accent/10 text-fg'
-                  : 'border-white/10 bg-white/[0.04] text-fg-muted',
+                  : 'border-accent/20 bg-white/[0.04] text-fg-muted',
               )}
             >
               <span className="truncate">{label}</span>

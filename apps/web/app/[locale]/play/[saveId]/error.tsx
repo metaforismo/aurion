@@ -105,7 +105,7 @@ export default function PlayError({ error, reset }: ErrorPageProps) {
           {label('retry')}
         </button>
         <Link
-          href="/"
+          href="/atlante"
           className="rounded-xl border border-white/15 bg-white/[0.05] px-4 py-2.5 text-sm text-fg transition hover:border-white/30 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
         >
           {label('home')}

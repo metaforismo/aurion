@@ -1,10 +1,9 @@
 'use client';
 
-// The playable Earth: a satellite globe with the political layer, capitals
-// and a "live map" of what is happening in the world right now. Replaces
-// the old SVG atlas on the play screen.
+// The playable Earth: the living globe with every nation on its own zones,
+// its cities and works standing on them, and a "live map" of what is
+// happening in the world right now.
 
-import { geoEquirectangular, geoPath } from 'd3-geo';
 import {
   AlertTriangle,
   Atom,
@@ -25,14 +24,17 @@ import {
   Swords,
   Unlink,
   Zap,
-  type LucideIcon,
-} from 'lucide-react';
+  type Glyph,
+} from '../icons';
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { claimableTerritories, COSMOS_PROJECTS } from '@aurion/engine';
 import type { Country, CountryId, GameState, IntelLevel } from '@aurion/engine';
 
-import { buildGeoCountries, countryAt, greatCircle, midpoint, type GeoCountry } from '../../lib/globe/geo';
+import { buildGeoCountries, midpoint, placesOf, type Place } from '../../lib/globe/geo';
+import type { EarthPicture } from '../../lib/globe/earth-renderer';
+import type { ZonePaint } from '../../lib/globe/board';
+import type { Seats } from '../../lib/globe/earth';
 import { loadWorld, type WorldCollection } from '../../lib/geo/world';
 import type { ScenarioId } from '../../lib/scenarios';
 import { selectOpenEvent, useGameStore } from '../../lib/store';
@@ -43,7 +45,13 @@ import { IconButton } from '../ui';
 import { CapitalMarker, NewsPill, type MarkerTone } from './markers';
 import BaseView from './BaseView';
 import TerritoryCard from './TerritoryCard';
-import { BLOC_HEX, OverlaySwitch, computeIntelMask, type BlocColorKey, type OverlayMode } from './overlay';
+import {
+  BLOC_HEX,
+  OverlaySwitch,
+  computeIntelMask,
+  type BlocColorKey,
+  type OverlayMode,
+} from './overlay';
 import { useWideStage, type StageInsets } from './useStageInsets';
 import PlanetView, { type PlanetMarker, type PlanetViewHandle } from './PlanetView';
 
@@ -51,7 +59,7 @@ const GOLD = '#E8B45A';
 
 /** How long a diplomatic headline stays pinned to the globe, in weeks. */
 /** The icon each Earth megaproject leaves on the map once built. */
-const EARTH_STRUCTURE_ICON: Readonly<Record<string, LucideIcon>> = {
+const EARTH_STRUCTURE_ICON: Readonly<Record<string, Glyph>> = {
   earth_smart_grid: Zap,
   earth_quantum_net: Cpu,
   earth_arcologies: Building2,
@@ -63,7 +71,7 @@ const EARTH_STRUCTURE_ICON: Readonly<Record<string, LucideIcon>> = {
 const NEWS_WEEKS = 20;
 /** How long the outcome of a covert operation stays pinned on the globe. */
 const SPY_NEWS_WEEKS = 8;
-const NEWS_STYLE: Record<WorldNewsKind, { icon: LucideIcon; tone: MarkerTone }> = {
+const NEWS_STYLE: Record<WorldNewsKind, { icon: Glyph; tone: MarkerTone }> = {
   warStart: { icon: Swords, tone: 'danger' },
   peace: { icon: HeartHandshake, tone: 'success' },
   alliance: { icon: Handshake, tone: 'success' },
@@ -80,74 +88,74 @@ function relationOf(state: GameState, a: CountryId, b: CountryId) {
   return state.relations[relKey(a, b) as keyof typeof state.relations];
 }
 
-function hexToRgba(hex: string, alpha: number): string {
-  const h = hex.replace('#', '');
-  const n = parseInt(h.length === 3 ? h.replace(/./g, (c) => c + c) : h, 16);
-  return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${alpha})`;
-}
-
-type CountryPaint = { fill: string | null; stroke: string; width: number; glow?: string };
-
-/** Resolve how a featured country is painted for the active overlay. */
+/** How a nation's zones and border are painted for the active overlay. */
 function paintFor(
   state: GameState,
   country: Country,
   overlay: OverlayMode,
   selectedId: CountryId | null,
   intel: Map<CountryId, string>,
-): CountryPaint {
+): ZonePaint {
   const isPlayer = country.id === state.playerCountryId;
   const rel = isPlayer ? undefined : relationOf(state, state.playerCountryId, country.id);
-  let fill: string | null = hexToRgba(country.color, 0.2);
-  let stroke = 'rgba(255,255,255,0.6)';
-  let width = 2.6;
-  let glow: string | undefined;
+  const paint: ZonePaint = {
+    fill: country.color,
+    fillAlpha: 0.3,
+    line: country.color,
+    lineAlpha: 0.95,
+    weight: 0.3,
+  };
+  const wash = (color: string, alpha: number) => {
+    paint.fill = color;
+    paint.fillAlpha = alpha;
+    paint.line = color;
+  };
 
   if (overlay === 'alliances' || overlay === 'none') {
     if (rel?.atWar) {
-      fill = 'rgba(255,70,55,0.42)';
-      stroke = 'rgba(255,110,95,0.95)';
-      glow = 'rgba(255,70,55,0.9)';
-      width = 3.4;
+      wash('#ff4a37', overlay === 'none' ? 0.42 : 0.6);
+      paint.weight = 0.5;
+      paint.bright = true;
     } else if (rel?.treaties.includes('alliance')) {
-      fill = overlay === 'alliances' ? 'rgba(95,224,160,0.4)' : 'rgba(95,224,160,0.24)';
-      stroke = 'rgba(130,240,185,0.9)';
+      wash('#5fe0a0', overlay === 'alliances' ? 0.55 : 0.32);
     } else if (rel?.treaties.includes('sanctions') && overlay === 'alliances') {
-      fill = 'rgba(255,171,64,0.36)';
-      stroke = 'rgba(255,190,110,0.9)';
+      wash('#ffab40', 0.5);
     } else if (overlay === 'alliances') {
-      fill = 'rgba(255,255,255,0.06)';
+      wash('#cfd4dc', 0.14);
     }
   }
   if (overlay === 'tension') {
-    const att = rel?.attitude ?? 0;
     // Hostile → red, friendly → teal.
-    const t = Math.max(-1, Math.min(1, att / 100));
-    fill = t < 0 ? `rgba(255,80,60,${0.15 + -t * 0.45})` : `rgba(90,210,190,${0.1 + t * 0.35})`;
+    const v = Math.max(-1, Math.min(1, (rel?.attitude ?? 0) / 100));
+    if (v < 0) wash('#ff503c', 0.24 + -v * 0.5);
+    else wash('#5ad2be', 0.18 + v * 0.45);
   }
   if (overlay === 'intel') {
     const level = isPlayer ? 'full' : (intel.get(country.id) ?? 'none');
-    const a = level === 'full' ? 0.46 : level === 'partial' ? 0.32 : level === 'rumors' ? 0.18 : 0.04;
-    fill = `rgba(92,200,255,${a})`;
-    stroke = 'rgba(140,215,255,0.8)';
+    wash(
+      '#5cc8ff',
+      level === 'full' ? 0.7 : level === 'partial' ? 0.48 : level === 'rumors' ? 0.28 : 0.06,
+    );
   }
   if (overlay === 'blocs') {
     const key: BlocColorKey = country.blocId ?? 'unaligned';
-    fill = hexToRgba(BLOC_HEX[key], 0.38);
-    stroke = hexToRgba(BLOC_HEX[key], 0.95);
+    wash(BLOC_HEX[key], 0.55);
   }
   if (isPlayer) {
-    stroke = GOLD;
-    width = 5;
-    glow = 'rgba(232,180,90,0.95)';
-    if (overlay === 'none' || overlay === 'alliances') fill = 'rgba(232,180,90,0.26)';
+    if (overlay === 'none' || overlay === 'alliances') paint.fill = GOLD;
+    paint.fillAlpha = Math.max(0.3, overlay === 'none' ? 0.3 : paint.fillAlpha);
+    paint.line = '#ffc861';
+    paint.lineAlpha = 1;
+    paint.weight = 0.62;
+    paint.bright = true;
   }
   if (country.id === selectedId && !isPlayer) {
-    stroke = 'rgba(255,255,255,0.98)';
-    width = 4.5;
-    glow = 'rgba(255,255,255,0.8)';
+    paint.line = '#fffaf0';
+    paint.lineAlpha = 1;
+    paint.weight = 0.62;
+    paint.bright = true;
   }
-  return { fill, stroke, width, glow };
+  return paint;
 }
 
 export default function GlobeMap({ insets }: { insets: StageInsets | undefined }) {
@@ -172,7 +180,9 @@ export default function GlobeMap({ insets }: { insets: StageInsets | undefined }
   const [hover, setHover] = useState<{ id: CountryId; x: number; y: number } | null>(null);
   const [zoomDistance, setZoomDistance] = useState(2.6);
 
+  const atlas = state?.atlas;
   useEffect(() => {
+    if (atlas) return;
     let cancelled = false;
     void loadWorld()
       .then((w) => {
@@ -182,16 +192,21 @@ export default function GlobeMap({ insets }: { insets: StageInsets | undefined }
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [atlas]);
 
-  const geo = useMemo<GeoCountry[]>(
-    () => (world ? buildGeoCountries(world, scenario?.id) : []),
-    [world, scenario?.id],
-  );
+  // Labels and arcs stand where the capitals were really built.
+  const [seats, setSeats] = useState<Seats | null>(null);
+  const geo = useMemo<Place[]>(() => {
+    if (!atlas && !world) return [];
+    const list: Place[] = atlas ? placesOf(atlas) : buildGeoCountries(world!, scenario?.id);
+    return seats ? list.map((g) => ({ ...g, anchor: seats.get(g.iso) ?? g.anchor })) : list;
+  }, [atlas, world, scenario?.id, seats]);
+
+  const byIso = useMemo(() => new Map(geo.map((g) => [g.iso, g])), [geo]);
 
   /** In-game country id → geographic entry (largest feature wins). */
   const geoById = useMemo(() => {
-    const out = new Map<CountryId, GeoCountry>();
+    const out = new Map<CountryId, Place>();
     for (const g of geo) {
       if (!g.countryId) continue;
       const prev = out.get(g.countryId);
@@ -207,11 +222,9 @@ export default function GlobeMap({ insets }: { insets: StageInsets | undefined }
   );
 
   // ---- Political overlay --------------------------------------------------
-  // A compact signature of everything the overlay depends on, so the 8-MP
-  // canvas is only repainted when the picture actually changes.
   const paints = useMemo(() => {
-    if (!state) return new Map<CountryId, CountryPaint>();
-    const out = new Map<CountryId, CountryPaint>();
+    if (!state) return new Map<CountryId, ZonePaint>();
+    const out = new Map<CountryId, ZonePaint>();
     for (const c of Object.values(state.countries)) {
       out.set(c.id, paintFor(state, c, overlay, selectedCountryId, intelMask));
     }
@@ -267,112 +280,122 @@ export default function GlobeMap({ insets }: { insets: StageInsets | undefined }
     return out;
   }, [state]);
 
-  const overlaySignature = useMemo(
-    () =>
-      JSON.stringify([
-        Array.from(paints.entries()),
-        wars,
-        alliances,
-        spyArcs,
-        land,
-        selectedTerritory,
-        geo.length,
-      ]),
-    [paints, wars, alliances, spyArcs, land, selectedTerritory, geo.length],
-  );
-
-  useEffect(() => {
-    if (!ready || geo.length === 0) return;
-    viewRef.current?.drawOverlay((ctx, w, h) => {
-      const projection = geoEquirectangular()
-        .scale(w / (2 * Math.PI))
-        .translate([w / 2, h / 2]);
-      const path = geoPath(projection, ctx);
-      ctx.lineJoin = 'round';
-
-      // Every border, faintly — the satellite image stays the hero.
-      ctx.beginPath();
-      for (const g of geo) if (!g.countryId) path(g.feature);
-      ctx.strokeStyle = 'rgba(255,255,255,0.2)';
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
-
-      // Unaligned land: protectorates in their holder's colour, the one being
-      // integrated and the ones within reach as dashed outlines.
-      if (land) {
-        const byIso = new Map(geo.map((g) => [g.iso, g]));
-        const outline = (iso: string, style: string, width: number, dash: number[], fill?: string) => {
-          const g = byIso.get(iso);
-          if (!g || g.countryId) return;
-          ctx.beginPath();
-          path(g.feature);
-          if (fill) {
-            ctx.fillStyle = fill;
-            ctx.fill();
-          }
-          ctx.setLineDash(dash);
-          ctx.strokeStyle = style;
-          ctx.lineWidth = width;
-          ctx.stroke();
-          ctx.setLineDash([]);
+  /** What the globe shows of the nations: their weight, colours and ties. */
+  const picture = useMemo<EarthPicture | null>(() => {
+    if (!state || geo.length === 0) return null;
+    const isoOfCountry = (id: CountryId) => geoById.get(id)?.iso ?? '';
+    const maxGdp = Math.max(...Object.values(state.countries).map((c) => c.economy.gdp), 1);
+    const nations: EarthPicture['nations'] = geo.map((g) => {
+      const c = g.countryId ? state.countries[g.countryId] : undefined;
+      if (!c || geoById.get(c.id)?.iso !== g.iso) {
+        return {
+          iso: g.iso,
+          weight: 0.02,
+          sectors: { agriculture: 0.3, industry: 0.3, services: 0.35, tech: 0.05 },
+          works: [],
         };
-        for (const iso of land.claimable) {
-          if (iso !== land.working) outline(iso, 'rgba(160,220,255,0.55)', 2, [6, 9]);
-        }
-        for (const [iso, owner] of land.held) {
-          const mine = owner === playerId;
-          const color = mine ? '#f5b450' : (state?.countries[owner]?.color ?? '#9aa7b5');
-          outline(iso, hexToRgba(color, 0.95), mine ? 3 : 2.4, [], hexToRgba(color, mine ? 0.3 : 0.28));
-        }
-        if (land.working) outline(land.working, 'rgba(245,180,80,0.95)', 3.4, [14, 9], 'rgba(245,180,80,0.1)');
-        if (selectedTerritory) outline(selectedTerritory, 'rgba(255,255,255,0.95)', 3, []);
       }
-
-      // Featured countries: tint + crisp border. Player last so its glow wins.
-      const featured = geo
-        .filter((g) => g.countryId && paints.has(g.countryId))
-        .sort((a, b) => Number(a.countryId === playerId) - Number(b.countryId === playerId));
-      for (const g of featured) {
-        const paint = paints.get(g.countryId!)!;
-        ctx.beginPath();
-        path(g.feature);
-        if (paint.fill) {
-          ctx.fillStyle = paint.fill;
-          ctx.fill();
-        }
-        ctx.shadowColor = paint.glow ?? 'transparent';
-        ctx.shadowBlur = paint.glow ? 14 : 0;
-        ctx.strokeStyle = paint.stroke;
-        ctx.lineWidth = paint.width;
-        ctx.stroke();
-        ctx.shadowBlur = 0;
-      }
-
-      const arc = (a: CountryId, b: CountryId, color: string, glow: string, dash: number[], width = 3.2) => {
-        const ga = geoById.get(a);
-        const gb = geoById.get(b);
-        if (!ga || !gb) return;
-        ctx.beginPath();
-        path({ type: 'LineString', coordinates: greatCircle(ga.anchor, gb.anchor) });
-        ctx.setLineDash(dash);
-        ctx.shadowColor = glow;
-        ctx.shadowBlur = 12;
-        ctx.strokeStyle = color;
-        ctx.lineWidth = width;
-        ctx.stroke();
-        ctx.setLineDash([]);
-        ctx.shadowBlur = 0;
+      const mine = c.id === state.playerCountryId;
+      return {
+        iso: g.iso,
+        // In steps, so the globe is not rebuilt for every coin earned.
+        weight: Math.round(Math.max(mine ? 0.4 : 0.1, (c.economy.gdp / maxGdp) ** 0.42) * 25) / 25,
+        sectors: {
+          agriculture: Math.round(c.economy.sectors.agriculture * 10) / 10,
+          industry: Math.round(c.economy.sectors.industry * 10) / 10,
+          services: Math.round(c.economy.sectors.services * 10) / 10,
+          tech: Math.round(c.economy.sectors.tech * 20) / 20,
+        },
+        works: mine ? (state.cosmos?.completed ?? []).filter((id) => id.startsWith('earth_')) : [],
       };
-      for (const al of alliances) arc(al.a, al.b, 'rgba(130,240,185,0.75)', 'rgba(95,224,160,0.8)', []);
-      for (const sp of spyArcs) {
-        if (sp.hostile) arc(sp.a, sp.b, 'rgba(255,160,130,1)', 'rgba(255,90,70,1)', [6, 9], 3);
-        else arc(sp.a, sp.b, 'rgba(150,225,255,1)', 'rgba(92,200,255,1)', [6, 9], 3);
-      }
-      for (const war of wars) arc(war.a, war.b, 'rgba(255,110,95,0.95)', 'rgba(255,70,55,1)', [14, 10]);
     });
-    // The signature captures every input of the draw closure.
+    const zones = new Map<string, ZonePaint>();
+    for (const g of geo) {
+      const p = g.countryId ? paints.get(g.countryId) : undefined;
+      if (p) zones.set(g.iso, p);
+    }
+    // Unaligned land: protectorates in their holder's colour, the one being
+    // integrated and the ones within reach.
+    if (land) {
+      const free = new Set(geo.filter((g) => !g.countryId).map((g) => g.iso));
+      for (const iso of land.claimable) {
+        if (free.has(iso))
+          zones.set(iso, {
+            fill: '#a0dcff',
+            fillAlpha: 0.1,
+            line: '#a0dcff',
+            lineAlpha: 0.75,
+            weight: 0.24,
+            dashed: true,
+          });
+      }
+      for (const [iso, owner] of land.held) {
+        const mine = owner === state.playerCountryId;
+        const color = mine ? GOLD : (state.countries[owner]?.color ?? '#9aa7b5');
+        if (free.has(iso))
+          zones.set(iso, {
+            fill: color,
+            fillAlpha: 0.26,
+            line: color,
+            lineAlpha: 0.95,
+            weight: mine ? 0.42 : 0.3,
+          });
+      }
+      if (land.working && free.has(land.working))
+        zones.set(land.working, {
+          fill: GOLD,
+          fillAlpha: 0.16,
+          line: GOLD,
+          lineAlpha: 1,
+          weight: 0.5,
+          dashed: true,
+        });
+    }
+    if (selectedTerritory) {
+      const was = zones.get(selectedTerritory);
+      zones.set(selectedTerritory, {
+        fill: was?.fill ?? '#fffaf0',
+        fillAlpha: was?.fillAlpha ?? 0.12,
+        line: '#fffaf0',
+        lineAlpha: 1,
+        weight: 0.6,
+        bright: true,
+      });
+    }
+    const arcs: EarthPicture['arcs'] = [
+      ...alliances.map((x) => ({ ...x, color: '#82f0b9', kind: 'pact' as const })),
+      ...wars.map((x) => ({ ...x, color: '#ff5a48', kind: 'war' as const })),
+      ...spyArcs.map((x) => ({
+        ...x,
+        color: x.hostile ? '#ffa082' : '#96e1ff',
+        kind: 'agent' as const,
+      })),
+    ].map((x) => ({
+      from: isoOfCountry(x.a),
+      to: isoOfCountry(x.b),
+      color: x.color,
+      kind: x.kind,
+    }));
+    return { nations, paints: zones, arcs, tick: Math.floor(state.tick / 4) * 4 };
+  }, [state, geo, geoById, paints, land, selectedTerritory, alliances, wars, spyArcs]);
+
+  // A signature of the picture, so the globe is touched only when it changes.
+  const signature = useMemo(
+    () =>
+      picture
+        ? JSON.stringify([picture.nations, [...picture.paints], picture.arcs, picture.tick])
+        : '',
+    [picture],
+  );
+  useEffect(() => {
+    if (!ready || !picture) return;
+    viewRef.current?.show(picture);
+    setSeats((was) => {
+      const now = viewRef.current?.seats() ?? null;
+      return was?.size === now?.size ? was : now ? new Map(now) : null;
+    });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ready, overlaySignature]);
+  }, [ready, signature]);
 
   // ---- Camera -------------------------------------------------------------
   const playerAnchor = playerId ? geoById.get(playerId)?.anchor : undefined;
@@ -415,19 +438,24 @@ export default function GlobeMap({ insets }: { insets: StageInsets | undefined }
   // ---- Pointer ------------------------------------------------------------
   const handlePick = useCallback(
     (lon: number, lat: number) => {
-      const hit = countryAt(geo, lon, lat);
+      const hit = byIso.get(viewRef.current?.isoAt(lon, lat) ?? '');
       selectCountry(hit?.countryId ?? null);
       // An unaligned country opens its own card (where the scenario has map data).
-      const unaligned = hit && !hit.countryId && scenario?.homeTerritories && hit.iso && hit.iso !== '010';
-      setSelectedTerritory((current) => (unaligned ? (current === hit.iso ? null : hit.iso) : null));
+      const unaligned =
+        hit && !hit.countryId && scenario?.homeTerritories && hit.iso && hit.iso !== '010';
+      setSelectedTerritory((current) =>
+        unaligned ? (current === hit.iso ? null : hit.iso) : null,
+      );
     },
-    [geo, selectCountry, scenario],
+    [byIso, selectCountry, scenario],
   );
 
   const lastHoverId = useRef<CountryId | null>(null);
   const handleHover = useCallback(
     (coords: { lon: number; lat: number } | null, x: number, y: number) => {
-      const id = coords ? (countryAt(geo, coords.lon, coords.lat)?.countryId ?? null) : null;
+      const id = coords
+        ? (byIso.get(viewRef.current?.isoAt(coords.lon, coords.lat) ?? '')?.countryId ?? null)
+        : null;
       if (!id) {
         if (lastHoverId.current !== null) {
           lastHoverId.current = null;
@@ -438,7 +466,7 @@ export default function GlobeMap({ insets }: { insets: StageInsets | undefined }
       lastHoverId.current = id;
       setHover({ id, x, y });
     },
-    [geo],
+    [byIso],
   );
 
   // ---- Markers ------------------------------------------------------------
@@ -486,12 +514,16 @@ export default function GlobeMap({ insets }: { insets: StageInsets | undefined }
         lon: g.anchor.lon,
         lat: g.anchor.lat,
         kind: 'label',
-        priority: (isPlayer ? 1000 : 0) + (c.id === selectedCountryId ? 900 : 0) + (c.economy.gdp / maxGdp) * 100,
-        width: name.length * 6.6 + (isPlayer ? 62 : 34),
+        priority:
+          (isPlayer ? 1000 : 0) +
+          (c.id === selectedCountryId ? 900 : 0) +
+          (c.economy.gdp / maxGdp) * 100,
+        width: name.length * 6.6 + (isPlayer ? 84 : 56),
         node: (
           <CapitalMarker
             name={name}
             tone={tone}
+            arms={{ id: c.id, color: c.color }}
             badge={isPlayer ? t('nation.youMarker') : undefined}
             selected={c.id === selectedCountryId}
             testId={`map-country-${c.id}`}
@@ -537,7 +569,8 @@ export default function GlobeMap({ insets }: { insets: StageInsets | undefined }
       const ga = geoById.get(r.countryA);
       const gb = geoById.get(r.countryB);
       if (!ga || !gb) continue;
-      const involvesPlayer = r.countryA === state.playerCountryId || r.countryB === state.playerCountryId;
+      const involvesPlayer =
+        r.countryA === state.playerCountryId || r.countryB === state.playerCountryId;
       pill(
         `news:war:${r.countryA}:${r.countryB}`,
         midpoint(ga.anchor, gb.anchor),
@@ -578,7 +611,8 @@ export default function GlobeMap({ insets }: { insets: StageInsets | undefined }
       if (mine) {
         const g = geoById.get(op.targetCountryId);
         if (!g) continue;
-        const outcome = op.status === 'completed' ? 'completed' : op.status === 'failed' ? 'failed' : 'detected';
+        const outcome =
+          op.status === 'completed' ? 'completed' : op.status === 'failed' ? 'failed' : 'detected';
         pill(`news:spy:${op.id}`, g.anchor, 3100, tGlobe(`news.spyDone.${outcome}`), {
           icon: outcome === 'detected' ? ShieldAlert : Eye,
           tone: outcome === 'completed' ? 'success' : outcome === 'failed' ? 'neutral' : 'danger',
@@ -588,12 +622,18 @@ export default function GlobeMap({ insets }: { insets: StageInsets | undefined }
       } else if (op.status === 'detected') {
         const g = geoById.get(op.ownerCountryId);
         if (!g) continue;
-        pill(`news:spy:${op.id}`, g.anchor, 3600, tGlobe('news.spyCaught', { name: nameOf(op.ownerCountryId) }), {
-          icon: ShieldAlert,
-          tone: 'danger',
-          age: ageLabel(endedAt),
-          onClick: openSpies,
-        });
+        pill(
+          `news:spy:${op.id}`,
+          g.anchor,
+          3600,
+          tGlobe('news.spyCaught', { name: nameOf(op.ownerCountryId) }),
+          {
+            icon: ShieldAlert,
+            tone: 'danger',
+            age: ageLabel(endedAt),
+            onClick: openSpies,
+          },
+        );
       } else if (op.result?.success && playerGeo) {
         // It worked and nobody was caught: the damage shows, the hand does not.
         pill(`news:spy:${op.id}`, playerGeo.anchor, 3600, tGlobe(`news.spyHit.${op.type}`), {
@@ -769,6 +809,7 @@ export default function GlobeMap({ insets }: { insets: StageInsets | undefined }
       <PlanetView
         ref={viewRef}
         body="earth"
+        atlas={atlas}
         ariaLabel={t('label')}
         markers={markers}
         initialDistance={2.9}
@@ -779,43 +820,48 @@ export default function GlobeMap({ insets }: { insets: StageInsets | undefined }
         onReady={() => setReady(true)}
       />
 
-      <div className="pointer-events-none absolute bottom-3 z-10 -translate-x-1/2" style={{ left: 'var(--stage-center, 50%)' }}>
-        <div className="pointer-events-auto">
-          <OverlaySwitch
-            mode={overlay}
-            onChange={setOverlay}
-            label={t('overlay.label')}
-            labels={overlayLabels}
-            blocsDisabledReason={hasBlocs ? undefined : t('overlay.blocsUnavailable')}
-            blocLabels={{
-              western: t('legend.bloc.western'),
-              eastern: t('legend.bloc.eastern'),
-              'non-aligned': t('legend.bloc.non-aligned'),
-              unaligned: t('legend.bloc.unaligned'),
-            }}
-            blocGroupLabel={t('legend.blocGroup')}
+      {/* The instruments beside the world: what to read on it, and the lens. */}
+      <div className="pointer-events-none absolute bottom-[5.75rem] right-3 z-10 flex flex-col items-end gap-2 lg:bottom-3">
+        <OverlaySwitch
+          mode={overlay}
+          onChange={setOverlay}
+          label={t('overlay.label')}
+          labels={overlayLabels}
+          blocsDisabledReason={hasBlocs ? undefined : t('overlay.blocsUnavailable')}
+          blocLabels={{
+            western: t('legend.bloc.western'),
+            eastern: t('legend.bloc.eastern'),
+            'non-aligned': t('legend.bloc.non-aligned'),
+            unaligned: t('legend.bloc.unaligned'),
+          }}
+          blocGroupLabel={t('legend.blocGroup')}
+        />
+        <div className="glass-panel pointer-events-auto flex flex-col rounded-lg p-0.5 lg:flex-row">
+          <IconButton
+            icon={Plus}
+            label={tGlobe('zoomIn')}
+            onClick={() => viewRef.current?.zoomBy(0.78)}
+            disabled={zoomDistance <= 1.18}
+          />
+          <IconButton
+            icon={Minus}
+            label={tGlobe('zoomOut')}
+            onClick={() => viewRef.current?.zoomBy(1.28)}
+            disabled={zoomDistance >= 4.2}
+          />
+          <IconButton icon={LocateFixed} label={tGlobe('home')} onClick={goHome} />
+          <IconButton
+            icon={Building2}
+            label={tGlobe('capital')}
+            onClick={() => setCapital(true)}
+            data-testid="capital-visit"
           />
         </div>
       </div>
 
-      <div
-        className="glass-panel pointer-events-auto absolute bottom-[7.25rem] z-10 flex flex-col rounded-xl p-0.5 lg:bottom-3"
-        style={{ right: wide && insets ? insets.right + 4 : 12 }}
-      >
-        <IconButton icon={Plus} label={tGlobe('zoomIn')} onClick={() => viewRef.current?.zoomBy(0.78)} disabled={zoomDistance <= 1.3} />
-        <IconButton icon={Minus} label={tGlobe('zoomOut')} onClick={() => viewRef.current?.zoomBy(1.28)} disabled={zoomDistance >= 4.15} />
-        <IconButton icon={LocateFixed} label={tGlobe('home')} onClick={goHome} />
-        <IconButton
-          icon={Building2}
-          label={tGlobe('capital')}
-          onClick={() => setCapital(true)}
-          data-testid="capital-visit"
-        />
-      </div>
-
       {state && scenario && selectedTerritory ? (
         <div
-          className="pointer-events-none absolute bottom-[6.75rem] z-10 -translate-x-1/2 lg:bottom-[4.75rem]"
+          className="pointer-events-none absolute bottom-[5.75rem] z-10 -translate-x-1/2 lg:bottom-[7rem]"
           style={{ left: 'var(--stage-center, 50%)' }}
         >
           <TerritoryCard
@@ -835,7 +881,7 @@ export default function GlobeMap({ insets }: { insets: StageInsets | undefined }
           style={{ left: Math.min(hover.x + 16, 9999), top: hover.y + 16 }}
         >
           <p className="font-semibold text-fg">{nameOf(tooltipCountry.id)}</p>
-          <p className="mt-0.5 text-[11px] text-fg-faint">
+          <p className="mt-0.5 text-[13px] text-fg-faint">
             {tooltipCountry.id === state.playerCountryId
               ? t('tooltip.player')
               : tooltipRel?.atWar
@@ -844,7 +890,10 @@ export default function GlobeMap({ insets }: { insets: StageInsets | undefined }
                   ? t('tooltip.alliance')
                   : `${t('tooltip.attitude')} ${tooltipRel ? Math.round(tooltipRel.attitude) : 0}`}
             {' · '}
-            {t('tooltip.intel')}: {t(`intel.${tooltipCountry.id === state.playerCountryId ? 'full' : (intelMask.get(tooltipCountry.id) ?? 'none')}`)}
+            {t('tooltip.intel')}:{' '}
+            {t(
+              `intel.${tooltipCountry.id === state.playerCountryId ? 'full' : (intelMask.get(tooltipCountry.id) ?? 'none')}`,
+            )}
           </p>
         </div>
       ) : null}

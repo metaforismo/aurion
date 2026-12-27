@@ -15,21 +15,26 @@ import '../globals.css';
 // Fonts are bundled with the app (variable woff2, latin subset) rather than
 // fetched from Google at build time: the build works offline and the game
 // never calls a font CDN.
-//
-// Space Grotesk: geometric sans for the UI. JetBrains Mono: every number that
-// changes in real time (tabular by default in globals.css).
-const spaceGrotesk = localFont({
-  src: '../fonts/space-grotesk-latin.woff2',
-  weight: '300 700',
+
+// Marcellus: the inscriptional face of titles, place names and chapters.
+const marcellus = localFont({
+  src: '../fonts/marcellus-latin.woff2',
+  weight: '400',
   display: 'swap',
-  variable: '--font-space-grotesk',
+  variable: '--font-marcellus',
 });
 
-const jetBrainsMono = localFont({
-  src: '../fonts/jetbrains-mono-latin.woff2',
-  weight: '100 800',
+// Alegreya Sans: what is read and operated in the living world. A calligrapher's
+// sans, so it sits beside Marcellus as handwriting beside an inscription.
+const alegreyaSans = localFont({
+  src: [
+    { path: '../fonts/alegreya-sans-latin-400-normal.woff2', weight: '400' },
+    { path: '../fonts/alegreya-sans-latin-500-normal.woff2', weight: '500' },
+    { path: '../fonts/alegreya-sans-latin-700-normal.woff2', weight: '700' },
+    { path: '../fonts/alegreya-sans-latin-800-normal.woff2', weight: '800' },
+  ],
   display: 'swap',
-  variable: '--font-jetbrains-mono',
+  variable: '--font-alegreya-sans',
 });
 
 export const metadata: Metadata = {
@@ -37,7 +42,7 @@ export const metadata: Metadata = {
     default: 'Aurion',
     template: '%s — Aurion',
   },
-  description: 'Real-time pausable geopolitical strategy',
+  description: 'Rekindle a dark planet: a living-world strategy game',
   applicationName: 'Aurion',
 };
 
@@ -72,7 +77,7 @@ export default async function LocaleLayout({
     <html
       lang={locale}
       data-scroll-behavior="smooth"
-      className={`${spaceGrotesk.variable} ${jetBrainsMono.variable} h-full`}
+      className={`${marcellus.variable} ${alegreyaSans.variable} h-full`}
     >
       <body className="min-h-full bg-bg font-sans text-fg antialiased">
         <NextIntlClientProvider locale={locale} messages={messages}>

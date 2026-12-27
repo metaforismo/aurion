@@ -4,7 +4,7 @@
 // faction, then apply. Nothing is sent to the engine until "Apply" — a tax
 // change moves faction satisfaction for real, so it should be a decision.
 
-import { Check, RotateCcw } from 'lucide-react';
+import { Check, RotateCcw } from '../../icons';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import type { FactionId } from '@aurion/engine';
@@ -71,22 +71,24 @@ export function TaxCard({
         }}
         data-testid="economy-tax-slider"
       />
-      <div className="mt-1 flex justify-between font-mono text-[10px] text-fg-faint" aria-hidden>
+      <div className="mt-1 flex justify-between font-mono text-[13px] text-fg-faint" aria-hidden>
         <span>0%</span>
         <span>{t('inForce', { rate: Math.round(rate) })}</span>
         <span>100%</span>
       </div>
 
       {changed ? (
-        <div className="mt-3 flex flex-col gap-2 border-t border-white/10 pt-3">
+        <div className="mt-3 flex flex-col gap-2 border-t border-accent/20 pt-3">
           <div className="flex items-baseline justify-between gap-3 text-[13px]">
             <span className="text-fg-muted">{t('incomeChange')}</span>
-            <span className={`numeric-tabular font-mono ${incomeDelta < 0 ? 'text-[#ff8a7d]' : 'text-success'}`}>
+            <span
+              className={`numeric-tabular font-mono ${incomeDelta < 0 ? 'text-danger' : 'text-success'}`}
+            >
               {signedMoney(incomeDelta, locale)} {t('perWeek')}
             </span>
           </div>
           <div>
-            <p className="mb-1.5 text-[11px] text-fg-faint">{t('reactions')}</p>
+            <p className="mb-1.5 text-[13px] text-fg-faint">{t('reactions')}</p>
             <ul className="flex flex-wrap gap-1">
               {reactions.map((r) => (
                 <li key={r.id}>
@@ -113,10 +115,16 @@ export function TaxCard({
           </div>
         </div>
       ) : (
-        <p className="mt-3 border-t border-white/10 pt-3 text-[11px] leading-snug text-fg-faint">{t('tradeOff')}</p>
+        <p className="mt-3 border-t border-accent/20 pt-3 text-[13px] leading-snug text-fg-faint">
+          {t('tradeOff')}
+        </p>
       )}
 
-      <p role="status" aria-live="polite" className={applied === null ? 'sr-only' : 'mt-2 text-[11px] text-success'}>
+      <p
+        role="status"
+        aria-live="polite"
+        className={applied === null ? 'sr-only' : 'mt-2 text-[13px] text-success'}
+      >
         {applied === null ? '' : t('applied', { rate: Math.round(applied) })}
       </p>
     </Card>

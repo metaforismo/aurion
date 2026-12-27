@@ -4,7 +4,7 @@
 // what the player built along the way, one concrete lesson after a defeat,
 // and a clear next move (including carrying a won game on as an Odyssey).
 
-import { Crown, Home, Infinity as InfinityIcon, RotateCcw, Skull } from 'lucide-react';
+import { Crown, Home, InfinityIcon, RotateCcw, Skull } from '../icons';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useRef } from 'react';
 import { kardashevType, spaceRaceLeader, type GameState } from '@aurion/engine';
@@ -83,19 +83,30 @@ export function WinLossModal() {
   const rating = cosmos?.kardashev ?? 0.7;
   const firsts = cosmos ? Object.values(cosmos.firsts).filter((c) => c === player.id).length : 0;
   const allies = Object.values(state.relations).filter(
-    (r) => (r.countryA === player.id || r.countryB === player.id) && r.treaties.includes('alliance'),
+    (r) =>
+      (r.countryA === player.id || r.countryB === player.id) && r.treaties.includes('alliance'),
   ).length;
   const years = Math.floor(state.tick / 52);
 
   const stats: { label: string; value: string; hint?: string }[] = [
-    { label: tEnd('stats.duration'), value: tEnd('stats.durationValue', { years, weeks: state.tick % 52 }).trim() },
-    { label: tEnd('stats.kardashev'), value: rating.toFixed(2), hint: tCosmos(`type.${kardashevType(rating)}`) },
+    {
+      label: tEnd('stats.duration'),
+      value: tEnd('stats.durationValue', { years, weeks: state.tick % 52 }).trim(),
+    },
+    {
+      label: tEnd('stats.kardashev'),
+      value: rating.toFixed(2),
+      hint: tCosmos(`type.${kardashevType(rating)}`),
+    },
     { label: tEnd('stats.projects'), value: String(cosmos?.completed.length ?? 0) },
     { label: tEnd('stats.firsts'), value: String(firsts) },
     { label: tEnd('stats.techs'), value: String(player.science.completedTechs.length) },
     {
       label: tEnd('stats.rank'),
-      value: tEnd('stats.rankValue', { rank: gdpRank(state), total: Object.keys(state.countries).length }),
+      value: tEnd('stats.rankValue', {
+        rank: gdpRank(state),
+        total: Object.keys(state.countries).length,
+      }),
       hint: money(player.economy.gdp, locale),
     },
     { label: tEnd('stats.allies'), value: String(allies) },
@@ -130,34 +141,35 @@ export function WinLossModal() {
           >
             <Icon aria-hidden className="h-6 w-6" />
           </span>
-          <p className="mt-4 text-[11px] font-semibold uppercase tracking-[0.28em]" style={{ color: tone }}>
+          <p className="mt-4 text-[14px] font-semibold" style={{ color: tone }}>
             {tEnd(isWin ? 'won.kicker' : 'lost.kicker')}
           </p>
-          <h2 id="end-screen-title" className="mt-1 text-4xl font-semibold tracking-tight text-fg sm:text-5xl">
+          <h2
+            id="end-screen-title"
+            className="mt-1 text-4xl font-semibold tracking-tight text-fg sm:text-5xl"
+          >
             {t(isWin ? 'wonTitle' : 'lostTitle')}
           </h2>
           <p className="mt-3 max-w-md text-[15px] leading-relaxed text-fg-muted">{reason}</p>
           {!isWin && lossReason ? (
-            <p className="mt-3 max-w-md rounded-xl border border-white/10 bg-white/[0.04] px-4 py-2.5 text-[13px] leading-relaxed text-fg-muted">
+            <p className="mt-3 max-w-md rounded-xl border border-accent/20 bg-white/[0.04] px-4 py-2.5 text-[13px] leading-relaxed text-fg-muted">
               {tEnd(`tip.${lossReason}`)}
             </p>
           ) : null}
         </div>
 
-        <h3 className="mt-7 text-[11px] font-semibold uppercase tracking-[0.16em] text-fg-faint">
-          {tEnd('stats.title')}
-        </h3>
+        <h3 className="mt-7 text-[14px] font-semibold text-fg-faint">{tEnd('stats.title')}</h3>
         <dl className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
           {stats.map((s) => (
-            <div key={s.label} className="rounded-xl border border-white/[0.08] bg-white/[0.03] p-3">
+            <div key={s.label} className="rounded-xl border border-accent/20 bg-white/[0.03] p-3">
               <Stat label={s.label} value={s.value} hint={s.hint} />
             </div>
           ))}
         </dl>
 
         {(state.history?.length ?? 0) >= 2 ? (
-          <details className="mt-5 rounded-xl border border-white/[0.08] bg-white/[0.02] p-3">
-            <summary className="cursor-pointer text-[11px] font-semibold uppercase tracking-[0.16em] text-fg-muted hover:text-fg focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent">
+          <details className="mt-5 rounded-xl border border-accent/20 bg-white/[0.02] p-3">
+            <summary className="cursor-pointer text-[14px] font-semibold text-fg-muted hover:text-fg focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent">
               {tStats('title')}
             </summary>
             <div className="mt-3">
@@ -168,14 +180,19 @@ export function WinLossModal() {
 
         <div className="mt-7 flex flex-col-reverse items-stretch gap-2 sm:flex-row sm:items-center sm:justify-end">
           <Link
-            href="/"
+            href="/atlante"
             className="inline-flex h-10 items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold text-fg-muted transition-colors hover:bg-white/[0.07] hover:text-fg focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
           >
             <Home aria-hidden className="h-4 w-4" />
             {tEnd('home')}
           </Link>
           {isWin ? (
-            <Button icon={InfinityIcon} onClick={continueAsOdyssey} title={tEnd('continueHint')} data-testid="end-continue">
+            <Button
+              icon={InfinityIcon}
+              onClick={continueAsOdyssey}
+              title={tEnd('continueHint')}
+              data-testid="end-continue"
+            >
               {tEnd('continue')}
             </Button>
           ) : null}

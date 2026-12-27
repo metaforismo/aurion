@@ -199,6 +199,8 @@ export type GameStoreState = {
   selectedPanel: PanelId;
   /** Whether the system drawer next to the dock is open. */
   panelOpen: boolean;
+  /** Whether the builder's tray is open above the dock. */
+  buildOpen: boolean;
   /** Which world the central stage is showing. */
   mapView: MapView;
   /** Whether the Earth view is down in the capital, and what to look at there. */
@@ -274,6 +276,8 @@ export type GameStoreState = {
   setMapView: (view: MapView) => void;
   /** Go down into the capital (optionally looking at a national work) or back up. */
   setCapital: (open: boolean, focus?: string | null) => void;
+  /** Open or close the builder's tray; it takes the drawer's place. */
+  setBuildOpen: (open: boolean) => void;
   /** Open a generic confirmation modal. */
   confirm: (request: ConfirmRequest) => void;
   /** Clear any pending confirmation request without invoking its callback. */
@@ -347,9 +351,7 @@ function getInitialSpeed(): Speed {
 
 type PanelPrefSlice = { preferredPanel: PanelId };
 
-const usePreferredPanel = create<
-  PanelPrefSlice & { setPreferredPanel: (p: PanelId) => void }
->()(
+const usePreferredPanel = create<PanelPrefSlice & { setPreferredPanel: (p: PanelId) => void }>()(
   persist(
     (set) => ({
       preferredPanel: 'economy',
@@ -387,6 +389,7 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
   pendingConfirm: null,
   selectedPanel: getInitialPanel(),
   panelOpen: true,
+  buildOpen: false,
   mapView: 'earth',
   capital: { open: false, focus: null },
   pendingAchievementToast: null,
@@ -428,8 +431,7 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
       // Re-loaded saves that already have ≥1 unlocked victory should NOT
       // re-trigger the celebratory modal — we treat those as "already
       // celebrated". Fresh games start at 0 and the next victory opens it.
-      eternalFirstVictoryShown:
-        (state.unlockedVictories?.length ?? 0) > 0,
+      eternalFirstVictoryShown: (state.unlockedVictories?.length ?? 0) > 0,
       // Loaded saves never auto-pop the inbound-strike modal; the event is
       // either already in the past (and harmless to ignore) or the player
       // already acknowledged it before saving.
@@ -475,8 +477,7 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
         pendingVictoryToast: null,
         // A reloaded save that already has at least one unlocked victory has
         // (by definition) been celebrated already; suppress the modal.
-        eternalFirstVictoryShown:
-          (entry.state.unlockedVictories?.length ?? 0) > 0,
+        eternalFirstVictoryShown: (entry.state.unlockedVictories?.length ?? 0) > 0,
         pendingNuclearStrikeIncoming: null,
       });
     } catch (err) {
@@ -611,12 +612,8 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
     // event ring buffer position so we don't re-fire the modal for events the
     // player has already seen on a prior tick. Defensive: if no event matches
     // (most ticks), the previous notification (or null) is preserved.
-    const nextIncoming = pickIncomingNuclearStrike(
-      reconciled,
-      current.state.events.length,
-    );
-    const pendingNuclearStrikeIncoming =
-      nextIncoming ?? current.pendingNuclearStrikeIncoming;
+    const nextIncoming = pickIncomingNuclearStrike(reconciled, current.state.events.length);
+    const pendingNuclearStrikeIncoming = nextIncoming ?? current.pendingNuclearStrikeIncoming;
 
     set({
       state: reconciled,
@@ -685,7 +682,9 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
     set({ pendingConfirm: null });
   },
 
-  setPanelOpen: (open) => set({ panelOpen: open }),
+  setPanelOpen: (open) => set(open ? { panelOpen: true, buildOpen: false } : { panelOpen: false }),
+
+  setBuildOpen: (open) => set(open ? { buildOpen: true, panelOpen: false } : { buildOpen: false }),
 
   continueAsOdyssey: () => {
     const { state } = get();
@@ -712,10 +711,11 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
     });
   },
   setMapView: (view) => set({ mapView: view }),
-  setCapital: (open, focus = null) => set(open ? { capital: { open, focus }, mapView: 'earth' } : { capital: { open, focus: null } }),
+  setCapital: (open, focus = null) =>
+    set(open ? { capital: { open, focus }, mapView: 'earth' } : { capital: { open, focus: null } }),
 
   setSelectedPanel: (panel) => {
-    set({ selectedPanel: panel, panelOpen: true });
+    set({ selectedPanel: panel, panelOpen: true, buildOpen: false });
     try {
       usePreferredPanel.getState().setPreferredPanel(panel);
     } catch {
@@ -897,8 +897,7 @@ function pickIncomingNuclearStrike(
     if (!ev) continue;
     if (ev.firedAtTick !== state.tick) break;
     const id = ev.definitionId;
-    if (typeof id !== 'string' || !id.startsWith(NUCLEAR_INCOMING_PREFIX))
-      continue;
+    if (typeof id !== 'string' || !id.startsWith(NUCLEAR_INCOMING_PREFIX)) continue;
     const rest = id.slice(NUCLEAR_INCOMING_PREFIX.length);
     // Trailing token must encode the kind. Tolerate either suffix order.
     let kind: 'tactical' | 'strategic' | null = null;
@@ -1070,9 +1069,10 @@ export function selectLossReason(s: GameStoreState): LossReason | null {
  * Returning a small derived object (rather than two separate selectors) lets
  * callers grab both numbers in a single store subscription.
  */
-export function selectVictoryProgress(
-  s: GameStoreState,
-): { unlocked: VictoryConditionId[]; total: number } {
+export function selectVictoryProgress(s: GameStoreState): {
+  unlocked: VictoryConditionId[];
+  total: number;
+} {
   const unlocked = s.state?.unlockedVictories ?? [];
   const total = s.scenario?.victoryConditions.length ?? 0;
   return { unlocked: [...unlocked], total };
@@ -1105,15 +1105,12 @@ export function selectIsDethrone(s: GameStoreState): boolean {
  *
  * Subsequent unlocked victories surface as toasts via `pendingVictoryToast`.
  */
-export function selectShouldShowEternalFirstVictory(
-  s: GameStoreState,
-): boolean {
+export function selectShouldShowEternalFirstVictory(s: GameStoreState): boolean {
   if (!selectIsEternal(s)) return false;
   const unlocked = s.state?.unlockedVictories ?? [];
   if (unlocked.length === 0) return false;
   return s.eternalFirstVictoryShown === false;
 }
-
 
 /**
  * Internal: same logic as `selectIronMan`, but takes raw `(scenario, state)`
@@ -1121,12 +1118,8 @@ export function selectShouldShowEternalFirstVictory(
  * without going through the selector indirection. Falsy unless the scenario
  * declares the currently-active difficulty AND that entry has `ironMan: true`.
  */
-function isIronManActive(
-  scenario: Scenario | null,
-  state: GameState | null,
-): boolean {
+function isIronManActive(scenario: Scenario | null, state: GameState | null): boolean {
   if (!scenario || !state) return false;
   const tuning = scenario.difficulties.find((d) => d.id === state.difficultyId);
   return tuning?.ironMan === true;
 }
-

@@ -5,7 +5,7 @@
 // recommended default, so "Start" works from anywhere and the manifest on
 // the right always shows the whole plan.
 
-import { ArrowLeft, ArrowRight, Check, Rocket } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, Rocket } from '../../icons';
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
@@ -159,9 +159,7 @@ export function Wizard() {
   return (
     <main className="mx-auto grid w-full max-w-[1400px] flex-1 gap-6 px-4 pb-32 pt-6 sm:px-8 lg:grid-cols-[minmax(0,1fr)_340px] lg:pb-10">
       <section className="min-w-0">
-        <h1 className="font-mono text-[11px] font-semibold uppercase tracking-[0.28em] text-accent">
-          {t('title')}
-        </h1>
+        <h1 className="font-mono text-[14px] font-semibold text-accent">{t('title')}</h1>
 
         <StepRail steps={steps} current={step} onJump={goTo} />
 
@@ -171,13 +169,13 @@ export function Wizard() {
           style={{ animation: 'rise-in 260ms cubic-bezier(0, 0, 0.2, 1) both' }}
         >
           <header className="mb-5 mt-6" aria-live="polite">
-            <p className="font-mono text-[11px] text-fg-faint">
+            <p className="font-mono text-[13px] text-fg-faint">
               {t('stepOf', { current: index + 1, total: steps.length })}
             </p>
             <h2
               data-step-heading
               tabIndex={-1}
-              className="mt-1 text-balance text-2xl font-bold tracking-tight text-fg outline-none sm:text-3xl"
+              className="mt-1 font-display font-normal [font-size-adjust:none] text-balance text-3xl leading-tight text-fg outline-none sm:text-4xl"
             >
               {t(`steps.${step}.title`)}
             </h2>
@@ -208,7 +206,7 @@ export function Wizard() {
               {tCommon('back')}
             </Button>
           )}
-          <p className="flex flex-1 flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[11px] text-fg-faint">
+          <p className="flex flex-1 flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[13px] text-fg-faint">
             <span className="inline-flex items-center gap-1.5">
               <Kbd>↑</Kbd>
               <Kbd>↓</Kbd> {t('keys.choose')}
@@ -237,7 +235,7 @@ export function Wizard() {
           {error ? (
             <p
               role="alert"
-              className="mt-4 rounded-lg border border-[#ff5d4d]/35 bg-[#ff5d4d]/[0.08] px-3 py-2 text-sm text-[#ffb0a6]"
+              className="mt-4 rounded-lg border border-danger/35 bg-danger/[0.08] px-3 py-2 text-sm text-[#ffb0a6]"
             >
               {error}
             </p>
@@ -342,7 +340,7 @@ function StepRail({
                 <span
                   aria-hidden
                   className={cn(
-                    'grid h-5 w-5 place-items-center rounded-full font-mono text-[10px] font-semibold',
+                    'grid h-5 w-5 place-items-center rounded-full font-mono text-[13px] font-semibold',
                     isCurrent
                       ? 'bg-accent text-black'
                       : done

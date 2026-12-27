@@ -4,7 +4,7 @@
 // explains where that income comes from, then offers the two levers the
 // engine has: the tax rate and investments.
 
-import { AlertTriangle, ChevronRight, Rocket, TrendingDown, TrendingUp } from 'lucide-react';
+import { AlertTriangle, ChevronRight, Rocket, TrendingDown, TrendingUp } from '../icons';
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import { useMemo } from 'react';
 import {
@@ -74,7 +74,9 @@ export function EconomyPanel({ onErrors }: { onErrors?: (errors: string[]) => vo
   const megaprojects = useMemo(() => {
     if (!state?.cosmos) return null;
     const techs = scenario?.techTree ?? [];
-    const next = COSMOS_PROJECTS.filter((def) => getProjectStatus(state, def, techs).status === 'available')
+    const next = COSMOS_PROJECTS.filter(
+      (def) => getProjectStatus(state, def, techs).status === 'available',
+    )
       .map((def) => ({ def, price: effectiveProjectCost(state, def) }))
       .sort((a, b) => a.price - b.price)[0];
     return { building: state.cosmos.active.length, next };
@@ -98,9 +100,7 @@ export function EconomyPanel({ onErrors }: { onErrors?: (errors: string[]) => vo
         className="rounded-xl border border-accent/25 bg-gradient-to-br from-accent/[0.09] via-transparent to-transparent p-4"
       >
         <div className="flex items-center justify-between gap-2">
-          <h3 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-fg-muted">
-            {t('hero.treasury')}
-          </h3>
+          <h3 className="text-[14px] font-semibold text-fg-muted">{t('hero.treasury')}</h3>
           <Chip tone={net < 0 ? 'danger' : 'success'} icon={net < 0 ? TrendingDown : TrendingUp}>
             <span className="numeric-tabular font-mono" data-testid="economy-net-income">
               {signedMoney(net, locale)}
@@ -111,7 +111,7 @@ export function EconomyPanel({ onErrors }: { onErrors?: (errors: string[]) => vo
         <p
           className={cn(
             'numeric-tabular mt-2 font-mono text-4xl font-semibold leading-none',
-            treasury < 0 ? 'text-[#ff8a7d]' : 'text-fg',
+            treasury < 0 ? 'text-danger' : 'text-fg',
           )}
           data-testid="economy-treasury"
         >
@@ -120,19 +120,24 @@ export function EconomyPanel({ onErrors }: { onErrors?: (errors: string[]) => vo
         <div className="mt-3">
           <IncomeTrend samples={history} />
         </div>
-        <dl className="mt-3 grid grid-cols-3 gap-2 border-t border-white/10 pt-3 text-center">
+        <dl className="mt-3 grid grid-cols-3 gap-2 border-t border-accent/20 pt-3 text-center">
           <div>
-            <dt className="text-[10px] uppercase tracking-wider text-fg-faint">{t('hero.gdp')}</dt>
+            <dt className="text-[14px] text-fg-muted">{t('hero.gdp')}</dt>
             <dd className="numeric-tabular font-mono text-sm text-fg">{money(gdp, locale)}</dd>
           </div>
           <div>
-            <dt className="text-[10px] uppercase tracking-wider text-fg-faint">{t('hero.rank')}</dt>
-            <dd className={cn('numeric-tabular font-mono text-sm', rank.rank === 1 ? 'text-accent' : 'text-fg')}>
+            <dt className="text-[14px] text-fg-muted">{t('hero.rank')}</dt>
+            <dd
+              className={cn(
+                'numeric-tabular font-mono text-sm',
+                rank.rank === 1 ? 'text-accent' : 'text-fg',
+              )}
+            >
               {t('hero.rankValue', { rank: rank.rank, total: rank.total })}
             </dd>
           </div>
           <div>
-            <dt className="text-[10px] uppercase tracking-wider text-fg-faint">{t('hero.taxRate')}</dt>
+            <dt className="text-[14px] text-fg-muted">{t('hero.taxRate')}</dt>
             <dd className="numeric-tabular font-mono text-sm text-fg">{Math.round(taxRate)}%</dd>
           </div>
         </dl>
@@ -140,15 +145,21 @@ export function EconomyPanel({ onErrors }: { onErrors?: (errors: string[]) => vo
 
       {treasury < 0 ? (
         <Card tone="danger" role="alert" className="flex gap-2.5">
-          <AlertTriangle aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-[#ff8a7d]" />
+          <AlertTriangle aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-danger" />
           <p className="text-xs leading-relaxed text-fg">
-            {t('warning.inTheRed', { weeks: redWeeks, left: Math.max(0, redLimit - redWeeks), limit: redLimit })}
+            {t('warning.inTheRed', {
+              weeks: redWeeks,
+              left: Math.max(0, redLimit - redWeeks),
+              limit: redLimit,
+            })}
           </p>
         </Card>
       ) : runway !== null ? (
         <Card tone="warning" className="flex gap-2.5">
           <AlertTriangle aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-warning" />
-          <p className="text-xs leading-relaxed text-fg">{t('warning.runway', { weeks: runway, limit: redLimit })}</p>
+          <p className="text-xs leading-relaxed text-fg">
+            {t('warning.runway', { weeks: runway, limit: redLimit })}
+          </p>
         </Card>
       ) : null}
 
@@ -176,10 +187,12 @@ export function EconomyPanel({ onErrors }: { onErrors?: (errors: string[]) => vo
       {/* ---- Investments ------------------------------------------------- */}
       <section aria-label={t('invest.title')} className="flex flex-col gap-2">
         <SectionTitle>{t('invest.title')}</SectionTitle>
-        <p className="-mt-1 text-[11px] leading-snug text-fg-faint">{t('invest.intro')}</p>
+        <p className="-mt-1 text-[13px] leading-snug text-fg-faint">{t('invest.intro')}</p>
         <InvestCard
           player={player}
-          preview={(target: InvestTarget, amount: number) => investPreview(player, state, incomeMul, target, amount)}
+          preview={(target: InvestTarget, amount: number) =>
+            investPreview(player, state, incomeMul, target, amount)
+          }
           onInvest={(target, amount) => run({ type: 'invest', target, amount }, 'sfx.coin')}
         />
       </section>
@@ -193,19 +206,30 @@ export function EconomyPanel({ onErrors }: { onErrors?: (errors: string[]) => vo
         <Card>
           <div className="flex h-2 gap-px overflow-hidden rounded-full" aria-hidden>
             {SECTORS.map((id) => (
-              <div key={id} className={SECTOR_FILL[id]} style={{ width: `${sectors[id] * 100}%` }} />
+              <div
+                key={id}
+                className={SECTOR_FILL[id]}
+                style={{ width: `${sectors[id] * 100}%` }}
+              />
             ))}
           </div>
           <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2">
             {SECTORS.map((id) => (
               <div key={id} className="flex items-center gap-2">
-                <span aria-hidden className={cn('h-2 w-2 shrink-0 rounded-full', SECTOR_FILL[id])} />
-                <dt className="min-w-0 flex-1 truncate text-[12px] text-fg-muted">{t(`sectors.${id}`)}</dt>
-                <dd className="numeric-tabular font-mono text-[12px] text-fg">{percent(sectors[id], locale)}</dd>
+                <span
+                  aria-hidden
+                  className={cn('h-2 w-2 shrink-0 rounded-full', SECTOR_FILL[id])}
+                />
+                <dt className="min-w-0 flex-1 truncate text-[13px] text-fg-muted">
+                  {t(`sectors.${id}`)}
+                </dt>
+                <dd className="numeric-tabular font-mono text-[13px] text-fg">
+                  {percent(sectors[id], locale)}
+                </dd>
               </div>
             ))}
           </dl>
-          <p className="mt-3 border-t border-white/10 pt-2 text-[11px] leading-snug text-fg-faint">
+          <p className="mt-3 border-t border-accent/20 pt-2 text-[13px] leading-snug text-fg-faint">
             {t('sectors.note', {
               services: fmt.number(SERVICES_SECTOR_BONUS * 10, { maximumFractionDigits: 1 }),
               tech: fmt.number(TECH_SECTOR_BONUS * 10, { maximumFractionDigits: 1 }),
@@ -221,7 +245,7 @@ export function EconomyPanel({ onErrors }: { onErrors?: (errors: string[]) => vo
           <Row
             testId="economy-open-cosmos"
             onClick={() => setSelectedPanel('cosmos')}
-            leading={<Rocket aria-hidden className="h-4 w-4 text-[#8ad8ff]" />}
+            leading={<Rocket aria-hidden className="h-4 w-4 text-info" />}
             title={t('mega.building', { n: megaprojects.building })}
             subtitle={
               // Project names are long: let this line wrap instead of cutting the price off.

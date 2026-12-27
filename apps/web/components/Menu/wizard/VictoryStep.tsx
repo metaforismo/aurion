@@ -4,33 +4,16 @@
 // concrete target the chosen world sets for it.
 
 import type { Scenario, VictoryConditionId } from '@aurion/engine';
-import {
-  Coins,
-  Globe,
-  Handshake,
-  Microscope,
-  Rocket,
-  Sword,
-  Target,
-  type LucideIcon,
-} from 'lucide-react';
+import { Target } from '../../icons';
 import { useTranslations } from 'next-intl';
 
 import { Chip } from '../../ui';
 import { useScenarioMessages } from '../../Panels/shared/useScenarioMessages';
+import { VICTORY_EMBLEM } from '../../../lib/art';
 import type { ScenarioId } from '../../../lib/scenarios';
 import { victoryTarget, type VictoryTarget } from './insight';
 import { OptionCard, RadioCards } from './OptionCard';
 import { RECOMMENDED_VICTORY, type StepProps } from './plan';
-
-export const VICTORY_ICON: Record<VictoryConditionId, LucideIcon> = {
-  economic: Coins,
-  military: Sword,
-  scientific: Microscope,
-  diplomatic: Handshake,
-  domination: Globe,
-  ascension: Rocket,
-};
 
 const ROMAN = ['0', 'I', 'II', 'III'];
 
@@ -104,7 +87,7 @@ export function VictoryStep({ plan, resolved, update }: StepProps) {
             testId={`victory-option-${id}`}
             checked={id === plan.victory}
             onSelect={() => update('victory', (prev) => ({ ...prev, victory: id }))}
-            icon={VICTORY_ICON[id]}
+            emblem={VICTORY_EMBLEM[id]}
             title={copy.name(id)}
             description={copy.description(id)}
             badges={
@@ -114,7 +97,7 @@ export function VictoryStep({ plan, resolved, update }: StepProps) {
             {target ? (
               <span className="flex w-full items-start gap-2 border-t border-white/[0.07] pt-2.5">
                 <Target aria-hidden className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent" />
-                <span className="text-[12px] leading-relaxed text-fg">{target}</span>
+                <span className="text-[13px] leading-relaxed text-fg">{target}</span>
               </span>
             ) : null}
           </OptionCard>

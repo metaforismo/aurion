@@ -1,12 +1,12 @@
 'use client';
 
 // Aurion UI kit — the only primitives screens should be built from.
-// Visual language ("orbital glass"): dark translucent surfaces over the
-// planet, one warm accent (gold) for the player and primary actions, cool
-// cyan for space/intel, semantic green/amber/red for state. Numbers are
+// Night ink, engraved brass, lamplight: the same instruments as the living
+// world (`astrolabe.module.css`), cut to the denser Atlas consoles. Cool blue
+// is kept for space and intelligence, green/amber/red for state. Numbers are
 // always tabular mono. See docs/DESIGN.md.
 
-import { Loader2, type LucideIcon } from 'lucide-react';
+import { Loader2, type Glyph } from '../icons';
 import {
   forwardRef,
   useId,
@@ -19,35 +19,36 @@ import {
 } from 'react';
 
 import { cn } from '../../lib/cn';
+import css from './astrolabe.module.css';
 
 export type Tone = 'neutral' | 'accent' | 'info' | 'success' | 'warning' | 'danger';
-type IconType = LucideIcon | ComponentType<SVGProps<SVGSVGElement>>;
+type IconType = Glyph | ComponentType<SVGProps<SVGSVGElement>>;
 
 const TONE_TEXT: Record<Tone, string> = {
   neutral: 'text-fg',
   accent: 'text-accent',
-  info: 'text-[#8ad8ff]',
+  info: 'text-info',
   success: 'text-success',
   warning: 'text-warning',
-  danger: 'text-[#ff8a7d]',
+  danger: 'text-danger',
 };
 
 const TONE_SOFT: Record<Tone, string> = {
-  neutral: 'border-white/10 bg-white/[0.04]',
+  neutral: 'border-accent/20 bg-white/[0.035]',
   accent: 'border-accent/30 bg-accent/[0.08]',
-  info: 'border-[#5cc8ff]/30 bg-[#5cc8ff]/[0.07]',
+  info: 'border-info/30 bg-info/[0.07]',
   success: 'border-success/30 bg-success/[0.07]',
   warning: 'border-warning/35 bg-warning/[0.08]',
-  danger: 'border-[#ff5d4d]/35 bg-[#ff5d4d]/[0.08]',
+  danger: 'border-danger/35 bg-danger/[0.08]',
 };
 
 const TONE_FILL: Record<Tone, string> = {
   neutral: 'bg-white/70',
   accent: 'bg-accent',
-  info: 'bg-[#5cc8ff]',
+  info: 'bg-info',
   success: 'bg-success',
   warning: 'bg-warning',
-  danger: 'bg-[#ff5d4d]',
+  danger: 'bg-danger',
 };
 
 const FOCUS =
@@ -67,26 +68,36 @@ export type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 };
 
 const BUTTON_VARIANT: Record<NonNullable<ButtonProps['variant']>, string> = {
-  primary:
-    'bg-accent text-black hover:bg-accent-strong shadow-[0_6px_20px_-8px_rgba(232,180,90,0.7)] disabled:bg-white/10 disabled:text-fg-faint disabled:shadow-none',
-  secondary:
-    'border border-white/15 bg-white/[0.05] text-fg hover:border-white/30 hover:bg-white/10 disabled:text-fg-faint disabled:hover:border-white/15 disabled:hover:bg-white/[0.05]',
-  ghost: 'text-fg-muted hover:bg-white/[0.07] hover:text-fg disabled:text-fg-faint disabled:hover:bg-transparent',
-  danger:
-    'border border-[#ff5d4d]/45 bg-[#ff5d4d]/15 text-[#ffb0a6] hover:bg-[#ff5d4d]/25 hover:text-white disabled:opacity-50',
+  primary: cn(css.button, css.primary),
+  secondary: css.button!,
+  ghost:
+    'rounded-lg text-fg-muted hover:bg-accent/10 hover:text-accent-strong disabled:text-fg-faint disabled:hover:bg-transparent',
+  danger: cn(css.button, css.danger),
 };
 
 const BUTTON_SIZE: Record<NonNullable<ButtonProps['size']>, string> = {
-  sm: 'h-8 gap-1.5 rounded-lg px-2.5 text-xs',
-  md: 'h-10 gap-2 rounded-xl px-4 text-sm',
-  lg: 'h-12 gap-2.5 rounded-xl px-6 text-base',
+  sm: 'min-h-8 gap-1.5 px-3 py-1 text-xs',
+  md: 'min-h-10 gap-2 px-4 py-1.5 text-sm',
+  lg: 'min-h-12 gap-2.5 px-6 py-2 text-base',
 };
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
-  { variant = 'secondary', size = 'md', icon: Icon, iconRight: IconRight, loading, block, className, children, disabled, type, ...rest },
+  {
+    variant = 'secondary',
+    size = 'md',
+    icon: Icon,
+    iconRight: IconRight,
+    loading,
+    block,
+    className,
+    children,
+    disabled,
+    type,
+    ...rest
+  },
   ref,
 ) {
-  const iconSize = size === 'sm' ? 'h-3.5 w-3.5' : 'h-4 w-4';
+  const iconSize = size === 'sm' ? 'h-4 w-4' : 'h-5 w-5';
   return (
     <button
       ref={ref}
@@ -94,7 +105,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       disabled={disabled || loading}
       aria-busy={loading || undefined}
       className={cn(
-        'inline-flex shrink-0 items-center justify-center font-semibold transition-colors disabled:cursor-not-allowed',
+        'inline-flex shrink-0 items-center justify-center font-bold transition-colors disabled:cursor-not-allowed',
         FOCUS,
         BUTTON_VARIANT[variant],
         BUTTON_SIZE[size],
@@ -132,14 +143,15 @@ export function IconButton({
       aria-label={label}
       title={label}
       className={cn(
-        'grid h-9 w-9 shrink-0 place-items-center rounded-lg transition-colors disabled:cursor-not-allowed disabled:opacity-40',
-        active ? 'bg-accent/15 text-accent' : 'text-fg-muted hover:bg-white/10 hover:text-fg',
+        css.icon,
+        'h-9 w-9 shrink-0 disabled:cursor-not-allowed disabled:opacity-40',
+        active && 'bg-accent/20 text-accent-strong',
         FOCUS,
         className,
       )}
       {...rest}
     >
-      <Icon aria-hidden className="h-4 w-4" />
+      <Icon aria-hidden className="h-5 w-5" />
     </button>
   );
 }
@@ -159,7 +171,16 @@ export function Card({
   className,
   ...rest
 }: HTMLAttributes<HTMLDivElement> & { tone?: Tone }) {
-  return <div className={cn('rounded-xl border p-3', TONE_SOFT[tone], className)} {...rest} />;
+  return (
+    <div
+      className={cn(
+        'rounded-xl border p-3 shadow-[inset_0_1px_0_rgba(255,226,166,0.07)]',
+        TONE_SOFT[tone],
+        className,
+      )}
+      {...rest}
+    />
+  );
 }
 
 export function SectionTitle({
@@ -172,9 +193,12 @@ export function SectionTitle({
   className?: string;
 }) {
   return (
-    <div className={cn('flex items-baseline justify-between gap-3', className)}>
-      <h3 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-fg-muted">{children}</h3>
-      {aside ? <span className="font-mono text-[11px] text-fg-faint">{aside}</span> : null}
+    <div className={cn('flex items-center justify-between gap-3', className)}>
+      <h3 className="shrink-0 font-display text-[18px] font-normal leading-tight text-fg [font-size-adjust:none]">
+        {children}
+      </h3>
+      <span aria-hidden className={cn(css.rule, 'min-w-4 flex-1')} />
+      {aside ? <span className="font-mono text-[13px] text-fg-faint">{aside}</span> : null}
     </div>
   );
 }
@@ -197,7 +221,7 @@ export function Chip({
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-semibold leading-4',
+        'inline-flex items-center gap-1 rounded-sm border px-2 py-0.5 text-[13px] font-bold leading-4',
         TONE_SOFT[tone],
         tone === 'neutral' ? 'text-fg-muted' : TONE_TEXT[tone],
         className,
@@ -228,7 +252,7 @@ export function Stat({
 }) {
   return (
     <div className={cn('min-w-0', className)}>
-      <div className="truncate text-[10px] font-medium uppercase tracking-[0.12em] text-fg-faint">{label}</div>
+      <div className="truncate text-[14px] font-medium text-fg-muted">{label}</div>
       <div
         className={cn(
           'numeric-tabular truncate font-mono font-semibold leading-tight',
@@ -238,7 +262,7 @@ export function Stat({
       >
         {value}
       </div>
-      {hint ? <div className="truncate text-[11px] text-fg-faint">{hint}</div> : null}
+      {hint ? <div className="truncate text-[13px] text-fg-faint">{hint}</div> : null}
     </div>
   );
 }
@@ -263,7 +287,7 @@ export function Meter({
   return (
     <div className={className}>
       {label || valueLabel ? (
-        <div className="mb-1 flex items-baseline justify-between gap-2 text-[11px]">
+        <div className="mb-1 flex items-baseline justify-between gap-2 text-[13px]">
           <span className="truncate text-fg-muted">{label}</span>
           <span className="numeric-tabular font-mono text-fg">{valueLabel}</span>
         </div>
@@ -273,12 +297,9 @@ export function Meter({
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={Math.round(pct)}
-        className={cn('overflow-hidden rounded-full bg-white/10', thick ? 'h-2' : 'h-1.5')}
+        className={cn(css.bar, thick ? 'h-[9px]' : 'h-[6px]')}
       >
-        <div
-          className={cn('h-full rounded-full transition-[width] duration-500', TONE_FILL[tone])}
-          style={{ width: `${pct}%` }}
-        />
+        <span className={TONE_FILL[tone]} style={{ width: `${pct}%` }} />
       </div>
     </div>
   );
@@ -314,7 +335,7 @@ export function EmptyState({
 
 export function Kbd({ children }: { children: ReactNode }) {
   return (
-    <kbd className="rounded border border-white/15 bg-white/[0.06] px-1.5 py-0.5 font-mono text-[10px] text-fg-muted">
+    <kbd className="rounded border border-white/15 bg-white/[0.06] px-1.5 py-0.5 font-mono text-[13px] text-fg-muted">
       {children}
     </kbd>
   );
@@ -352,7 +373,10 @@ export function Segmented<T extends string>({
     <div
       role="radiogroup"
       aria-label={label}
-      className={cn('inline-flex gap-0.5 rounded-xl border border-white/10 bg-black/30 p-0.5', className)}
+      className={cn(
+        'inline-flex gap-0.5 rounded-lg border border-accent/25 bg-black/35 p-0.5',
+        className,
+      )}
     >
       {options.map((o) => {
         const active = o.value === value;
@@ -366,9 +390,11 @@ export function Segmented<T extends string>({
             title={o.title}
             onClick={() => onChange(o.value)}
             className={cn(
-              'inline-flex flex-1 items-center justify-center gap-1.5 rounded-[10px] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40',
-              size === 'sm' ? 'px-2 py-1 text-[11px]' : 'px-3 py-1.5 text-xs',
-              active ? 'bg-white/15 text-fg' : 'text-fg-muted hover:bg-white/[0.07] hover:text-fg',
+              'inline-flex flex-1 items-center justify-center gap-1.5 rounded-sm font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-40',
+              size === 'sm' ? 'px-2 py-1 text-[13px]' : 'px-3 py-1.5 text-xs',
+              active
+                ? 'bg-[linear-gradient(180deg,#ffe3a6,#dba650)] text-[#211603]'
+                : 'text-fg-muted hover:bg-accent/10 hover:text-fg',
               FOCUS,
             )}
           >
@@ -410,8 +436,8 @@ export const TextInput = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLIn
       <input
         ref={ref}
         className={cn(
-          'h-10 w-full rounded-xl border border-white/12 bg-black/30 px-3 text-sm text-fg placeholder:text-fg-faint',
-          'transition-colors hover:border-white/25 focus:border-accent focus:outline-none',
+          'h-10 w-full rounded-lg border border-accent/30 bg-black/40 px-3 text-sm text-fg placeholder:text-fg-faint',
+          'transition-colors hover:border-accent/60 focus:border-accent-strong focus:outline-none',
           className,
         )}
         {...rest}
@@ -449,15 +475,17 @@ export function Row({
     <>
       {leading ? <span className="shrink-0">{leading}</span> : null}
       <span className="min-w-0 flex-1 text-left">
-        <span className="block truncate text-[13px] font-medium text-fg">{title}</span>
-        {subtitle ? <span className="block truncate text-[11px] text-fg-faint">{subtitle}</span> : null}
+        <span className="block truncate text-[14px] font-bold text-fg">{title}</span>
+        {subtitle ? (
+          <span className="block truncate text-[13px] text-fg-faint">{subtitle}</span>
+        ) : null}
       </span>
       {trailing ? <span className="shrink-0">{trailing}</span> : null}
     </>
   );
   const base = cn(
     'flex w-full items-center gap-3 rounded-xl border px-3 py-2 transition-colors',
-    selected ? 'border-accent/50 bg-accent/10' : 'border-white/[0.08] bg-white/[0.03]',
+    selected ? 'border-accent bg-accent/15' : 'border-accent/15 bg-white/[0.025]',
     className,
   );
   if (!onClick) {
@@ -474,7 +502,11 @@ export function Row({
       onClick={onClick}
       disabled={disabled}
       aria-pressed={selected}
-      className={cn(base, 'hover:border-white/25 hover:bg-white/[0.07] disabled:cursor-not-allowed disabled:opacity-50', FOCUS)}
+      className={cn(
+        base,
+        'hover:border-accent/50 hover:bg-accent/[0.08] disabled:cursor-not-allowed disabled:opacity-50',
+        FOCUS,
+      )}
     >
       {body}
     </button>

@@ -18,28 +18,29 @@ import {
   Landmark,
   Newspaper,
   PanelRightClose,
-  PanelRightOpen,
   Rocket,
   ShieldAlert,
   ShoppingBag,
   Star,
   Swords,
   Unlink,
-  type LucideIcon,
-} from 'lucide-react';
+  type Glyph,
+} from '../icons';
 import { useLocale, useTranslations } from 'next-intl';
 
 import { money } from '../../lib/format';
 import { territoryName } from '../../lib/geo/iso';
 import { useMemo, useState } from 'react';
-import { getEarthTerritory, type GameState } from '@aurion/engine';
+import { territoryDef, type GameState } from '@aurion/engine';
 
+import { PANEL_ART } from '../../lib/art';
 import { cn } from '../../lib/cn';
 import type { ScenarioId } from '../../lib/scenarios';
 import { useGameStore, type PanelId } from '../../lib/store';
 import { useWorldNews, type WorldNewsKind } from '../../lib/world-news';
 import { useScenarioMessages } from '../Panels/shared/useScenarioMessages';
 import { IconButton, SectionTitle, type Tone } from '../ui';
+import { Emblem } from '../ui/Emblem';
 
 const COLLAPSED_KEY = 'aurion.briefing.collapsed';
 const FEED_LIMIT = 24;
@@ -59,35 +60,100 @@ type Step = {
 const me = (s: GameState) => s.countries[s.playerCountryId];
 const hasProject = (id: string) => (s: GameState) => s.cosmos?.completed.includes(id) ?? false;
 const playerRelations = (s: GameState) =>
-  Object.values(s.relations).filter((r) => r.countryA === s.playerCountryId || r.countryB === s.playerCountryId);
+  Object.values(s.relations).filter(
+    (r) => r.countryA === s.playerCountryId || r.countryB === s.playerCountryId,
+  );
 
 /** The guided path, in order. Each step opens the panel where it is done. */
 const STEPS: readonly Step[] = [
-  { id: 'research', chapter: 'basics', panel: 'research', done: (s) => (me(s)?.science.activeResearch ?? null) !== null || (me(s)?.science.completedTechs.length ?? 0) > 0 },
-  { id: 'policy', chapter: 'basics', panel: 'politics', done: (s) => (s.policies?.active.length ?? 0) > 0 },
-  { id: 'intel', chapter: 'basics', panel: 'spies', done: (s) => Object.values(me(s)?.intelligence.knownIntel ?? {}).some((l) => l !== 'none') },
-  { id: 'treaty', chapter: 'basics', panel: 'diplomacy', done: (s) => playerRelations(s).some((r) => r.treaties.length > 0) },
-  { id: 'work', chapter: 'basics', panel: 'economy', done: (s) => (s.works?.active.length ?? 0) > 0 || Object.keys(s.works?.levels ?? {}).length > 0 },
-  { id: 'project', chapter: 'basics', panel: 'cosmos', done: (s) => (s.cosmos?.completed.length ?? 0) + (s.cosmos?.active.length ?? 0) > 0 },
-  { id: 'popularity', chapter: 'power', panel: 'politics', done: (s) => (me(s)?.politics.popularity ?? 0) >= 60 },
-  { id: 'alliance', chapter: 'power', panel: 'diplomacy', done: (s) => playerRelations(s).some((r) => r.treaties.includes('alliance')) },
-  { id: 'techs', chapter: 'power', panel: 'research', done: (s) => (me(s)?.science.completedTechs.length ?? 0) >= 3 },
-  { id: 'bloc', chapter: 'power', panel: 'diplomacy', done: (s) => me(s)?.blocId !== undefined, when: (s) => s.blocs !== undefined },
+  {
+    id: 'research',
+    chapter: 'basics',
+    panel: 'research',
+    done: (s) =>
+      (me(s)?.science.activeResearch ?? null) !== null ||
+      (me(s)?.science.completedTechs.length ?? 0) > 0,
+  },
+  {
+    id: 'policy',
+    chapter: 'basics',
+    panel: 'politics',
+    done: (s) => (s.policies?.active.length ?? 0) > 0,
+  },
+  {
+    id: 'intel',
+    chapter: 'basics',
+    panel: 'spies',
+    done: (s) => Object.values(me(s)?.intelligence.knownIntel ?? {}).some((l) => l !== 'none'),
+  },
+  {
+    id: 'treaty',
+    chapter: 'basics',
+    panel: 'diplomacy',
+    done: (s) => playerRelations(s).some((r) => r.treaties.length > 0),
+  },
+  {
+    id: 'work',
+    chapter: 'basics',
+    panel: 'economy',
+    done: (s) => (s.works?.active.length ?? 0) > 0 || Object.keys(s.works?.levels ?? {}).length > 0,
+  },
+  {
+    id: 'project',
+    chapter: 'basics',
+    panel: 'cosmos',
+    done: (s) => (s.cosmos?.completed.length ?? 0) + (s.cosmos?.active.length ?? 0) > 0,
+  },
+  {
+    id: 'popularity',
+    chapter: 'power',
+    panel: 'politics',
+    done: (s) => (me(s)?.politics.popularity ?? 0) >= 60,
+  },
+  {
+    id: 'alliance',
+    chapter: 'power',
+    panel: 'diplomacy',
+    done: (s) => playerRelations(s).some((r) => r.treaties.includes('alliance')),
+  },
+  {
+    id: 'techs',
+    chapter: 'power',
+    panel: 'research',
+    done: (s) => (me(s)?.science.completedTechs.length ?? 0) >= 3,
+  },
+  {
+    id: 'bloc',
+    chapter: 'power',
+    panel: 'diplomacy',
+    done: (s) => me(s)?.blocId !== undefined,
+    when: (s) => s.blocs !== undefined,
+  },
   { id: 'fusion', chapter: 'power', panel: 'cosmos', done: hasProject('earth_fusion') },
   { id: 'spaceport', chapter: 'space', panel: 'cosmos', done: hasProject('earth_spaceport') },
   { id: 'station', chapter: 'space', panel: 'cosmos', done: hasProject('orbit_station') },
   { id: 'moon', chapter: 'space', panel: 'cosmos', done: hasProject('moon_base') },
   { id: 'mars', chapter: 'space', panel: 'cosmos', done: hasProject('mars_mission') },
-  { id: 'typeOne', chapter: 'space', panel: 'cosmos', done: (s) => (s.cosmos?.kardashev ?? 0) >= 1 },
+  {
+    id: 'typeOne',
+    chapter: 'space',
+    panel: 'cosmos',
+    done: (s) => (s.cosmos?.kardashev ?? 0) >= 1,
+  },
   { id: 'swarm', chapter: 'stars', panel: 'cosmos', done: hasProject('sun_swarm_1') },
-  { id: 'typeTwo', chapter: 'stars', panel: 'cosmos', done: (s) => (s.cosmos?.kardashev ?? 0) >= 2 },
+  {
+    id: 'typeTwo',
+    chapter: 'stars',
+    panel: 'cosmos',
+    done: (s) => (s.cosmos?.kardashev ?? 0) >= 2,
+  },
   { id: 'proxima', chapter: 'stars', panel: 'cosmos', done: hasProject('star_proxima') },
 ];
 
 type FeedItem = {
   key: string;
   tick: number;
-  icon: LucideIcon;
+  icon: Glyph;
   tone: Tone;
   title: string;
   detail?: string;
@@ -97,7 +163,26 @@ type FeedItem = {
   pending?: boolean;
 };
 
-const NEWS_STYLE: Record<WorldNewsKind, { icon: LucideIcon; tone: Tone }> = {
+/** Steps whose object is not their panel's. */
+const STEP_EMBLEM: Readonly<Record<string, string>> = {
+  policy: 'scales',
+  treaty: 'handshake',
+  work: 'crane',
+  project: 'rocket',
+  popularity: 'heart',
+  alliance: 'handshake',
+  fusion: 'tokamak',
+  spaceport: 'rocket',
+  station: 'station',
+  moon: 'moonbase',
+  mars: 'marsbase',
+  typeOne: 'globe',
+  swarm: 'constellation',
+  typeTwo: 'sphere',
+  proxima: 'starship',
+};
+
+const NEWS_STYLE: Record<WorldNewsKind, { icon: Glyph; tone: Tone }> = {
   warStart: { icon: Swords, tone: 'danger' },
   peace: { icon: HeartHandshake, tone: 'success' },
   alliance: { icon: Handshake, tone: 'success' },
@@ -109,10 +194,10 @@ const NEWS_STYLE: Record<WorldNewsKind, { icon: LucideIcon; tone: Tone }> = {
 const TONE_ICON: Record<Tone, string> = {
   neutral: 'bg-white/10 text-fg-muted',
   accent: 'bg-accent/20 text-accent',
-  info: 'bg-[#5cc8ff]/15 text-[#8ad8ff]',
+  info: 'bg-info/15 text-info',
   success: 'bg-success/15 text-success',
   warning: 'bg-warning/15 text-warning',
-  danger: 'bg-[#ff5d4d]/15 text-[#ff8a7d]',
+  danger: 'bg-danger/15 text-danger',
 };
 
 export function Briefing() {
@@ -127,6 +212,7 @@ export function Briefing() {
   const scenario = useGameStore((s) => s.scenario);
   const saveId = useGameStore((s) => s.saveId);
   const setSelectedPanel = useGameStore((s) => s.setSelectedPanel);
+  const setBuildOpen = useGameStore((s) => s.setBuildOpen);
   const { t: tScenario } = useScenarioMessages((scenario?.id as ScenarioId | undefined) ?? null);
 
   // Read once on mount. The rail only renders after the save has loaded
@@ -166,7 +252,9 @@ export function Briefing() {
   // to the latch, or start a fresh one when the save changes.
   if (state) {
     const same = latched.saveId === (saveId ?? null);
-    const fresh = applicable.filter((step) => !(same && latched.ids.has(step.id)) && step.done(state));
+    const fresh = applicable.filter(
+      (step) => !(same && latched.ids.has(step.id)) && step.done(state),
+    );
     if (!same || fresh.length > 0) {
       const ids = new Set(same ? latched.ids : []);
       for (const step of fresh) ids.add(step.id);
@@ -198,7 +286,8 @@ export function Briefing() {
     state.events.forEach((ev, i) => {
       const def = scenario?.eventPool.find((e) => e.id === ev.definitionId);
       if (!def) return;
-      const choice = ev.resolvedChoiceIndex !== null ? def.choices[ev.resolvedChoiceIndex] : undefined;
+      const choice =
+        ev.resolvedChoiceIndex !== null ? def.choices[ev.resolvedChoiceIndex] : undefined;
       out.push({
         key: `event:${i}:${ev.firedAtTick}`,
         tick: ev.firedAtTick,
@@ -251,7 +340,7 @@ export function Briefing() {
     // Land changing hands on Earth.
     for (const [id, holding] of Object.entries(state.territories ?? {})) {
       const mine = holding.owner === state.playerCountryId;
-      const place = territoryName(id, locale, getEarthTerritory(id)?.name ?? id);
+      const place = territoryName(id, locale, territoryDef(state, id)?.name ?? id);
       out.push({
         key: `land:${id}:${holding.sinceTick}`,
         tick: holding.sinceTick,
@@ -270,7 +359,8 @@ export function Briefing() {
       const tick = op.startedAtTick + op.durationTicks;
       const item = { key: `spy:${op.id}`, tick, panel: 'spies' as const };
       if (mine) {
-        const outcome = op.status === 'completed' ? 'completed' : op.status === 'failed' ? 'failed' : 'detected';
+        const outcome =
+          op.status === 'completed' ? 'completed' : op.status === 'failed' ? 'failed' : 'detected';
         out.push({
           ...item,
           icon: outcome === 'detected' ? ShieldAlert : Eye,
@@ -286,7 +376,12 @@ export function Briefing() {
           title: tGlobe('news.spyCaught', { name: nameOf(op.ownerCountryId) }),
         });
       } else if (onMe && op.result?.success) {
-        out.push({ ...item, icon: ShieldAlert, tone: 'warning', title: tGlobe(`news.spyHit.${op.type}`) });
+        out.push({
+          ...item,
+          icon: ShieldAlert,
+          tone: 'warning',
+          title: tGlobe(`news.spyHit.${op.type}`),
+        });
       }
     }
     for (const res of state.unResolutions ?? []) {
@@ -315,25 +410,34 @@ export function Briefing() {
   const age = (since: number) => {
     const weeks = Math.max(0, tick - since);
     if (weeks === 0) return t('age.now');
-    return weeks >= 52 ? t('age.years', { n: Math.floor(weeks / 52) }) : t('age.weeks', { n: weeks });
+    return weeks >= 52
+      ? t('age.years', { n: Math.floor(weeks / 52) })
+      : t('age.weeks', { n: weeks });
   };
   const attention = feed.filter((f) => f.pending).length;
 
   if (collapsed) {
     return (
-      <aside aria-label={t('title')} data-testid="briefing" data-collapsed="true" data-stage-inset="right" className="pointer-events-auto self-start">
+      <aside
+        aria-label={t('title')}
+        data-testid="briefing"
+        data-collapsed="true"
+        data-stage-inset="right"
+        // On a phone it sits under the views, clear of the cards at the foot.
+        className="pointer-events-auto self-start max-lg:fixed max-lg:right-2 max-lg:top-[7.6rem]"
+      >
         <button
           type="button"
           onClick={toggle}
           aria-expanded={false}
           aria-label={t('expand')}
           title={t('expand')}
-          className="glass-panel flex items-center gap-2 rounded-full px-3 py-2 text-xs font-medium text-fg-muted transition-colors hover:text-fg focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+          className="glass-panel flex items-center gap-2 rounded-full py-1.5 pl-2 pr-4 text-[15px] font-bold text-fg transition-colors hover:text-fg focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
         >
-          <PanelRightOpen aria-hidden className="h-4 w-4" />
+          <Emblem name="command" className="h-8 w-8" />
           {t('title')}
           {attention > 0 ? (
-            <span className="grid h-4 min-w-4 place-items-center rounded-full bg-warning px-1 font-mono text-[10px] font-bold text-black">
+            <span className="grid h-4 min-w-4 place-items-center rounded-full bg-warning px-1 font-mono text-[13px] font-bold text-black">
               {attention}
             </span>
           ) : null}
@@ -349,8 +453,10 @@ export function Briefing() {
       data-stage-inset="right"
       className="glass-panel pointer-events-auto flex max-h-full min-h-0 w-full shrink-0 flex-col self-start overflow-hidden rounded-2xl lg:w-[19.5rem]"
     >
-      <header className="flex items-center justify-between border-b border-white/10 py-2 pl-4 pr-2">
-        <h2 className="text-[15px] font-semibold text-fg">{t('title')}</h2>
+      <header className="flex items-center justify-between border-b border-accent/20 py-2 pl-4 pr-2">
+        <h2 className="font-display font-normal [font-size-adjust:none] text-[24px] leading-none text-fg">
+          {t('title')}
+        </h2>
         <IconButton icon={PanelRightClose} label={t('collapse')} onClick={toggle} aria-expanded />
       </header>
 
@@ -365,7 +471,7 @@ export function Briefing() {
             aria-valuemax={applicable.length}
             aria-valuenow={doneCount}
             aria-label={t('next.title')}
-            className="mt-2 h-1 overflow-hidden rounded-full bg-white/10"
+            className="mt-2 h-[5px] overflow-hidden rounded-full bg-white/10"
           >
             <div
               className="h-full rounded-full bg-success transition-[width] duration-500"
@@ -383,24 +489,26 @@ export function Briefing() {
                 <li key={step.id}>
                   <button
                     type="button"
-                    onClick={() => setSelectedPanel(step.panel)}
+                    onClick={() =>
+                      step.id === 'work' ? setBuildOpen(true) : setSelectedPanel(step.panel)
+                    }
                     data-testid={`step-${step.id}`}
                     className={cn(
-                      'group flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left text-[13px] transition-colors hover:bg-white/[0.07] focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent',
-                      i === 0 ? 'text-fg' : 'text-fg-muted',
+                      'group flex w-full items-center text-left transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent',
+                      i === 0
+                        ? 'mb-1 gap-3 rounded-md border border-accent/55 bg-[linear-gradient(100deg,rgba(230,189,114,0.24),rgba(230,189,114,0.05))] py-1.5 pl-1.5 pr-2 text-[16px] font-bold leading-tight text-fg hover:border-accent-strong'
+                        : 'gap-2.5 rounded-md px-1.5 py-1 text-[15px] text-fg-muted hover:bg-white/[0.07] hover:text-fg',
                     )}
                   >
-                    <span
-                      aria-hidden
-                      className={cn(
-                        'grid h-4 w-4 shrink-0 place-items-center rounded-full border',
-                        i === 0 ? 'border-accent' : 'border-white/25',
-                      )}
-                    >
-                      {i === 0 ? <span className="h-1.5 w-1.5 rounded-full bg-accent" /> : null}
-                    </span>
+                    <Emblem
+                      name={STEP_EMBLEM[step.id] ?? PANEL_ART[step.panel].emblem}
+                      className={cn('shrink-0', i === 0 ? 'h-12 w-12' : 'h-8 w-8')}
+                    />
                     <span className="min-w-0 flex-1">{t(`step.${step.id}`)}</span>
-                    <ChevronRight aria-hidden className="h-3.5 w-3.5 shrink-0 text-fg-faint transition-transform group-hover:translate-x-0.5 group-hover:text-fg" />
+                    <ChevronRight
+                      aria-hidden
+                      className="h-4 w-4 shrink-0 text-fg-faint transition-transform group-hover:translate-x-0.5 group-hover:text-fg"
+                    />
                   </button>
                 </li>
               ))}
@@ -417,18 +525,35 @@ export function Briefing() {
               {feed.map((item) => {
                 const body = (
                   <>
-                    <span className={cn('mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full', TONE_ICON[item.tone])}>
-                      <item.icon aria-hidden className="h-3 w-3" />
+                    <span
+                      className={cn(
+                        'mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-full',
+                        TONE_ICON[item.tone],
+                      )}
+                    >
+                      <item.icon aria-hidden className="h-[18px] w-[18px]" />
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="flex items-baseline justify-between gap-2">
-                        <span className={cn('truncate text-[13px] font-medium', item.pending ? 'text-fg' : 'text-fg-muted')}>
+                        <span
+                          className={cn(
+                            'line-clamp-2 text-[15px] font-bold leading-tight',
+                            item.pending ? 'text-fg' : 'text-fg-muted',
+                          )}
+                        >
                           {item.title}
                         </span>
-                        <span className="shrink-0 font-mono text-[10px] text-fg-faint">{age(item.tick)}</span>
+                        <span className="shrink-0 font-mono text-[13px] text-fg-faint">
+                          {age(item.tick)}
+                        </span>
                       </span>
                       {item.detail ? (
-                        <span className={cn('block truncate text-[11px]', item.pending ? 'text-warning' : 'text-fg-faint')}>
+                        <span
+                          className={cn(
+                            'block truncate text-[13px]',
+                            item.pending ? 'text-warning' : 'text-fg-faint',
+                          )}
+                        >
                           {item.detail}
                         </span>
                       ) : null}
@@ -436,11 +561,13 @@ export function Briefing() {
                   </>
                 );
                 return (
-                  <li key={item.key} className="border-b border-white/[0.06] last:border-b-0">
+                  <li key={item.key} className="border-b border-accent/20 last:border-b-0">
                     {item.panel || item.work ? (
                       <button
                         type="button"
-                        onClick={() => (item.work ? setCapital(true, item.work) : setSelectedPanel(item.panel!))}
+                        onClick={() =>
+                          item.work ? setCapital(true, item.work) : setSelectedPanel(item.panel!)
+                        }
                         className="flex w-full items-start gap-2.5 rounded-lg px-1 py-2 text-left transition-colors hover:bg-white/[0.05] focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
                       >
                         {body}

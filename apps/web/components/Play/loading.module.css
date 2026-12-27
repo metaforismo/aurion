@@ -1,0 +1,20 @@
+.slow {
+  animation: turn 40s linear infinite;
+}
+
+.fast {
+  animation: turn 7s linear infinite reverse;
+}
+
+@keyframes turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slow,
+  .fast {
+    animation: none;
+  }
+}

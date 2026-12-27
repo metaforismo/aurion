@@ -201,8 +201,7 @@ export function Modal({
       data-state={state}
       className="fixed inset-0 z-40 flex items-center justify-center p-4"
       style={{
-        backgroundColor:
-          'color-mix(in oklch, var(--color-bg) 62%, transparent)',
+        backgroundColor: 'color-mix(in oklch, var(--color-bg) 62%, transparent)',
         backdropFilter: 'blur(3px)',
         animation: backdropAnimation,
       }}
@@ -228,10 +227,10 @@ export function Modal({
           className,
         )}
       >
-        <header className="flex items-start gap-4 border-b border-white/10 px-5 py-4">
+        <header className="flex items-start gap-4 border-b border-accent/20 px-5 py-4">
           <h2
             id={titleId}
-            className="flex-1 text-lg font-semibold leading-tight text-fg"
+            className="flex-1 font-display font-normal [font-size-adjust:none] text-[25px] leading-tight text-fg"
           >
             {title}
           </h2>
@@ -258,7 +257,7 @@ export function Modal({
           {children}
         </div>
         {footer ? (
-          <footer className="flex flex-wrap justify-end gap-2 border-t border-white/10 px-5 py-3.5">
+          <footer className="flex flex-wrap justify-end gap-2 border-t border-accent/20 px-5 py-3.5">
             {footer}
           </footer>
         ) : null}
@@ -281,9 +280,9 @@ const FOCUSABLE_SELECTOR = [
 ].join(',');
 
 function getFocusable(root: HTMLElement): HTMLElement[] {
-  return Array.from(
-    root.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR),
-  ).filter((el) => !el.hasAttribute('aria-hidden') && el.offsetParent !== null);
+  return Array.from(root.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter(
+    (el) => !el.hasAttribute('aria-hidden') && el.offsetParent !== null,
+  );
 }
 
 function getFirstFocusable(root: HTMLElement): HTMLElement | null {

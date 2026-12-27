@@ -221,7 +221,17 @@ export class AudioManager {
   /** Replace the registered manifest. Existing cache entries are preserved. */
   registerManifest(manifest: AudioManifest): void {
     this.manifest = { ...manifest };
+    this.manifestReady = true;
+    // Screens ask for their music before the manifest is here: give those
+    // requests a second chance instead of remembering them as failures.
+    for (const [id, cached] of this.cache) {
+      if (cached.failed && !cached.audio && this.manifest[id]) this.cache.delete(id);
+    }
+    if (this.currentMusic && this.manifest[this.currentMusic]) {
+      this.playMusic(this.currentMusic as AudioId);
+    }
   }
+  private manifestReady = false;
 
   /** Register a single entry (or override an existing one). */
   register(id: string, entry: AudioManifestEntry): void {
@@ -304,7 +314,7 @@ export class AudioManager {
     const entry = this.manifest[id];
     const src = url ?? entry?.src;
     if (!src) {
-      this.warnOnce(id, `[audio] No manifest entry for "${id}"`);
+      if (this.manifestReady) this.warnOnce(id, `[audio] No manifest entry for "${id}"`);
       this.cache.set(id, { audio: null, failed: true });
       return;
     }

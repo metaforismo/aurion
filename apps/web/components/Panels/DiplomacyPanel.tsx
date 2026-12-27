@@ -5,7 +5,7 @@
 // them. Opens on the figure a diplomat counts first: allies.
 
 import type { VictoryRule } from '@aurion/engine';
-import { Flag, Handshake } from 'lucide-react';
+import { Flag, Handshake } from '../icons';
 import { useTranslations } from 'next-intl';
 import { useMemo } from 'react';
 
@@ -19,11 +19,18 @@ import { AttitudeValue, StanceChip } from './diplomacy/parts';
 import { stanceOf, useWorld, type World } from './diplomacy/world';
 
 /** The alliance-based goal inside a victory rule, if it has one. */
-function allianceGoal(rule: VictoryRule | undefined, rivals: number): { need: number; kind: 'coverage' | 'control'; value: number } | null {
+function allianceGoal(
+  rule: VictoryRule | undefined,
+  rivals: number,
+): { need: number; kind: 'coverage' | 'control'; value: number } | null {
   if (!rule) return null;
   switch (rule.kind) {
     case 'allianceCoverage':
-      return { kind: 'coverage', value: rule.minPercent, need: Math.ceil((rule.minPercent / 100) * rivals) };
+      return {
+        kind: 'coverage',
+        value: rule.minPercent,
+        need: Math.ceil((rule.minPercent / 100) * rivals),
+      };
     case 'controlNCountries':
       // The engine counts the player plus every ally.
       return { kind: 'control', value: rule.n, need: rule.n - 1 };
@@ -51,7 +58,8 @@ export function DiplomacyPanel({ onErrors }: { onErrors?: (errors: string[]) => 
       const stance = stanceOf(rel);
       const tags: string[] = [];
       if (stance === 'ally') tags.push('allies');
-      if (rel.atWar || rel.treaties.includes('sanctions') || rel.attitude <= -25) tags.push('hostile');
+      if (rel.atWar || rel.treaties.includes('sanctions') || rel.attitude <= -25)
+        tags.push('hostile');
       if (!rel.atWar && !rel.treaties.includes('alliance') && rel.attitude >= 0) tags.push('open');
       const name = w.nameOf(c.id);
       return {
@@ -124,7 +132,9 @@ function Standing({ w }: { w: World }) {
   const trade = rels.filter((r) => r.treaties.includes('tradeDeal')).length;
   const tension = w.state.worldTension;
 
-  const rule = w.scenario?.victoryConditions.find((v) => v.id === w.state.selectedVictoryCondition)?.rule;
+  const rule = w.scenario?.victoryConditions.find(
+    (v) => v.id === w.state.selectedVictoryCondition,
+  )?.rule;
   const goal = allianceGoal(rule, w.others.length);
 
   return (
@@ -139,7 +149,9 @@ function Standing({ w }: { w: World }) {
           value={
             <>
               {allies}
-              <span className="ml-1.5 text-sm font-normal text-fg-faint">{t('hero.ofNations', { n: w.others.length })}</span>
+              <span className="ml-1.5 text-sm font-normal text-fg-faint">
+                {t('hero.ofNations', { n: w.others.length })}
+              </span>
             </>
           }
         />
@@ -166,12 +178,27 @@ function Standing({ w }: { w: World }) {
         />
       ) : null}
 
-      <dl className="mt-3 grid grid-cols-3 gap-2 border-t border-white/10 pt-3">
-        <Stat size="sm" label={t('hero.trade')} value={trade} tone={trade > 0 ? 'info' : 'neutral'} />
-        <Stat size="sm" label={t('hero.sanctions')} value={sanctions} tone={sanctions > 0 ? 'warning' : 'neutral'} />
-        <Stat size="sm" label={t('hero.tension')} value={`${Math.round(tension)}/100`} tone={tension >= 75 ? 'danger' : tension >= 50 ? 'warning' : 'neutral'} />
+      <dl className="mt-3 grid grid-cols-3 gap-2 border-t border-accent/20 pt-3">
+        <Stat
+          size="sm"
+          label={t('hero.trade')}
+          value={trade}
+          tone={trade > 0 ? 'info' : 'neutral'}
+        />
+        <Stat
+          size="sm"
+          label={t('hero.sanctions')}
+          value={sanctions}
+          tone={sanctions > 0 ? 'warning' : 'neutral'}
+        />
+        <Stat
+          size="sm"
+          label={t('hero.tension')}
+          value={`${Math.round(tension)}/100`}
+          tone={tension >= 75 ? 'danger' : tension >= 50 ? 'warning' : 'neutral'}
+        />
       </dl>
-      <p className="mt-2 text-[11px] leading-snug text-fg-faint">{t('hero.tensionHint')}</p>
+      <p className="mt-2 text-[13px] leading-snug text-fg-faint">{t('hero.tensionHint')}</p>
     </section>
   );
 }

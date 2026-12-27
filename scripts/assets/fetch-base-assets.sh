@@ -19,27 +19,17 @@ API="https://api.polyhaven.com"
 
 # name:size — size is the edge in pixels the maps are resized to.
 TEXTURES=(
-  # Earth: streets, ground, walls, roofs
+  # Earth: streets, ground, stone
   asphalt_02:1024
   concrete_pavement:512
   grass_ground:1024
   herringbone_pavement:512
-  red_brick_03:512
-  white_plaster_rough_01:512
-  yellow_plaster:512
-  concrete_tile_facade:512
-  rectangular_facade_tiles:512
   white_sandstone_blocks_02:512
-  clay_roof_tiles_02:512
-  tarred_gravel:512
-  factory_brick:512
   rough_concrete:512
   # Moon
   moon_dusted_03:1024
-  moon_track_01:512
   # Mars
   terrain_red_01:1024
-  red_sand:512
 )
 
 fetch_json() { curl -sfL --retry 3 --max-time 60 "$API/$1" -o "$2"; }
@@ -64,15 +54,12 @@ mv "$OUT/tex/grass_ground-nor.jpg" "$OUT/tex/lawn-nor.jpg"
 mv "$OUT/tex/grass_ground-rough.jpg" "$OUT/tex/lawn-rough.jpg"
 rm "$OUT/tex/grass_ground-diff.jpg"
 
-# Sky for the capital: a cloudy-noon pure sky. The tonemapped image is the
-# background; the small HDR lights the scene and gives glass its reflections.
+# Light for the capital: a cloudy-noon pure sky, small. It lights the scene and
+# gives glass its reflections; the sky one sees is painted by a shader.
 SKY=kloofendal_48d_partly_cloudy_puresky
 fetch_json "files/$SKY" "$TMP/sky.json"
 hdr="$(python3 -c "import json,sys; print(json.load(open(sys.argv[1]))['hdri']['1k']['hdr']['url'])" "$TMP/sky.json")"
-jpg="$(python3 -c "import json,sys; print(json.load(open(sys.argv[1]))['tonemapped']['url'])" "$TMP/sky.json")"
 curl -sfL --retry 3 --max-time 120 "$hdr" -o "$OUT/sky/earth.hdr"
-curl -sfL --retry 3 --max-time 300 "$jpg" -o "$TMP/sky.jpg"
-convert "$TMP/sky.jpg" -resize 4096x2048 -strip -quality 84 "$OUT/sky/earth.jpg"
 # Where the sun is in that sky, so the shadows agree with it.
 python3 - "$OUT/sky/earth.hdr" "$OUT/sky/earth.json" <<'PY'
 import json, math, sys
@@ -126,6 +113,6 @@ resized by \`scripts/assets/fetch-base-assets.sh\`.
 | File | Poly Haven asset |
 | --- | --- |
 $(for entry in "${TEXTURES[@]}"; do n="${entry%%:*}"; f="$n"; note=""; if [ "$n" = grass_ground ]; then f=lawn; note=" (recoloured)"; fi; echo "| \`tex/$f-*.jpg\` | [$n](https://polyhaven.com/a/$n)$note |"; done)
-| \`sky/earth.jpg\`, \`sky/earth.hdr\` | [$SKY](https://polyhaven.com/a/$SKY) |
+| \`sky/earth.hdr\` | [$SKY](https://polyhaven.com/a/$SKY) |
 MD
 du -sh "$OUT"

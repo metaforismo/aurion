@@ -5,7 +5,7 @@
 // consequences worked out on a copy of the game before the click.
 
 import type { Country, DiplomacyKind } from '@aurion/engine';
-import { Ban, Check, Coins, Handshake, HeartHandshake, Swords, Unlink } from 'lucide-react';
+import { Ban, Check, Coins, Handshake, HeartHandshake, Swords, Unlink } from '../../icons';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
@@ -68,7 +68,9 @@ export function Dossier({
   const sanctioned = rel.treaties.includes('sanctions');
   const trading = rel.treaties.includes('tradeDeal');
   const known = knowsFigures(w.intelOn(target.id));
-  const bloc = Object.values(w.state.blocs ?? {}).find((b) => b.memberCountryIds.includes(target.id));
+  const bloc = Object.values(w.state.blocs ?? {}).find((b) =>
+    b.memberCountryIds.includes(target.id),
+  );
 
   // What each move is worth to the treasury, from the engine's income rules.
   const weekly = w.player.economy.weeklyIncome;
@@ -105,7 +107,9 @@ export function Dossier({
     const outlook = kind === 'sueForPeace' ? peaceOutlook(w, target) : null;
     confirm({
       titleKey: `panelDiplomacy.confirm.${kind}.title`,
-      descriptionKey: outlook ? `panelDiplomacy.peace.${outlook.stance}` : `panelDiplomacy.confirm.${kind}.description`,
+      descriptionKey: outlook
+        ? `panelDiplomacy.peace.${outlook.stance}`
+        : `panelDiplomacy.confirm.${kind}.description`,
       descriptionValues: outlook?.values,
       confirmKey: `panelDiplomacy.action.${kind}`,
       cancelKey: 'common.cancel',
@@ -115,9 +119,14 @@ export function Dossier({
   };
 
   return (
-    <section aria-label={t('dossier.label', { name })} data-testid="diplomacy-dossier" className="flex flex-col gap-3">
+    <section
+      aria-label={t('dossier.label', { name })}
+      data-testid="diplomacy-dossier"
+      className="flex flex-col gap-3"
+    >
       <Card tone={rel.atWar ? 'danger' : 'neutral'} className="flex flex-col gap-3">
         <TargetHeader
+          id={target.id}
           name={name}
           color={target.color}
           aside={<StanceChip stance={stanceOf(rel)} />}
@@ -131,12 +140,12 @@ export function Dossier({
         />
 
         <div>
-          <div className="mb-1.5 flex items-baseline justify-between text-[11px]">
+          <div className="mb-1.5 flex items-baseline justify-between text-[13px]">
             <span className="text-fg-muted">{t('dossier.attitude')}</span>
             <AttitudeValue attitude={rel.attitude} className="text-sm font-semibold" />
           </div>
           <AttitudeBar attitude={rel.attitude} marks={[-25]} />
-          <div className="mt-1 flex justify-between font-mono text-[10px] text-fg-faint">
+          <div className="mt-1 flex justify-between font-mono text-[13px] text-fg-faint">
             <span>−100</span>
             <span>{t('dossier.scaleHint')}</span>
             <span>+100</span>
@@ -145,27 +154,50 @@ export function Dossier({
 
         <div className="flex flex-wrap gap-1.5">
           {rel.treaties.length === 0 && !rel.atWar ? (
-            <span className="text-[11px] text-fg-faint">{t('noTreaties')}</span>
+            <span className="text-[13px] text-fg-faint">{t('noTreaties')}</span>
           ) : null}
-          {rel.atWar ? <Chip tone="danger" icon={Swords}>{t('atWar')}</Chip> : null}
+          {rel.atWar ? (
+            <Chip tone="danger" icon={Swords}>
+              {t('atWar')}
+            </Chip>
+          ) : null}
           {rel.treaties.map((k) => (
-            <Chip key={k} tone={k === 'alliance' ? 'success' : k === 'sanctions' ? 'warning' : k === 'tradeDeal' ? 'info' : 'neutral'}>
+            <Chip
+              key={k}
+              tone={
+                k === 'alliance'
+                  ? 'success'
+                  : k === 'sanctions'
+                    ? 'warning'
+                    : k === 'tradeDeal'
+                      ? 'info'
+                      : 'neutral'
+              }
+            >
               {t(`treaty.${k}`)}
             </Chip>
           ))}
         </div>
 
         {known ? (
-          <dl className="flex flex-col gap-1 border-t border-white/10 pt-2.5">
+          <dl className="flex flex-col gap-1 border-t border-accent/20 pt-2.5">
             <Fact label={t('dossier.gdp')}>{cash(target.economy.gdp, w.locale)}</Fact>
-            <Fact label={t('dossier.army')}>{compactNumber(target.military.armySize, w.locale)}</Fact>
+            <Fact label={t('dossier.army')}>
+              {compactNumber(target.military.armySize, w.locale)}
+            </Fact>
           </dl>
         ) : (
-          <p className="border-t border-white/10 pt-2.5 text-[11px] leading-snug text-fg-faint">{t('dossier.unknown')}</p>
+          <p className="border-t border-accent/20 pt-2.5 text-[13px] leading-snug text-fg-faint">
+            {t('dossier.unknown')}
+          </p>
         )}
       </Card>
 
-      <p role="status" aria-live="polite" className="flex items-center gap-1.5 text-[12px] font-medium text-success empty:hidden">
+      <p
+        role="status"
+        aria-live="polite"
+        className="flex items-center gap-1.5 text-[13px] font-medium text-success empty:hidden"
+      >
         {outcome && outcome.id === target.id ? (
           <>
             <Check aria-hidden className="h-3.5 w-3.5" />
@@ -178,7 +210,9 @@ export function Dossier({
         {kinds.map((kind) => {
           const dry = w.preview({ type: 'diplomacy', target: target.id, kind });
           const blocked = dry.errors[0] ? explain(dry.errors[0]) : undefined;
-          const next = blocked ? undefined : dry.state.relations[relationKey(w.player.id, target.id)]?.attitude;
+          const next = blocked
+            ? undefined
+            : dry.state.relations[relationKey(w.player.id, target.id)]?.attitude;
           return (
             <ActionCard
               key={kind}
@@ -188,19 +222,27 @@ export function Dossier({
               blocked={blocked}
               cta={t(`cta.${kind}`)}
               icon={ICON[kind]}
-              variant={kind === primary && !blocked ? 'primary' : kind === 'declareWar' ? 'danger' : 'secondary'}
+              variant={
+                kind === primary && !blocked
+                  ? 'primary'
+                  : kind === 'declareWar'
+                    ? 'danger'
+                    : 'secondary'
+              }
               onAct={() => act(kind)}
             >
               {next !== undefined ? (
-                <p className="mt-2 font-mono text-[10px] text-fg-faint">
-                  {t('dossier.attitudeShift', { from: formatAttitude(rel.attitude), to: formatAttitude(next) })}
+                <p className="mt-2 font-mono text-[13px] text-fg-faint">
+                  {t('dossier.attitudeShift', {
+                    from: formatAttitude(rel.attitude),
+                    to: formatAttitude(next),
+                  })}
                 </p>
               ) : null}
             </ActionCard>
           );
         })}
       </ul>
-
     </section>
   );
 }

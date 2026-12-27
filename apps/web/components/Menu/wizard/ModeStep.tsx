@@ -13,11 +13,13 @@ import {
   Skull,
   Trophy,
   UserRound,
-  type LucideIcon,
-} from 'lucide-react';
+  type Glyph,
+} from '../../icons';
 import { useTranslations } from 'next-intl';
 
 import { Card, Chip } from '../../ui';
+import { Emblem } from '../../ui/Emblem';
+import { MODE_EMBLEM } from '../../../lib/art';
 import { cn } from '../../../lib/cn';
 import { getScenarioMeta, listScenarios } from '../../../lib/scenarios';
 import { MODES, RECOMMENDED_MODE, type ModeMeta } from '../modes';
@@ -27,15 +29,15 @@ import { DEFAULT_ERA_WORLD, type StepProps } from './plan';
 
 const FIELDS: readonly {
   id: 'do' | 'win' | 'lose' | 'length' | 'forWho' | 'changes';
-  icon: LucideIcon;
+  icon: Glyph;
   tone: string;
 }[] = [
   { id: 'do', icon: Compass, tone: 'text-fg-muted' },
   { id: 'win', icon: Trophy, tone: 'text-success' },
-  { id: 'lose', icon: Skull, tone: 'text-[#ff8a7d]' },
+  { id: 'lose', icon: Skull, tone: 'text-danger' },
   { id: 'length', icon: Clock, tone: 'text-fg-muted' },
   { id: 'forWho', icon: UserRound, tone: 'text-fg-muted' },
-  { id: 'changes', icon: ListChecks, tone: 'text-[#8ad8ff]' },
+  { id: 'changes', icon: ListChecks, tone: 'text-info' },
 ];
 
 export function ModeStep({
@@ -85,7 +87,7 @@ export function ModeStep({
               testId={`game-mode-option-${mode.id}`}
               checked={checked}
               onSelect={() => onPick(mode.id)}
-              icon={mode.icon}
+              emblem={MODE_EMBLEM[mode.id]}
               title={tModes(`${mode.key}.name`)}
               description={tModes(`${mode.key}.pitch`)}
               badges={
@@ -109,16 +111,14 @@ export function ModeStep({
         })}
       </RadioCards>
 
-      <Card className="hidden p-5 xl:block" aria-live="polite">
+      <Card
+        className="hidden bg-[linear-gradient(180deg,rgba(24,33,60,0.86),rgba(10,15,30,0.9))] p-5 xl:block"
+        aria-live="polite"
+      >
         <div className="mb-4 flex items-center gap-3">
-          <span
-            aria-hidden
-            className="grid h-11 w-11 place-items-center rounded-xl border border-accent/40 bg-accent/10 text-accent"
-          >
-            <selected.icon className="h-5 w-5" />
-          </span>
+          <Emblem name={MODE_EMBLEM[selected.id]} className="-my-1 h-20 w-20 shrink-0" />
           <div>
-            <h3 className="text-xl font-semibold tracking-tight text-fg">
+            <h3 className="font-display font-normal [font-size-adjust:none] text-[27px] leading-tight text-fg">
               {tModes(`${selected.key}.name`)}
             </h3>
             <p className="text-xs text-fg-faint">{tModes(`${selected.key}.pitch`)}</p>
@@ -140,7 +140,7 @@ export function ModeBrief({ mode, note }: { mode: ModeMeta; note?: string | null
         <span key={id} className="flex gap-3">
           <Icon aria-hidden className={cn('mt-0.5 h-4 w-4 shrink-0', tone)} />
           <span className="min-w-0">
-            <span className="block text-[10px] font-semibold uppercase tracking-[0.14em] text-fg-faint">
+            <span className="block text-[14px] font-semibold text-fg-muted">
               {t(`modeField.${id}`)}
             </span>
             <span className="block text-pretty text-[13px] leading-relaxed text-fg">
@@ -150,8 +150,8 @@ export function ModeBrief({ mode, note }: { mode: ModeMeta; note?: string | null
         </span>
       ))}
       {note ? (
-        <span className="flex gap-3 rounded-lg border border-[#5cc8ff]/30 bg-[#5cc8ff]/[0.07] p-2.5">
-          <Info aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-[#8ad8ff]" />
+        <span className="flex gap-3 rounded-lg border border-info/30 bg-info/[0.07] p-2.5">
+          <Info aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-info" />
           <span className="text-pretty text-xs leading-relaxed text-fg-muted">{note}</span>
         </span>
       ) : null}

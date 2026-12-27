@@ -22,7 +22,7 @@ import {
   type SectorStatus,
   type StructureKind,
 } from '@aurion/engine';
-import { Factory, FlaskConical, Flag, Hammer, Home, Pickaxe, type LucideIcon } from 'lucide-react';
+import { Factory, FlaskConical, Flag, Hammer, Home, Pickaxe, type Glyph } from '../icons';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 
@@ -30,7 +30,7 @@ import { compactNumber, money } from '../../lib/format';
 import { useGameStore } from '../../lib/store';
 import { Button } from '../ui';
 
-export const STRUCTURE_ICON: Record<StructureKind, LucideIcon> = {
+export const STRUCTURE_ICON: Record<StructureKind, Glyph> = {
   habitat: Home,
   lab: FlaskConical,
   mine: Pickaxe,
@@ -78,13 +78,18 @@ export default function TerritorySection({
   };
 
   const number = (n: number) =>
-    new Intl.NumberFormat(locale, { maximumFractionDigits: 1, signDisplay: 'exceptZero' }).format(n);
+    new Intl.NumberFormat(locale, { maximumFractionDigits: 1, signDisplay: 'exceptZero' }).format(
+      n,
+    );
   /** What one more structure of a kind adds at today's population. */
   const gain = (kind: StructureKind): string => {
     switch (kind) {
       case 'habitat':
         return t('gain.habitat', {
-          n: compactNumber(colonyCapacity(state.cosmos?.completed ?? [], body) * HABITAT_HOUSING_SHARE, locale),
+          n: compactNumber(
+            colonyCapacity(state.cosmos?.completed ?? [], body) * HABITAT_HOUSING_SHARE,
+            locale,
+          ),
         });
       case 'lab':
         return t('gain.lab', { v: number(size * STRUCTURE_YIELD.lab) });
@@ -97,13 +102,13 @@ export default function TerritorySection({
 
   return (
     <div data-testid={`territory-${body}`} className="flex flex-col gap-2">
-      <p className="numeric-tabular font-mono text-[11px] text-fg-muted">
+      <p className="numeric-tabular font-mono text-[13px] text-fg-muted">
         {t('summary', { mine, rivals, free: sectors.length - mine - rivals })}
       </p>
 
       {work ? (
-        <p className="flex items-center gap-1.5 rounded-lg border border-[#5cc8ff]/30 bg-[#5cc8ff]/10 px-2.5 py-1.5 text-[11px] text-fg">
-          <Hammer aria-hidden className="h-3.5 w-3.5 shrink-0 text-[#8ad8ff]" />
+        <p className="flex items-center gap-1.5 rounded-lg border border-info/30 bg-info/10 px-2.5 py-1.5 text-[13px] text-fg">
+          <Hammer aria-hidden className="h-3.5 w-3.5 shrink-0 text-info" />
           <span>
             {work.kind === 'claim'
               ? t('work.claim', {
@@ -120,12 +125,15 @@ export default function TerritorySection({
       ) : null}
 
       {!sector ? (
-        <p className="text-[11px] leading-snug text-fg-faint">{t('pick')}</p>
+        <p className="text-[13px] leading-snug text-fg-faint">{t('pick')}</p>
       ) : (
-        <div className="flex flex-col gap-2 rounded-xl border border-white/[0.08] bg-white/[0.03] p-2.5" data-testid="territory-sector">
+        <div
+          className="flex flex-col gap-2 rounded-xl border border-accent/20 bg-white/[0.03] p-2.5"
+          data-testid="territory-sector"
+        >
           <div className="flex items-baseline justify-between gap-2">
             <h4 className="text-[13px] font-semibold text-fg">{sector.def.name}</h4>
-            <span className="text-[11px] text-fg-muted">
+            <span className="text-[13px] text-fg-muted">
               {sector.owner === me
                 ? t('owner.you')
                 : sector.owner
@@ -143,7 +151,7 @@ export default function TerritorySection({
                   return (
                     <li
                       key={i}
-                      className="flex items-center gap-1.5 rounded-lg border border-white/10 px-2 py-1 text-[11px] text-fg-muted"
+                      className="flex items-center gap-1.5 rounded-lg border border-accent/20 px-2 py-1 text-[13px] text-fg-muted"
                     >
                       {Icon ? <Icon aria-hidden className="h-3.5 w-3.5 text-accent" /> : null}
                       {kind ? t(`structure.${kind}`) : t('emptySlot')}
@@ -163,17 +171,28 @@ export default function TerritorySection({
                         type="button"
                         disabled={blocked || busy}
                         data-testid={`territory-build-${kind}`}
-                        title={working ? t('busy') : cost > treasury ? t('cannotAfford') : undefined}
-                        onClick={() =>
-                          void run({ type: 'buildStructure', body, sectorId: sector.def.id, structure: kind })
+                        title={
+                          working ? t('busy') : cost > treasury ? t('cannotAfford') : undefined
                         }
-                        className="flex min-w-0 items-start gap-2 rounded-lg border border-white/[0.08] bg-white/[0.03] px-2 py-1.5 text-left transition-colors hover:border-white/25 hover:bg-white/[0.07] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:border-white/[0.08] disabled:hover:bg-white/[0.03]"
+                        onClick={() =>
+                          void run({
+                            type: 'buildStructure',
+                            body,
+                            sectorId: sector.def.id,
+                            structure: kind,
+                          })
+                        }
+                        className="flex min-w-0 items-start gap-2 rounded-lg border border-accent/20 bg-white/[0.03] px-2 py-1.5 text-left transition-colors hover:border-accent/60 hover:bg-white/[0.07] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:border-accent/20 disabled:hover:bg-white/[0.03]"
                       >
                         <Icon aria-hidden className="mt-0.5 h-3.5 w-3.5 shrink-0 text-fg-muted" />
                         <span className="min-w-0">
-                          <span className="block text-[12px] font-medium text-fg">{t(`structure.${kind}`)}</span>
-                          <span className="block text-[11px] leading-snug text-fg-muted">{gain(kind)}</span>
-                          <span className="numeric-tabular block font-mono text-[11px] text-fg-faint">
+                          <span className="block text-[13px] font-medium text-fg">
+                            {t(`structure.${kind}`)}
+                          </span>
+                          <span className="block text-[13px] leading-snug text-fg-muted">
+                            {gain(kind)}
+                          </span>
+                          <span className="numeric-tabular block font-mono text-[13px] text-fg-faint">
                             {t('price', { cost: money(cost, locale), weeks: buildDuration(body) })}
                           </span>
                         </span>
@@ -182,29 +201,38 @@ export default function TerritorySection({
                   })}
                 </div>
               ) : (
-                <p className="text-[11px] leading-snug text-fg-faint">{t('full')}</p>
+                <p className="text-[13px] leading-snug text-fg-faint">{t('full')}</p>
               )}
             </>
           ) : sector.owner ? (
-            <p className="text-[11px] leading-snug text-fg-faint">{t('taken')}</p>
+            <p className="text-[13px] leading-snug text-fg-faint">{t('taken')}</p>
           ) : sector.work ? null : sector.claimable ? (
             <div className="flex items-center justify-between gap-2">
-              <p className="min-w-0 text-[11px] leading-snug text-fg-muted">{t('claimHint')}</p>
+              <p className="min-w-0 text-[13px] leading-snug text-fg-muted">{t('claimHint')}</p>
               <Button
                 size="sm"
                 variant="primary"
                 icon={Flag}
                 loading={busy}
                 disabled={working || claimCost(state, body) > treasury}
-                title={working ? t('busy') : claimCost(state, body) > treasury ? t('cannotAfford') : undefined}
+                title={
+                  working
+                    ? t('busy')
+                    : claimCost(state, body) > treasury
+                      ? t('cannotAfford')
+                      : undefined
+                }
                 onClick={() => void run({ type: 'claimSector', body, sectorId: sector.def.id })}
                 data-testid="territory-claim"
               >
-                {t('claim', { cost: money(claimCost(state, body), locale), weeks: claimDuration(body) })}
+                {t('claim', {
+                  cost: money(claimCost(state, body), locale),
+                  weeks: claimDuration(body),
+                })}
               </Button>
             </div>
           ) : (
-            <p className="text-[11px] leading-snug text-fg-faint">{t('notAdjacent')}</p>
+            <p className="text-[13px] leading-snug text-fg-faint">{t('notAdjacent')}</p>
           )}
         </div>
       )}

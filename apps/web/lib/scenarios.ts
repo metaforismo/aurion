@@ -177,6 +177,9 @@ export async function loadScenario(id: ScenarioId): Promise<Scenario> {
   // which ones are unaligned and can become protectorates.
   const home = isoMapForScenario(id);
   if (Object.keys(home).length > 0) scenario = { ...scenario, homeTerritories: { ...home } };
+  // Nations that never existed get a planet that never existed: a new one
+  // for every game (the table above still serves saves from before).
+  if (id === 'quick-start' || id === 'ascesa-aurion') scenario = { ...scenario, invented: true };
 
   scenarioCache.set(id, scenario);
   return scenario;

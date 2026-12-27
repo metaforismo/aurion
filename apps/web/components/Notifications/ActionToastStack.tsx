@@ -54,10 +54,7 @@ type Visible = {
  * Exposed so the reconciliation can run during render (rather than in an
  * effect that would trigger a cascading re-render).
  */
-function reconcile(
-  prev: readonly Visible[],
-  toasts: readonly ActionToast[],
-): Visible[] {
+function reconcile(prev: readonly Visible[], toasts: readonly ActionToast[]): Visible[] {
   const storeIds = new Set(toasts.map((t) => t.id));
   const prevIds = new Set(prev.map((v) => v.toast.id));
 
@@ -133,9 +130,7 @@ export function ActionToastStack() {
     }
     // Clean up timers for ids that are no longer exiting (resurrected).
     for (const [id, handle] of timers) {
-      const stillExiting = visible.some(
-        (v) => v.toast.id === id && v.state === 'exiting',
-      );
+      const stillExiting = visible.some((v) => v.toast.id === id && v.state === 'exiting');
       if (!stillExiting) {
         clearTimeout(handle);
         timers.delete(id);
@@ -155,9 +150,7 @@ export function ActionToastStack() {
   // One auto-dismiss timer per live toast.
   useEffect(() => {
     if (toasts.length === 0) return;
-    const timers = toasts.map((t) =>
-      window.setTimeout(() => dismiss(t.id), AUTO_DISMISS_MS),
-    );
+    const timers = toasts.map((t) => window.setTimeout(() => dismiss(t.id), AUTO_DISMISS_MS));
     return () => {
       for (const t of timers) window.clearTimeout(t);
     };
@@ -196,7 +189,7 @@ export function ActionToastStack() {
               transition: 'margin-top 200ms cubic-bezier(0, 0, 0.2, 1)',
             }}
             className={cn(
-              'pointer-events-auto rounded-lg border border-white/10 bg-bg px-3 py-2 text-xs font-medium',
+              'pointer-events-auto rounded-lg border border-accent/20 bg-bg px-3 py-2 text-xs font-medium',
               TONE_CLASS[v.toast.tone ?? 'success'],
             )}
           >

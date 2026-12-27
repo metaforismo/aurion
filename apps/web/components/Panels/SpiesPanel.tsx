@@ -6,7 +6,7 @@
 
 import { SPY_DETECTED_ATTITUDE_PENALTY } from '@aurion/engine';
 import type { IntelLevel, SpyOperation } from '@aurion/engine';
-import { AlertTriangle, Check, Eye, ShieldAlert, UserSearch, X } from 'lucide-react';
+import { AlertTriangle, Check, Eye, ShieldAlert, UserSearch, X } from '../icons';
 import { useTranslations } from 'next-intl';
 import { useMemo } from 'react';
 
@@ -17,13 +17,7 @@ import { Card, Chip, EmptyState, Meter, Row, SectionTitle, Stat, type Tone } fro
 
 import { CountryPicker, type PickerItem } from './diplomacy/CountryPicker';
 import { Fact, PanelLink, StanceChip, TargetHeader } from './diplomacy/parts';
-import {
-  cash,
-  knowsFigures,
-  stanceOf,
-  useWorld,
-  type World,
-} from './diplomacy/world';
+import { cash, knowsFigures, stanceOf, useWorld, type World } from './diplomacy/world';
 import { Composer, OP_ICON } from './spies/Composer';
 import { INTEL_EDGE, INTEL_LEVELS } from './spies/ops';
 
@@ -46,7 +40,10 @@ export function SpiesPanel({ onErrors }: { onErrors?: (errors: string[]) => void
     return w.others.map((c) => {
       const level = w.intelOn(c.id);
       const running = w.state.spyOperations.filter(
-        (op) => op.ownerCountryId === w.player.id && op.targetCountryId === c.id && op.status === 'active',
+        (op) =>
+          op.ownerCountryId === w.player.id &&
+          op.targetCountryId === c.id &&
+          op.status === 'active',
       ).length;
       const name = w.nameOf(c.id);
       return {
@@ -71,7 +68,8 @@ export function SpiesPanel({ onErrors }: { onErrors?: (errors: string[]) => void
         op.status !== 'active' &&
         (op.ownerCountryId === w.player.id ||
           // Foreign operations show up once caught, or once they have hit.
-          (op.targetCountryId === w.player.id && (op.status === 'detected' || op.result?.success === true))),
+          (op.targetCountryId === w.player.id &&
+            (op.status === 'detected' || op.result?.success === true))),
     )
     .sort((a, b) => b.startedAtTick + b.durationTicks - (a.startedAtTick + a.durationTicks));
 
@@ -80,7 +78,11 @@ export function SpiesPanel({ onErrors }: { onErrors?: (errors: string[]) => void
       <Network w={w} inField={active.length} />
 
       {w.target ? (
-        <section aria-label={t('dossier.label', { name: w.nameOf(w.target.id) })} className="flex flex-col gap-2" data-testid="spy-dossier">
+        <section
+          aria-label={t('dossier.label', { name: w.nameOf(w.target.id) })}
+          className="flex flex-col gap-2"
+          data-testid="spy-dossier"
+        >
           <Dossier w={w} />
           <SectionTitle>{t('composer.title')}</SectionTitle>
           <Composer key={w.target.id} w={w} target={w.target} onErrors={onErrors} />
@@ -147,7 +149,7 @@ function Network({ w, inField }: { w: World; inField: number }) {
   return (
     <section
       aria-label={t('network.label')}
-      className="rounded-xl border border-[#5cc8ff]/30 bg-gradient-to-br from-[#5cc8ff]/[0.10] via-transparent to-accent/[0.04] p-4"
+      className="rounded-xl border border-info/30 bg-gradient-to-br from-info/[0.10] via-transparent to-accent/[0.04] p-4"
     >
       <div className="flex items-start justify-between gap-3">
         <Stat
@@ -168,8 +170,10 @@ function Network({ w, inField }: { w: World; inField: number }) {
         label={t('network.counterIntel')}
         valueLabel={percent(intel.counterIntelLevel, w.locale)}
       />
-      <p className="mt-2 text-[11px] leading-snug text-fg-faint">{t('network.counterIntelHint', { points: shield })}</p>
-      <p className="mt-2 border-t border-white/10 pt-2 text-[11px] leading-snug text-fg-muted">
+      <p className="mt-2 text-[13px] leading-snug text-fg-faint">
+        {t('network.counterIntelHint', { points: shield })}
+      </p>
+      <p className="mt-2 border-t border-accent/20 pt-2 text-[13px] leading-snug text-fg-muted">
         {t('network.recruit', { cost: cash(AGENT_COST, w.locale, 0) })}{' '}
         <PanelLink onClick={() => setSelectedPanel('economy')}>{t('network.toEconomy')}</PanelLink>
       </p>
@@ -189,6 +193,7 @@ function Dossier({ w }: { w: World }) {
   return (
     <Card className="flex flex-col gap-3">
       <TargetHeader
+        id={target.id}
         name={w.nameOf(target.id)}
         color={target.color}
         aside={<StanceChip stance={stanceOf(w.relation(target.id))} />}
@@ -196,7 +201,7 @@ function Dossier({ w }: { w: World }) {
         onClear={() => w.selectTarget(null)}
       />
       <div>
-        <div className="mb-1.5 flex items-baseline justify-between text-[11px]">
+        <div className="mb-1.5 flex items-baseline justify-between text-[13px]">
           <span className="text-fg-muted">{t('dossier.intel')}</span>
           <span className="font-semibold text-fg">{t(`intel.${level}`)}</span>
         </div>
@@ -206,20 +211,24 @@ function Dossier({ w }: { w: World }) {
               key={l}
               aria-current={l === level ? 'step' : undefined}
               className={cn(
-                'rounded-md px-1 py-1 text-center text-[10px] font-medium',
-                i <= step && step > 0 ? 'bg-[#5cc8ff]/20 text-[#8ad8ff]' : i === 0 && step === 0 ? 'bg-white/10 text-fg-muted' : 'bg-white/[0.04] text-fg-faint',
+                'rounded-md px-1 py-1 text-center text-[13px] font-medium',
+                i <= step && step > 0
+                  ? 'bg-info/20 text-info'
+                  : i === 0 && step === 0
+                    ? 'bg-white/10 text-fg-muted'
+                    : 'bg-white/[0.04] text-fg-faint',
               )}
             >
               {t(`intel.${l}`)}
             </li>
           ))}
         </ol>
-        <p className="mt-2 text-[11px] leading-snug text-fg-muted">{t(`intelDetail.${level}`)}</p>
+        <p className="mt-2 text-[13px] leading-snug text-fg-muted">{t(`intelDetail.${level}`)}</p>
         {level !== 'full' ? (
-          <p className="mt-1.5 text-[11px] leading-snug text-fg-faint">{t('dossier.howToLearn')}</p>
+          <p className="mt-1.5 text-[13px] leading-snug text-fg-faint">{t('dossier.howToLearn')}</p>
         ) : null}
       </div>
-      <dl className="flex flex-col gap-1 border-t border-white/10 pt-2.5">
+      <dl className="flex flex-col gap-1 border-t border-accent/20 pt-2.5">
         <Fact label={t('dossier.edge')} tone="info" words={INTEL_EDGE[level] === 0}>
           {t('dossier.edgeValue', { points: INTEL_EDGE[level] })}
         </Fact>
@@ -243,13 +252,15 @@ function ActiveOp({ w, op }: { w: World; op: SpyOperation }) {
       <Card tone="info" data-testid="spy-active-op" className="flex flex-col gap-2">
         <div className="flex items-center justify-between gap-2">
           <span className="flex min-w-0 items-center gap-2 text-[13px] font-medium text-fg">
-            <Icon aria-hidden className="h-4 w-4 shrink-0 text-[#8ad8ff]" />
-            <span className="truncate">{t('active.line', { op: t(`type.${op.type}`), name: w.nameOf(op.targetCountryId) })}</span>
+            <Icon aria-hidden className="h-4 w-4 shrink-0 text-info" />
+            <span className="truncate">
+              {t('active.line', { op: t(`type.${op.type}`), name: w.nameOf(op.targetCountryId) })}
+            </span>
           </span>
           <button
             type="button"
             onClick={() => w.selectTarget(op.targetCountryId)}
-            className="shrink-0 rounded text-[11px] text-fg-faint underline-offset-2 hover:text-fg hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            className="shrink-0 rounded text-[13px] text-fg-faint underline-offset-2 hover:text-fg hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             {t('active.show')}
           </button>
@@ -260,11 +271,11 @@ function ActiveOp({ w, op }: { w: World; op: SpyOperation }) {
           label={t('active.eta', { weeks: left })}
           valueLabel={`${op.progressTicks}/${op.durationTicks}`}
         />
-        <p className="flex gap-3 font-mono text-[11px]">
+        <p className="flex gap-3 font-mono text-[13px]">
           <span className="text-success">
             {t('composer.successShort')} {percent(op.successProbability, w.locale)}
           </span>
-          <span className="text-[#ff8a7d]">
+          <span className="text-danger">
             {t('composer.detectionShort')} {percent(op.detectionRisk, w.locale)}
           </span>
         </p>
@@ -282,7 +293,8 @@ function Report({ w, op }: { w: World; op: SpyOperation }) {
   const worked =
     op.result?.success ??
     (op.status === 'completed' ||
-      (op.payload.kind === 'steal_tech' && w.player.science.completedTechs.includes(op.payload.techId)));
+      (op.payload.kind === 'steal_tech' &&
+        w.player.science.completedTechs.includes(op.payload.techId)));
   const args = {
     op: t(`type.${op.type}`),
     name: w.nameOf(foreign ? op.ownerCountryId : op.targetCountryId),
@@ -292,22 +304,38 @@ function Report({ w, op }: { w: World; op: SpyOperation }) {
   const verdict = unseen
     ? t('reports.hitUnknown', args)
     : foreign
-    ? t(op.result?.success ? 'reports.caughtButDone' : 'reports.caught', args)
-    : op.status === 'completed'
-      ? t('reports.completed', args)
-      : op.status === 'failed'
-        ? t('reports.failed', args)
-        : worked
-          ? t('reports.detectedButDone', args)
-          : t('reports.detected', args);
-  const Icon = unseen ? AlertTriangle : foreign ? ShieldAlert : op.status === 'completed' ? Check : op.status === 'failed' ? X : Eye;
-  const tone = unseen ? 'text-warning' : foreign ? 'text-[#8ad8ff]' : op.status === 'completed' ? 'text-success' : op.status === 'failed' ? 'text-fg-faint' : 'text-[#ff8a7d]';
+      ? t(op.result?.success ? 'reports.caughtButDone' : 'reports.caught', args)
+      : op.status === 'completed'
+        ? t('reports.completed', args)
+        : op.status === 'failed'
+          ? t('reports.failed', args)
+          : worked
+            ? t('reports.detectedButDone', args)
+            : t('reports.detected', args);
+  const Icon = unseen
+    ? AlertTriangle
+    : foreign
+      ? ShieldAlert
+      : op.status === 'completed'
+        ? Check
+        : op.status === 'failed'
+          ? X
+          : Eye;
+  const tone = unseen
+    ? 'text-warning'
+    : foreign
+      ? 'text-info'
+      : op.status === 'completed'
+        ? 'text-success'
+        : op.status === 'failed'
+          ? 'text-fg-faint'
+          : 'text-danger';
   return (
     <li>
       <Row
         testId="spy-report"
         leading={<Icon aria-hidden className={cn('h-4 w-4', tone)} />}
-        title={<span className="whitespace-normal text-[12px] leading-snug">{verdict}</span>}
+        title={<span className="whitespace-normal text-[13px] leading-snug">{verdict}</span>}
         subtitle={t('reports.when', { weeks: weeksAgo })}
         className="py-1.5"
       />

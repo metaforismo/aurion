@@ -3,10 +3,24 @@
 // One faction: how satisfied it is, how much it weighs, what it wants, and
 // the concession button with its price and its result.
 
-import { Briefcase, ChevronDown, Church, HandCoins, Megaphone, Scale, Shield, type LucideIcon } from 'lucide-react';
+import {
+  Briefcase,
+  ChevronDown,
+  Church,
+  HandCoins,
+  Megaphone,
+  Scale,
+  Shield,
+  type Glyph,
+} from '../../icons';
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { FACTION_HOSTILE_AT, FACTION_LEVERAGE, FACTION_LOYAL_AT, factionStance } from '@aurion/engine';
+import {
+  FACTION_HOSTILE_AT,
+  FACTION_LEVERAGE,
+  FACTION_LOYAL_AT,
+  factionStance,
+} from '@aurion/engine';
 import type { FactionId, GovernmentType, PolicyId } from '@aurion/engine';
 
 import { cn } from '../../../lib/cn';
@@ -16,7 +30,7 @@ import { TAX_FACTION_EFFECT } from '../economy/model';
 
 import { GOVERNMENT_BONUS, HOSTILE_THRESHOLD, PLACATE_BOOST, PLACATE_COST } from './model';
 
-const ICON: Record<FactionId, LucideIcon> = {
+const ICON: Record<FactionId, Glyph> = {
   army: Shield,
   business: Briefcase,
   religious: Church,
@@ -80,7 +94,8 @@ export function FactionCard({
   const after = Math.min(100, satisfaction + PLACATE_BOOST);
   const maxed = satisfaction >= 100;
   const abs = (n: number) => fmt.number(Math.abs(n), { maximumFractionDigits: 2 });
-  const signed = (n: number) => fmt.number(n, { maximumFractionDigits: 2, signDisplay: 'exceptZero' });
+  const signed = (n: number) =>
+    fmt.number(n, { maximumFractionDigits: 2, signDisplay: 'exceptZero' });
   const pct = (n: number) => `${Math.round(n)}%`;
   const stance = factionStance(satisfaction);
   const lever = FACTION_LEVERAGE[id];
@@ -104,19 +119,33 @@ export function FactionCard({
           </span>
           <div className="min-w-0 flex-1">
             <div className="flex items-baseline justify-between gap-2">
-              <h4 className="truncate text-[13px] font-semibold text-fg">{t(`faction.${id}.name`)}</h4>
+              <h4 className="truncate text-[13px] font-semibold text-fg">
+                {t(`faction.${id}.name`)}
+              </h4>
               <span
                 className={cn(
                   'numeric-tabular shrink-0 font-mono text-sm font-semibold',
-                  tone === 'danger' ? 'text-[#ff8a7d]' : tone === 'warning' ? 'text-warning' : 'text-fg',
+                  tone === 'danger'
+                    ? 'text-danger'
+                    : tone === 'warning'
+                      ? 'text-warning'
+                      : 'text-fg',
                 )}
                 data-testid={`faction-${id}-satisfaction`}
               >
                 {pct(satisfaction)}
               </span>
             </div>
-            <p className="flex flex-wrap items-center gap-x-1.5 text-[11px] text-fg-faint">
-              <span className={tone === 'danger' ? 'text-[#ff8a7d]' : tone === 'warning' ? 'text-warning' : undefined}>
+            <p className="flex flex-wrap items-center gap-x-1.5 text-[13px] text-fg-faint">
+              <span
+                className={
+                  tone === 'danger'
+                    ? 'text-danger'
+                    : tone === 'warning'
+                      ? 'text-warning'
+                      : undefined
+                }
+              >
                 {t(`mood.${mood}`)}
               </span>
               <span aria-hidden>·</span>
@@ -127,10 +156,13 @@ export function FactionCard({
         </div>
 
         <Meter value={satisfaction / 100} tone={tone} />
-        <p className="text-[11px] leading-snug text-fg-muted">{t(`faction.${id}.wants`)}</p>
+        <p className="text-[13px] leading-snug text-fg-muted">{t(`faction.${id}.wants`)}</p>
 
         {/* What this faction's loyalty is worth, and which side is in force. */}
-        <dl className="grid grid-cols-2 gap-1.5 text-[11px] leading-snug" data-testid={`faction-${id}-leverage`}>
+        <dl
+          className="grid grid-cols-2 gap-1.5 text-[13px] leading-snug"
+          data-testid={`faction-${id}-leverage`}
+        >
           {(['loyal', 'hostile'] as const).map((side) => {
             const on = stance === side;
             return (
@@ -141,15 +173,22 @@ export function FactionCard({
                   on
                     ? side === 'loyal'
                       ? 'border-success/40 bg-success/10'
-                      : 'border-[#ff5d4d]/40 bg-[#ff5d4d]/10'
-                    : 'border-white/[0.06] text-fg-faint',
+                      : 'border-danger/40 bg-danger/10'
+                    : 'border-accent/20 text-fg-faint',
                 )}
               >
                 <dt className={cn('font-medium', on ? 'text-fg' : undefined)}>
-                  {t(`leverage.${side}`, { at: side === 'loyal' ? FACTION_LOYAL_AT : FACTION_HOSTILE_AT })}
+                  {t(`leverage.${side}`, {
+                    at: side === 'loyal' ? FACTION_LOYAL_AT : FACTION_HOSTILE_AT,
+                  })}
                   {on ? <span className="sr-only"> ({t('leverage.inForce')})</span> : null}
                 </dt>
-                <dd className={cn('numeric-tabular', on ? (side === 'loyal' ? 'text-success' : 'text-[#ff8a7d]') : undefined)}>
+                <dd
+                  className={cn(
+                    'numeric-tabular',
+                    on ? (side === 'loyal' ? 'text-success' : 'text-danger') : undefined,
+                  )}
+                >
                   {t(`leverage.${lever.lever}`, { v: leverValue(lever[side]) })}
                 </dd>
               </div>
@@ -158,7 +197,7 @@ export function FactionCard({
         </dl>
 
         <div className="flex items-center justify-between gap-2">
-          <p className="min-w-0 text-[11px] leading-snug text-fg-faint">
+          <p className="min-w-0 text-[13px] leading-snug text-fg-faint">
             {maxed ? (
               t('placate.maxed')
             ) : (
@@ -177,7 +216,11 @@ export function FactionCard({
               icon={HandCoins}
               loading={busy}
               disabled={!canAfford}
-              title={canAfford ? undefined : t('placate.cannotAfford', { cost: money(PLACATE_COST, locale) })}
+              title={
+                canAfford
+                  ? undefined
+                  : t('placate.cannotAfford', { cost: money(PLACATE_COST, locale) })
+              }
               onClick={onPlacate}
               data-testid={`faction-placate-${id}`}
             >
@@ -186,19 +229,25 @@ export function FactionCard({
           )}
         </div>
 
-        <div className="border-t border-white/10 pt-1.5">
+        <div className="border-t border-accent/20 pt-1.5">
           <button
             type="button"
             aria-expanded={open}
             aria-controls={detailId}
             onClick={() => setOpen(!open)}
-            className="flex w-full items-center justify-between gap-2 rounded py-1 text-left text-[11px] font-medium text-fg-muted transition-colors hover:text-fg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            className="flex w-full items-center justify-between gap-2 rounded py-1 text-left text-[13px] font-medium text-fg-muted transition-colors hover:text-fg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             {t('moves.title')}
-            <ChevronDown aria-hidden className={cn('h-3.5 w-3.5 transition-transform', open && 'rotate-180')} />
+            <ChevronDown
+              aria-hidden
+              className={cn('h-3.5 w-3.5 transition-transform', open && 'rotate-180')}
+            />
           </button>
           {open ? (
-            <ul id={detailId} className="mt-1 flex flex-col gap-1 text-[11px] leading-snug text-fg-muted">
+            <ul
+              id={detailId}
+              className="mt-1 flex flex-col gap-1 text-[13px] leading-snug text-fg-muted"
+            >
               <li>{t(tax < 0 ? 'moves.taxDown' : 'moves.taxUp', { points: abs(tax) })}</li>
               {gov !== 0 ? (
                 <li>
@@ -209,10 +258,18 @@ export function FactionCard({
                 </li>
               ) : null}
               {policies && policies.likes.length > 0 ? (
-                <li>{t('moves.likes', { list: policies.likes.map((p) => tPolicy(`${p}.name`)).join(', ') })}</li>
+                <li>
+                  {t('moves.likes', {
+                    list: policies.likes.map((p) => tPolicy(`${p}.name`)).join(', '),
+                  })}
+                </li>
               ) : null}
               {policies && policies.dislikes.length > 0 ? (
-                <li>{t('moves.dislikes', { list: policies.dislikes.map((p) => tPolicy(`${p}.name`)).join(', ') })}</li>
+                <li>
+                  {t('moves.dislikes', {
+                    list: policies.dislikes.map((p) => tPolicy(`${p}.name`)).join(', '),
+                  })}
+                </li>
               ) : null}
               <li>{t('moves.drift', { points: signed(drift) })}</li>
             </ul>

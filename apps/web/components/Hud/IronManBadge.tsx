@@ -23,7 +23,7 @@ export function IronManBadge() {
       role="status"
       aria-label={tooltip}
       title={tooltip}
-      className="flex items-baseline gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-danger"
+      className="flex items-baseline gap-1.5 text-[14px] font-semibold text-danger"
     >
       <SkullIcon />
       <span className="numeric-tabular">{t('badge')}</span>

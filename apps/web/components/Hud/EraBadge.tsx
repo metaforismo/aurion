@@ -4,9 +4,7 @@
 // scenarios that don't opt into the era system see nothing — the pill
 // hides itself.
 //
-// Visual: 1px hairline pill (`border-white/10`), `rounded-lg`, small-caps
-// `text-fg-muted` body, `px-2 py-0.5`. Read-only — no popover, no hover
-// chrome beyond a faint border tint when hovered. The era's localised
+// Visual: a caption under the date. Read-only. The era's localised
 // name comes from the scenario side-car bundle (the same one
 // EraTransitionModal consults), resolved via `useScenarioMessages`.
 //
@@ -32,12 +30,8 @@ import { useScenarioMessages } from '../Panels/shared/useScenarioMessages';
 
 export function EraBadge() {
   const eras = useGameStore((s) => s.scenario?.eras);
-  const currentEraIndex = useGameStore(
-    (s) => s.state?.eraState?.currentEraIndex,
-  );
-  const scenarioId = useGameStore(
-    (s) => (s.scenario?.id ?? null) as ScenarioId | null,
-  );
+  const currentEraIndex = useGameStore((s) => s.state?.eraState?.currentEraIndex);
+  const scenarioId = useGameStore((s) => (s.scenario?.id ?? null) as ScenarioId | null);
   const t = useTranslations('hud.era');
   // Era name keys live in the scenario side-car bundle (same as the
   // EraTransitionModal). The hook returns the raw key on miss so we never
@@ -60,7 +54,7 @@ export function EraBadge() {
       aria-label={t('tooltip', { name })}
       title={t('tooltip', { name })}
       data-testid="era-badge"
-      className="rounded-lg border border-white/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-fg-muted"
+      className="mt-1.5 hidden max-w-[11rem] truncate text-[12.5px] font-medium text-fg-muted lg:block"
     >
       {name}
     </span>

@@ -3,7 +3,7 @@
 // Modal dialog for the menu pages (save browser, confirmations). Local to
 // the menus: traps Tab, closes on Escape / backdrop, restores focus.
 
-import { X } from 'lucide-react';
+import { X } from '../icons';
 import { useEffect, useId, useRef, type ReactNode } from 'react';
 
 import { IconButton } from '../ui';
@@ -92,9 +92,12 @@ export function Dialog({
           className,
         )}
       >
-        <div className="flex items-start gap-3 border-b border-white/[0.08] px-4 py-3 sm:px-5 sm:py-4">
+        <div className="flex items-start gap-3 border-b border-accent/20 px-4 py-3 sm:px-5 sm:py-4">
           <div className="min-w-0 flex-1">
-            <h2 id={titleId} className="text-lg font-semibold tracking-tight text-fg">
+            <h2
+              id={titleId}
+              className="font-display font-normal [font-size-adjust:none] text-2xl leading-tight text-fg"
+            >
               {title}
             </h2>
             {subtitle ? <p className="mt-0.5 text-xs text-fg-faint">{subtitle}</p> : null}
@@ -105,7 +108,7 @@ export function Dialog({
           {children}
         </div>
         {footer ? (
-          <div className="border-t border-white/[0.08] px-4 py-3 sm:px-5">{footer}</div>
+          <div className="border-t border-accent/20 px-4 py-3 sm:px-5">{footer}</div>
         ) : null}
       </div>
     </div>

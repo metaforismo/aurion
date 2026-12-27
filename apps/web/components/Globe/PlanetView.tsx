@@ -14,8 +14,14 @@ import {
   type ReactNode,
 } from 'react';
 
+import type { WorldAtlas } from '@aurion/engine';
+
 import { cn } from '../../lib/cn';
+import type { Seats } from '../../lib/globe/earth';
+import type { EarthPicture, EarthRenderer } from '../../lib/globe/earth-renderer';
 import type { PlanetBody, PlanetRenderer } from '../../lib/globe/planet-renderer';
+import { useWorld } from '../../lib/world/store';
+import { Forging } from './Forging';
 
 export type PlanetMarker = {
   id: string;
@@ -40,10 +46,18 @@ export type PlanetViewHandle = {
   setOffsetX: (fraction: number) => void;
   drawOverlay: (draw: (ctx: CanvasRenderingContext2D, w: number, h: number) => void) => void;
   getView: () => { lon: number; lat: number; distance: number } | null;
+  /** Earth only: the nations, their colours and the ties between them. */
+  show: (picture: EarthPicture) => void;
+  /** Earth only: where each nation's capital stands, by ISO number. */
+  seats: () => Seats | null;
+  /** Earth only: who holds the zone at a point ('' at sea). */
+  isoAt: (lon: number, lat: number) => string;
 };
 
 export type PlanetViewProps = {
   body: PlanetBody;
+  /** Earth only: the invented world of this game, if it is not the real one. */
+  atlas?: WorldAtlas;
   className?: string;
   markers?: readonly PlanetMarker[];
   initialLon?: number;
@@ -74,6 +88,7 @@ const LABEL_H = 30;
 const PlanetView = forwardRef<PlanetViewHandle, PlanetViewProps>(function PlanetView(
   {
     body,
+    atlas,
     className,
     markers = [],
     initialLon,
@@ -95,6 +110,8 @@ const PlanetView = forwardRef<PlanetViewHandle, PlanetViewProps>(function Planet
 ) {
   const hostRef = useRef<HTMLDivElement | null>(null);
   const rendererRef = useRef<PlanetRenderer | null>(null);
+  const earthRef = useRef<EarthRenderer | null>(null);
+  const [progress, setProgress] = useState(0);
   const markerEls = useRef(new Map<string, HTMLDivElement>());
   const markersRef = useRef(markers);
   const insetsRef = useRef(insets);
@@ -115,22 +132,25 @@ const PlanetView = forwardRef<PlanetViewHandle, PlanetViewProps>(function Planet
     markersRef.current = markers;
   }, [markers]);
 
-  useImperativeHandle(
-    ref,
-    () => ({
-      flyTo: (lon, lat, distance) => rendererRef.current?.flyTo(lon, lat, distance),
-      zoomBy: (factor) => rendererRef.current?.zoomBy(factor),
-      nudge: (dLon, dLat) => rendererRef.current?.nudge(dLon, dLat),
-      setSun: (lon, lat) => rendererRef.current?.setSun(lon, lat),
-      setOffsetX: (v) => rendererRef.current?.setOffsetX(v),
+  useImperativeHandle(ref, () => {
+    const any = () => earthRef.current ?? rendererRef.current;
+    return {
+      flyTo: (lon, lat, distance) => any()?.flyTo(lon, lat, distance),
+      zoomBy: (factor) => any()?.zoomBy(factor),
+      nudge: (dLon, dLat) => any()?.nudge(dLon, dLat),
+      setSun: (lon, lat) => any()?.setSun(lon, lat),
+      setOffsetX: (v) => any()?.setOffsetX(v),
       setSunSpeed: (v) => {
+        earthRef.current?.setSunSpeed(v);
         if (rendererRef.current) rendererRef.current.sunSpeed = v;
       },
       drawOverlay: (draw) => rendererRef.current?.drawOverlay(draw),
-      getView: () => rendererRef.current?.getView() ?? null,
-    }),
-    [],
-  );
+      getView: () => any()?.getView() ?? null,
+      show: (picture) => earthRef.current?.show(picture),
+      seats: () => earthRef.current?.seats() ?? null,
+      isoAt: (lon, lat) => earthRef.current?.isoAt(lon, lat) ?? '',
+    };
+  }, []);
 
   useEffect(() => {
     const host = hostRef.current;
@@ -143,7 +163,7 @@ const PlanetView = forwardRef<PlanetViewHandle, PlanetViewProps>(function Planet
     if (ariaLabel) canvas.setAttribute('aria-label', ariaLabel);
     host.appendChild(canvas);
     let cancelled = false;
-    let renderer: PlanetRenderer | null = null;
+    let renderer: PlanetRenderer | EarthRenderer | null = null;
     let observer: ResizeObserver | null = null;
     let frameCount = 0;
 
@@ -162,7 +182,8 @@ const PlanetView = forwardRef<PlanetViewHandle, PlanetViewProps>(function Planet
         const band = insetsRef.current;
         const covered =
           band !== undefined &&
-          (p.x < band.left || p.x + (m.kind === 'label' ? m.width : 0) > host.clientWidth - band.right);
+          (p.x < band.left ||
+            p.x + (m.kind === 'label' ? m.width : 0) > host.clientWidth - band.right);
         if (!p.visible || covered) {
           el.style.opacity = '0';
           el.style.pointerEvents = 'none';
@@ -173,11 +194,7 @@ const PlanetView = forwardRef<PlanetViewHandle, PlanetViewProps>(function Planet
         let show = true;
         if (m.kind === 'label' && m.width > 0) {
           for (const o of placed) {
-            if (
-              p.x < o.x + o.w + 6 &&
-              p.x + m.width + 6 > o.x &&
-              Math.abs(p.y - o.y) < LABEL_H
-            ) {
+            if (p.x < o.x + o.w + 6 && p.x + m.width + 6 > o.x && Math.abs(p.y - o.y) < LABEL_H) {
               show = false;
               break;
             }
@@ -191,31 +208,62 @@ const PlanetView = forwardRef<PlanetViewHandle, PlanetViewProps>(function Planet
 
     void (async () => {
       try {
-        const { PlanetRenderer: Renderer, hasHardwareWebGPU } = await import(
-          '../../lib/globe/planet-renderer'
-        );
+        const { PlanetRenderer: Renderer, hasHardwareWebGPU } =
+          await import('../../lib/globe/planet-renderer');
         const useWebGL = forceWebGL === true || glFallback || !(await hasHardwareWebGPU());
         if (cancelled) return;
         const reducedMotion =
           typeof window.matchMedia === 'function' &&
           window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        renderer = new Renderer({
-          canvas,
-          body,
-          lon: initialLon,
-          lat: initialLat,
-          distance: initialDistance,
-          autoRotate,
-          interactive,
-          reducedMotion,
-          offsetX,
-          forceWebGL: useWebGL,
-        });
+        const asked = new URLSearchParams(window.location.search).get('quality');
+        const quality = asked ?? useWorld.getState().detail;
+        if (body === 'earth') {
+          const { EarthRenderer: Living } = await import('../../lib/globe/earth-renderer');
+          if (cancelled) return;
+          const earth = new Living({
+            canvas,
+            lon: initialLon,
+            lat: initialLat,
+            distance: initialDistance,
+            autoRotate,
+            interactive,
+            reducedMotion,
+            offsetX,
+            forceWebGL: useWebGL,
+            atlas,
+            quality:
+              quality === 'low' || quality === 'medium' || quality === 'high' ? quality : undefined,
+            onProgress: (share) => {
+              if (!cancelled) setProgress(share);
+            },
+          });
+          if (sunSpeed !== undefined) earth.setSunSpeed(sunSpeed);
+          earthRef.current = earth;
+          // Test hook, like the store's: lets a script place the camera.
+          const hook = (window as unknown as { __aurion?: Record<string, unknown> }).__aurion;
+          if (hook) hook.earth = earth;
+          renderer = earth;
+        } else {
+          const satellite = new Renderer({
+            canvas,
+            body,
+            lon: initialLon,
+            lat: initialLat,
+            distance: initialDistance,
+            autoRotate,
+            interactive,
+            reducedMotion,
+            offsetX,
+            forceWebGL: useWebGL,
+          });
+          if (sunSpeed !== undefined) satellite.sunSpeed = sunSpeed;
+          rendererRef.current = satellite;
+          renderer = satellite;
+        }
         renderer.onDeviceLost = (message) => {
           console.warn('[globe] GPU device lost, switching to WebGL2:', message);
           setGlFallback(true);
         };
-        if (sunSpeed !== undefined) renderer.sunSpeed = sunSpeed;
         renderer.onPick = (lon, lat) => cb.current.onPick?.(lon, lat);
         renderer.onHover = (c, x, y) => cb.current.onHover?.(c, x, y);
         renderer.onZoom = (d) => cb.current.onZoom?.(d);
@@ -224,7 +272,6 @@ const PlanetView = forwardRef<PlanetViewHandle, PlanetViewProps>(function Planet
           document.documentElement.dataset.perf = level;
         };
         renderer.onFrame = layoutMarkers;
-        rendererRef.current = renderer;
         await renderer.start();
         if (cancelled) return;
         observer = new ResizeObserver(() => renderer?.resize());
@@ -242,12 +289,13 @@ const PlanetView = forwardRef<PlanetViewHandle, PlanetViewProps>(function Planet
       observer?.disconnect();
       renderer?.dispose();
       rendererRef.current = null;
+      earthRef.current = null;
       canvas.remove();
       setLive(false);
     };
     // The renderer is created once per body; camera/sun props are initial.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [body, glFallback]);
+  }, [body, atlas?.seed, glFallback]);
 
   return (
     <div className={cn('relative h-full w-full overflow-hidden bg-[#010206]', className)}>
@@ -259,6 +307,7 @@ const PlanetView = forwardRef<PlanetViewHandle, PlanetViewProps>(function Planet
           live ? 'opacity-100' : 'opacity-0',
         )}
       />
+      {body === 'earth' && interactive && !live && !failed ? <Forging share={progress} /> : null}
       {failed ? (
         <div className="absolute inset-0 grid place-items-center bg-[radial-gradient(circle_at_50%_45%,#12233f_0%,#020409_60%)]" />
       ) : null}

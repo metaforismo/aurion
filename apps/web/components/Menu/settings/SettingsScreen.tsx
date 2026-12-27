@@ -16,7 +16,7 @@ import {
   Trash2,
   Volume2,
   HardDrive,
-} from 'lucide-react';
+} from '../../icons';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useId, useState, useSyncExternalStore, type ReactNode } from 'react';
 
@@ -35,11 +35,10 @@ import {
   setTutorialDismissed,
 } from '../../../lib/persistence';
 import { PageHeading } from '../MenuFrame';
-import type { BackdropRenderer } from '../PlanetBackdrop';
 import { downloadSave, useSaveList } from '../saves';
 import { Switch } from '../Switch';
 
-export function SettingsScreen({ renderer }: { renderer: BackdropRenderer | null }) {
+export function SettingsScreen() {
   const t = useTranslations('settings');
   // The server can't know; assume storage works there so hydration matches,
   // then let the browser correct it.
@@ -58,7 +57,7 @@ export function SettingsScreen({ renderer }: { renderer: BackdropRenderer | null
       <div className="mt-6 grid items-start gap-5 lg:grid-cols-2">
         <div className="flex flex-col gap-5">
           <AudioSection />
-          <DisplaySection renderer={renderer} />
+          <DisplaySection />
         </div>
         <div className="flex flex-col gap-5">
           <LanguageSection />
@@ -88,10 +87,7 @@ function Section({
   const id = useId();
   return (
     <Glass role="region" aria-labelledby={id} className="p-4 sm:p-5">
-      <h2
-        id={id}
-        className="mb-4 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-fg-muted"
-      >
+      <h2 id={id} className="mb-4 flex items-center gap-2 text-[14px] font-semibold text-fg-muted">
         <Icon aria-hidden className="h-3.5 w-3.5 text-accent" />
         {title}
       </h2>
@@ -170,10 +166,7 @@ function AudioSection() {
           onKeyUp={category === 'sfx' ? () => audio.play('sfx.click') : undefined}
         />
         <div className="flex flex-col items-center gap-1 pb-0.5">
-          <span
-            id={`${labelId}-on`}
-            className="text-[10px] uppercase tracking-[0.12em] text-fg-faint"
-          >
+          <span id={`${labelId}-on`} className="text-[14px] text-fg-muted">
             {t('on')}
           </span>
           <Switch
@@ -208,7 +201,7 @@ function AudioSection() {
           ))}
         </div>
       </div>
-      <p className="text-pretty text-[11px] leading-relaxed text-fg-faint">{t('note')}</p>
+      <p className="text-pretty text-[13px] leading-relaxed text-fg-faint">{t('note')}</p>
     </Section>
   );
 }
@@ -245,13 +238,13 @@ function LanguageSection() {
                 'flex items-center gap-3 rounded-xl border px-3 py-2.5 text-left transition-colors',
                 active
                   ? 'border-accent/60 bg-accent/10'
-                  : 'border-white/[0.09] bg-white/[0.03] hover:border-white/25 hover:bg-white/[0.06]',
+                  : 'border-white/[0.09] bg-white/[0.03] hover:border-accent/60 hover:bg-white/[0.06]',
                 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
               )}
             >
               <span
                 className={cn(
-                  'font-mono text-[11px] font-semibold uppercase',
+                  'font-mono text-[13px] font-semibold uppercase',
                   active ? 'text-accent' : 'text-fg-faint',
                 )}
               >
@@ -262,7 +255,7 @@ function LanguageSection() {
           );
         })}
       </div>
-      <p className="text-pretty text-[11px] leading-relaxed text-fg-faint">{t('note')}</p>
+      <p className="text-pretty text-[13px] leading-relaxed text-fg-faint">{t('note')}</p>
     </Section>
   );
 }
@@ -347,8 +340,28 @@ function GameSection() {
 // Display
 // ---------------------------------------------------------------------------
 
-/** Brand names of the live backends; the still fallback is translated. */
-const RENDERER_NAME: Partial<Record<BackdropRenderer, string>> = {
+/** What will draw the worlds here; `cpu` = no graphics card to lean on. */
+type Backend = 'webgpu' | 'webgl2' | 'cpu';
+
+let probed: Promise<Backend> | null = null;
+
+/** Asks the browser once per visit. */
+function probeBackend(): Promise<Backend> {
+  probed ??= (async () => {
+    const gl = document.createElement('canvas').getContext('webgl2');
+    const info = gl?.getExtension('WEBGL_debug_renderer_info');
+    const card = gl && info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : '';
+    gl?.getExtension('WEBGL_lose_context')?.loseContext();
+    if (!gl || /swiftshader|llvmpipe|softpipe|warp|software/i.test(card)) return 'cpu';
+    const gpu = (navigator as { gpu?: { requestAdapter(): Promise<unknown> } }).gpu;
+    const adapter = await gpu?.requestAdapter().catch(() => null);
+    return adapter ? 'webgpu' : 'webgl2';
+  })();
+  return probed;
+}
+
+/** Brand names of the two real backends; the slow one is translated. */
+const RENDERER_NAME: Partial<Record<Backend, string>> = {
   webgpu: 'WebGPU',
   webgl2: 'WebGL 2',
 };
@@ -361,8 +374,18 @@ function subscribeMotion(onChange: () => void) {
   return () => mq.removeEventListener('change', onChange);
 }
 
-function DisplaySection({ renderer }: { renderer: BackdropRenderer | null }) {
+function DisplaySection() {
   const t = useTranslations('settings.display');
+  const [renderer, setRenderer] = useState<Backend | null>(null);
+  useEffect(() => {
+    let gone = false;
+    void probeBackend().then((b) => {
+      if (!gone) setRenderer(b);
+    });
+    return () => {
+      gone = true;
+    };
+  }, []);
   const reduced = useSyncExternalStore(
     subscribeMotion,
     () => window.matchMedia(MOTION_QUERY).matches,
@@ -382,15 +405,15 @@ function DisplaySection({ renderer }: { renderer: BackdropRenderer | null }) {
           <Stat
             label={t('renderer')}
             value={renderer === null ? '…' : (RENDERER_NAME[renderer] ?? t('rendererStatic'))}
-            tone={renderer === 'webgpu' ? 'success' : renderer === 'static' ? 'warning' : 'neutral'}
+            tone={renderer === 'webgpu' ? 'success' : renderer === 'cpu' ? 'warning' : 'neutral'}
           />
         </Card>
       </div>
       <p className="text-pretty text-xs leading-relaxed text-fg-muted">
         {reduced ? t('motionReducedHint') : t('motionFullHint')}
       </p>
-      <p className="text-pretty text-[11px] leading-relaxed text-fg-faint">
-        {renderer === 'static'
+      <p className="text-pretty text-[13px] leading-relaxed text-fg-faint">
+        {renderer === 'cpu'
           ? t('rendererStaticNote')
           : renderer === 'webgl2'
             ? t('rendererFallback')
@@ -548,7 +571,7 @@ function DataSection() {
         </div>
       )}
       {count === 0 && saves !== null ? (
-        <p className="text-[11px] text-fg-faint">{t('empty')}</p>
+        <p className="text-[13px] text-fg-faint">{t('empty')}</p>
       ) : null}
       <p
         aria-live="polite"

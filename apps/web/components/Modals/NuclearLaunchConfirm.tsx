@@ -23,7 +23,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { AlertTriangle, Skull } from 'lucide-react';
+import { AlertTriangle, Skull } from '../icons';
 
 import { cn } from '../../lib/cn';
 import { tone } from '../../lib/theme';
@@ -65,11 +65,7 @@ const STEP_1_COOLDOWN_MS = 3000;
 /** The exact (case-sensitive) word the player must type to enable "Lancia". */
 const CONFIRMATION_WORD = 'LANCIO';
 
-export function NuclearLaunchConfirm({
-  request,
-  onConfirm,
-  onCancel,
-}: NuclearLaunchConfirmProps) {
+export function NuclearLaunchConfirm({ request, onConfirm, onCancel }: NuclearLaunchConfirmProps) {
   const t = useTranslations('modals.nuclearConfirm');
   const [step, setStep] = useState<1 | 2>(1);
   const [committed, setCommitted] = useState(false);
@@ -132,23 +128,18 @@ function Step1({
   onCancel: () => void;
   t: (key: string, values?: Record<string, string | number>) => string;
 }) {
-  // Countdown from STEP_1_COOLDOWN_MS to 0 in 100 ms increments, so the player
+  // Countdown from STEP_1_COOLDOWN_MS to 0, refreshed every 100 ms, so the player
   // sees the timer tick down on the button label. We start the timer as soon
   // as the component mounts (the modal's focus-trap also activates here).
   const [remainingMs, setRemainingMs] = useState(STEP_1_COOLDOWN_MS);
   useEffect(() => {
-    // Single interval for the whole countdown (instead of re-creating one per
-    // 100ms state change). Cleared either when the countdown bottoms out or
-    // when the modal unmounts mid-count.
+    // Measured on the clock, not in ticks: on a busy machine ticks arrive
+    // late, and three seconds must stay three seconds.
+    const end = performance.now() + STEP_1_COOLDOWN_MS;
     const id = window.setInterval(() => {
-      setRemainingMs((prev) => {
-        const next = prev - 100;
-        if (next <= 0) {
-          window.clearInterval(id);
-          return 0;
-        }
-        return next;
-      });
+      const left = Math.max(0, end - performance.now());
+      setRemainingMs(left);
+      if (left === 0) window.clearInterval(id);
     }, 100);
     return () => window.clearInterval(id);
   }, []);
@@ -176,7 +167,7 @@ function Step1({
           <button
             type="button"
             onClick={onCancel}
-            className="rounded-lg border border-white/10 bg-transparent px-4 py-2.5 text-sm font-semibold text-fg transition hover:border-white/25 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            className="rounded-lg border border-accent/20 bg-transparent px-4 py-2.5 text-sm font-semibold text-fg transition hover:border-accent/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             {t('step1.cancel')}
           </button>
@@ -188,8 +179,8 @@ function Step1({
             className={cn(
               'rounded-lg border bg-transparent px-4 py-2.5 text-sm font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
               continueDisabled
-                ? 'cursor-not-allowed border-white/10 text-fg-faint'
-                : 'border-white/10 text-danger hover:border-danger',
+                ? 'cursor-not-allowed border-accent/20 text-fg-faint'
+                : 'border-accent/20 text-danger hover:border-danger',
             )}
           >
             {continueLabel}
@@ -198,15 +189,13 @@ function Step1({
       }
     >
       <div className="space-y-4" data-testid="nuclear-confirm-stage-1">
-        <p className={cn('font-semibold leading-relaxed', tone('danger'))}>
-          {t('step1.body')}
-        </p>
+        <p className={cn('font-semibold leading-relaxed', tone('danger'))}>{t('step1.body')}</p>
         <ul className="ml-4 list-disc space-y-1 text-xs leading-relaxed text-fg-muted">
           <li>{t(`step1.consequence.${kind}.reputation`)}</li>
           <li>{t(`step1.consequence.${kind}.warChain`)}</li>
           <li>{t(`step1.consequence.${kind}.aftermath`)}</li>
         </ul>
-        <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 border-y border-white/10 py-2 text-xs">
+        <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 border-y border-accent/20 py-2 text-xs">
           <dt className="font-semibold uppercase tracking-[0.14em] text-fg-muted">
             {t('step1.targetLabel')}
           </dt>
@@ -228,9 +217,7 @@ function Step1({
             <span>{t('mad.warning')}</span>
           </div>
         ) : null}
-        <p className="text-[11px] italic leading-relaxed text-fg-faint">
-          {t('step1.helper')}
-        </p>
+        <p className="text-[13px] italic leading-relaxed text-fg-faint">{t('step1.helper')}</p>
       </div>
     </Modal>
   );
@@ -277,7 +264,7 @@ function Step2({
           <button
             type="button"
             onClick={onCancel}
-            className="rounded-lg border border-white/10 bg-transparent px-4 py-2.5 text-sm font-semibold text-fg transition hover:border-white/25 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            className="rounded-lg border border-accent/20 bg-transparent px-4 py-2.5 text-sm font-semibold text-fg transition hover:border-accent/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             {t('step2.cancel')}
           </button>
@@ -290,7 +277,7 @@ function Step2({
               'rounded-lg border px-4 py-2.5 text-sm font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
               match
                 ? 'border-danger bg-danger text-black'
-                : 'cursor-not-allowed border-white/10 bg-transparent text-fg-faint',
+                : 'cursor-not-allowed border-accent/20 bg-transparent text-fg-faint',
             )}
           >
             {t('step2.confirm')}
@@ -299,10 +286,8 @@ function Step2({
       }
     >
       <div className="space-y-4" data-testid="nuclear-confirm-stage-2">
-        <p className={cn('font-semibold leading-relaxed', tone('danger'))}>
-          {t('step2.body')}
-        </p>
-        <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 border-y border-white/10 py-2 text-xs">
+        <p className={cn('font-semibold leading-relaxed', tone('danger'))}>{t('step2.body')}</p>
+        <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 border-y border-accent/20 py-2 text-xs">
           <dt className="font-semibold uppercase tracking-[0.14em] text-fg-muted">
             {t('step2.targetLabel')}
           </dt>
@@ -315,7 +300,7 @@ function Step2({
         <div className="flex flex-col gap-1.5">
           <label
             htmlFor="nuclear-confirm-input"
-            className="text-[10px] font-semibold uppercase tracking-[0.14em] text-fg-muted"
+            className="text-[14px] font-semibold text-fg-muted"
           >
             {t('step2.prompt', { word: CONFIRMATION_WORD })}
           </label>
@@ -331,15 +316,11 @@ function Step2({
             aria-invalid={mismatch || undefined}
             className={cn(
               'rounded-lg border bg-transparent px-3 py-2 font-mono text-sm text-fg outline-none transition focus:border-accent',
-              match
-                ? 'border-danger'
-                : mismatch
-                  ? 'border-danger'
-                  : 'border-white/10',
+              match ? 'border-danger' : mismatch ? 'border-danger' : 'border-accent/20',
             )}
           />
           {mismatch ? (
-            <p className={cn('text-[11px] italic', tone('danger'))}>
+            <p className={cn('text-[13px] italic', tone('danger'))}>
               {t('step2.mismatch', { word: CONFIRMATION_WORD })}
             </p>
           ) : null}

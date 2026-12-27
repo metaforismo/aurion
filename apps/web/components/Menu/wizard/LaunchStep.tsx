@@ -3,11 +3,12 @@
 // Last step — the whole expedition on one page before committing: what
 // you're setting out to do, how it can end, and under which rules.
 
-import { Clock, Gauge, Pencil, Skull, Trophy, type LucideIcon } from 'lucide-react';
+import { Clock, Gauge, Pencil, Skull, Trophy, type Glyph } from '../../icons';
 import { useTranslations } from 'next-intl';
 import { useId, type ReactNode } from 'react';
 
 import { Card, Chip, TextInput } from '../../ui';
+import { Crest } from '../../ui/Crest';
 import { ModifierList } from './DifficultyStep';
 import { nationFacts } from './insight';
 import { usePlanLabels } from './Manifest';
@@ -42,14 +43,15 @@ export function LaunchStep({
 
   return (
     <div className="flex flex-col gap-4">
-      <Card tone="accent" className="flex flex-wrap items-center gap-x-4 gap-y-2 p-4">
-        <span
-          aria-hidden
-          className="h-10 w-10 shrink-0 rounded-xl border border-white/20"
-          style={{ backgroundColor: labels.nationColor ?? 'transparent' }}
-        />
-        <div className="min-w-0 flex-1">
-          <p className="text-lg font-semibold tracking-tight text-fg">
+      <Card
+        tone="accent"
+        className="bg-[linear-gradient(180deg,rgba(72,56,30,0.8),rgba(28,26,34,0.88))] flex flex-wrap items-center gap-x-4 gap-y-2 p-4"
+      >
+        {labels.nationId && labels.nationColor ? (
+          <Crest id={labels.nationId} color={labels.nationColor} size={64} />
+        ) : null}
+        <div className="min-w-0 flex-[1_1_14rem]">
+          <p className="font-display text-[23px] sm:text-[27px] font-normal leading-tight [font-size-adjust:none] text-fg">
             {labels.nation
               ? t('launch.headline', { nation: labels.nation, world: labels.world })
               : t('launch.loadingWorld')}
@@ -97,7 +99,7 @@ export function LaunchStep({
 
         <Brief
           icon={Skull}
-          tone="text-[#ff8a7d]"
+          tone="text-danger"
           title={t('modeField.lose')}
           edit={() => onJump('mode')}
         >
@@ -130,10 +132,7 @@ export function LaunchStep({
         <Brief icon={Clock} tone="text-fg-muted" title={t('modeField.length')}>
           {tModes(`${mode.key}.length`)}
           <span className="mt-3 block">
-            <label
-              htmlFor={nameId}
-              className="mb-1 block text-[10px] font-semibold uppercase tracking-[0.14em] text-fg-faint"
-            >
+            <label htmlFor={nameId} className="mb-1 block text-[14px] font-semibold text-fg-muted">
               {t('launch.saveName')}
             </label>
             <TextInput
@@ -145,7 +144,7 @@ export function LaunchStep({
               }
               onChange={(e) => update('launch', (prev) => ({ ...prev, saveName: e.target.value }))}
             />
-            <span className="mt-1 block text-[11px] text-fg-faint">
+            <span className="mt-1 block text-[13px] text-fg-faint">
               {ironMan ? t('launch.saveNameIron') : t('launch.saveNameHint')}
             </span>
           </span>
@@ -162,7 +161,7 @@ function Brief({
   edit,
   children,
 }: {
-  icon: LucideIcon;
+  icon: Glyph;
   tone: string;
   title: string;
   /** Jump back to the step that owns this part of the plan. */
@@ -171,17 +170,15 @@ function Brief({
 }) {
   const t = useTranslations('setup');
   return (
-    <Card className="p-4">
+    <Card className="bg-[linear-gradient(180deg,rgba(24,33,60,0.88),rgba(10,15,30,0.92))] p-4">
       <div className="mb-2 flex items-center gap-2">
         <Icon aria-hidden className={`h-4 w-4 ${tone}`} />
-        <h3 className="flex-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-fg-muted">
-          {title}
-        </h3>
+        <h3 className="flex-1 text-[14px] font-semibold text-fg-muted">{title}</h3>
         {edit ? (
           <button
             type="button"
             onClick={edit}
-            className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] text-fg-faint transition-colors hover:bg-white/[0.07] hover:text-fg focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+            className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[13px] text-fg-faint transition-colors hover:bg-white/[0.07] hover:text-fg focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
           >
             <Pencil aria-hidden className="h-3 w-3" />
             {t('launch.change')}

@@ -1,11 +1,10 @@
 'use client';
 
-// Shared chrome for every screen outside the play view: the planet turning
+// Shared chrome for every screen outside the play view: a view of the game
 // behind the content, the menu music bed, and the top bar. Pages compose
 // <MenuFrame> + <MenuTopBar> + their own content.
 
-import { ArrowLeft, Volume2, VolumeX } from 'lucide-react';
-import dynamic from 'next/dynamic';
+import { ArrowLeft, Volume2, VolumeX } from '../icons';
 import { useLocale, useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 
@@ -14,44 +13,41 @@ import { IconButton } from '../ui';
 import { Link, usePathname, useRouter } from '../../i18n/navigation';
 import { routing, type AppLocale } from '../../i18n/routing';
 import { cn } from '../../lib/cn';
-import type { PlanetBackdropProps } from './PlanetBackdrop';
+import { Vista, type VistaName } from './Vista';
 
-// Three.js is heavy and needs the DOM: never render it on the server.
-const PlanetBackdrop = dynamic(() => import('./PlanetBackdrop'), { ssr: false });
-
-/** `hero` keeps the planet visible beside a narrow column (title screen);
+/** `hero` keeps the view visible beside a narrow column (title screen);
  *  `ambient` dims it evenly behind full-width content. */
 type Variant = 'hero' | 'ambient';
 
 const VEIL: Record<Variant, string> = {
   hero: cn(
-    'bg-[linear-gradient(180deg,rgba(1,2,6,0.2)_0%,rgba(1,2,6,0.78)_38%,#010206_72%)]',
-    'lg:bg-[linear-gradient(90deg,#010206_0%,rgba(1,2,6,0.94)_24%,rgba(1,2,6,0.45)_50%,rgba(1,2,6,0)_72%)]',
+    'bg-[linear-gradient(180deg,rgba(4,7,16,0.3)_0%,rgba(4,7,16,0.72)_38%,rgba(4,7,16,0.94)_75%)]',
+    'lg:bg-[linear-gradient(90deg,rgba(4,7,16,0.95)_0%,rgba(4,7,16,0.86)_27%,rgba(4,7,16,0.3)_46%,rgba(4,7,16,0)_62%)]',
   ),
   ambient: cn(
-    'bg-[linear-gradient(180deg,rgba(1,2,6,0.78)_0%,rgba(1,2,6,0.9)_100%)]',
-    'lg:bg-[linear-gradient(90deg,rgba(1,2,6,0.93)_0%,rgba(1,2,6,0.8)_55%,rgba(1,2,6,0.5)_100%)]',
+    'bg-[linear-gradient(180deg,rgba(4,7,16,0.6)_0%,rgba(4,7,16,0.84)_100%)]',
+    'lg:bg-[linear-gradient(90deg,rgba(4,7,16,0.86)_0%,rgba(4,7,16,0.72)_60%,rgba(4,7,16,0.42)_100%)]',
   ),
 };
 
 export function MenuFrame({
-  planet,
+  view,
   variant = 'ambient',
   children,
 }: {
-  planet: PlanetBackdropProps;
+  view: VistaName;
   variant?: Variant;
   children: ReactNode;
 }) {
   return (
     <AudioProvider>
       <MenuMusic />
-      <div className="relative min-h-dvh w-full bg-[#010206] text-fg">
+      <div className="relative min-h-dvh w-full bg-[#040710] text-fg">
         <div aria-hidden className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
-          <PlanetBackdrop {...planet} />
+          <Vista key={view} name={view} />
           <div className={cn('absolute inset-0', VEIL[variant])} />
           {/* Floor fade so footers never sit on bright terrain. */}
-          <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-[#010206] to-transparent" />
+          <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-[#040710] to-transparent" />
         </div>
         <div className="relative z-10 flex min-h-dvh flex-col">{children}</div>
       </div>
@@ -83,9 +79,7 @@ export function MenuTopBar({
   return (
     <header className="mx-auto flex w-full max-w-[1400px] items-center gap-4 px-4 pt-4 sm:px-8 sm:pt-6">
       {backHref === null ? (
-        <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.34em] text-fg-muted">
-          {tApp('name')}
-        </span>
+        <span className="font-mono text-[14px] font-semibold text-fg-muted">{tApp('name')}</span>
       ) : (
         <Link
           href={backHref}
@@ -103,7 +97,7 @@ export function MenuTopBar({
         </Link>
       )}
       <div className="min-w-0 flex-1">{children}</div>
-      <div className="flex shrink-0 items-center gap-1 rounded-2xl bg-black/35 p-1 backdrop-blur-md">
+      <div className="flex shrink-0 items-center gap-1 ">
         <SoundToggle />
         <LocaleSwitch />
       </div>
@@ -145,7 +139,7 @@ export function LocaleSwitch({ className }: { className?: string }) {
       role="group"
       aria-label={t('language')}
       className={cn(
-        'inline-flex gap-0.5 rounded-xl border border-white/10 bg-black/30 p-0.5',
+        'inline-flex gap-0.5 rounded-lg border border-accent/30 bg-black/35 p-0.5',
         className,
       )}
     >
@@ -163,8 +157,10 @@ export function LocaleSwitch({ className }: { className?: string }) {
               router.replace(pathname, { locale: loc as AppLocale });
             }}
             className={cn(
-              'rounded-[10px] px-2.5 py-1 font-mono text-[11px] font-semibold uppercase tracking-wider transition-colors',
-              active ? 'bg-white/15 text-fg' : 'text-fg-muted hover:bg-white/[0.07] hover:text-fg',
+              'rounded-md px-2.5 py-1 text-[14px] font-bold transition-colors',
+              active
+                ? 'bg-[linear-gradient(180deg,#ffe3a6,#dba650)] text-[#211603]'
+                : 'text-fg-muted hover:bg-accent/10 hover:text-fg',
               'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
             )}
           >
@@ -195,11 +191,9 @@ export function PageHeading({
     <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
       <div className="min-w-0 max-w-2xl">
         {eyebrow ? (
-          <p className="mb-2 font-mono text-[11px] font-semibold uppercase tracking-[0.28em] text-accent">
-            {eyebrow}
-          </p>
+          <p className="mb-2 font-mono text-[14px] font-semibold text-accent">{eyebrow}</p>
         ) : null}
-        <h1 className="text-balance text-3xl font-bold tracking-tight text-fg sm:text-4xl">
+        <h1 className="font-display font-normal [font-size-adjust:none] text-balance text-4xl leading-tight text-fg sm:text-5xl">
           {title}
         </h1>
         {lead ? (

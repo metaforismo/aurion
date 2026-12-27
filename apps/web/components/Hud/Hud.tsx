@@ -4,19 +4,27 @@
 // it, how much can I spend, do people still back me, how far has my
 // civilisation climbed, what am I aiming for — then the clock controls.
 
-import { Coins, Heart, Pause, Play } from 'lucide-react';
+import { Pause, Play } from '../icons';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 
 import { cn } from '../../lib/cn';
 import { money, signed } from '../../lib/format';
-import { selectActiveDifficulty, selectIronMan, selectPlayerCountry, useGameStore, type Speed } from '../../lib/store';
+import {
+  selectActiveDifficulty,
+  selectIronMan,
+  selectPlayerCountry,
+  useGameStore,
+  type Speed,
+} from '../../lib/store';
 import { useTicker } from '../../lib/ticker';
 import { useSfx } from '../Audio';
 import { incomeBreakdown } from '../Panels/economy/model';
+import css from '../ui/deck.module.css';
 
 import { AudioVolumeButton } from './AudioVolumeButton';
 import { EraBadge } from './EraBadge';
+import { Gauge } from './Gauge';
 import { GoalChip } from './GoalChip';
 import { IronManBadge } from './IronManBadge';
 import { KardashevBadge } from './KardashevBadge';
@@ -28,7 +36,20 @@ export type HudProps = {
   onNotify?: (message: string) => void;
 };
 
-const MONTH_KEYS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'] as const;
+const MONTH_KEYS = [
+  'jan',
+  'feb',
+  'mar',
+  'apr',
+  'may',
+  'jun',
+  'jul',
+  'aug',
+  'sep',
+  'oct',
+  'nov',
+  'dec',
+] as const;
 
 /** Calendar year a real-world scenario opens in; fictional worlds count from 1. */
 const SCENARIO_BASE_YEAR: Readonly<Record<string, number>> = {
@@ -72,72 +93,78 @@ export function Hud({ onNotify }: HudProps) {
   }, [ticker, sfx]);
 
   return (
-    <header className="glass-panel pointer-events-auto relative z-20 flex h-14 shrink-0 items-center gap-0.5 rounded-2xl px-2 text-sm sm:gap-1 md:gap-2 md:px-3">
-      <div className="mr-1 hidden flex-col leading-none sm:flex md:mr-2">
-        <span aria-label={tApp('name')} className="select-none text-[13px] font-semibold uppercase tracking-[0.22em] text-fg">
-          {tApp('name')}
-        </span>
-        <span className="mt-1 hidden text-[10px] font-medium uppercase tracking-[0.14em] text-accent sm:block" data-testid="hud-mode">
-          {t(`mode.${mode}`)}
-        </span>
-      </div>
-
-      <Divider />
-      <DateReadout />
-      <div className="hidden lg:block">
-        <EraBadge />
-      </div>
-      {ironMan ? <IronManBadge /> : null}
-      <Divider />
-      <TreasuryReadout />
-      <PopularityReadout />
-      <div className="hidden sm:contents">
-        <KardashevBadge />
-      </div>
-      <div className="hidden xl:contents">
-        <ReputationBadges />
-      </div>
-      <div className="hidden sm:contents">
-        <VictoryCounter />
-      </div>
-      <GoalChip />
-
-      <div className="ml-auto flex items-center gap-1 md:gap-2">
-        {ticker.isAutoPaused ? (
+    <header
+      className={cn(
+        css.above,
+        'pointer-events-auto z-20 flex shrink-0 items-start justify-between gap-1 px-1 text-sm lg:grid lg:grid-cols-[1fr_auto_1fr] lg:gap-4 lg:px-3',
+      )}
+    >
+      <div className="flex min-w-0 items-start gap-0.5 lg:gap-3">
+        <div className="mr-2 mt-1 hidden flex-col leading-none 2xl:flex">
           <span
-            role="status"
-            aria-live="polite"
-            title={t('autoPausedHint')}
-            className="hidden items-center gap-1.5 rounded-full border border-warning/50 bg-warning/10 px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-warning sm:flex"
+            aria-label={tApp('name')}
+            className="select-none font-display text-[27px] font-normal leading-none text-accent-strong [font-size-adjust:none] [text-shadow:0_2px_6px_rgba(0,0,0,0.7)]"
           >
-            <span
-              aria-label={t('autoPausedDotLabel')}
-              className="inline-block h-1.5 w-1.5 rounded-full bg-warning motion-safe:animate-pulse"
-            />
-            {t('autoPaused')}
+            {tApp('name')}
           </span>
-        ) : null}
-        <SpeedControl />
-        <div className="hidden sm:block">
-          <AudioVolumeButton />
+          <span className="mt-1.5 text-[13px] font-medium text-fg-muted" data-testid="hud-mode">
+            {t(`mode.${mode}`)}
+          </span>
         </div>
-        <MenuButton onNotify={onNotify ?? setToast} />
+        <TreasuryReadout />
+        <PopularityReadout />
+        <div className="hidden md:contents">
+          <KardashevBadge />
+        </div>
       </div>
+
+      <div className={css.clock}>
+        <DateReadout />
+        <SpeedControl />
+      </div>
+
+      <div className="flex min-w-0 items-start justify-end gap-1 lg:gap-2">
+        <div className="hidden pt-1 xl:block">
+          <ReputationBadges />
+        </div>
+        {ironMan ? <IronManBadge /> : null}
+        <div className="hidden pt-2 sm:contents">
+          <VictoryCounter />
+        </div>
+        <GoalChip />
+        <div className="flex items-center gap-0.5 pt-1">
+          <div className="hidden sm:block">
+            <AudioVolumeButton />
+          </div>
+          <MenuButton onNotify={onNotify ?? setToast} />
+        </div>
+      </div>
+
+      {ticker.isAutoPaused ? (
+        <span
+          role="status"
+          aria-live="polite"
+          title={t('autoPausedHint')}
+          className="absolute left-1/2 top-full z-10 mt-14 hidden -translate-x-1/2 items-center gap-2 rounded-sm border border-warning/60 bg-[rgba(20,16,10,0.88)] px-3 py-1 text-[13px] font-bold text-warning sm:flex"
+        >
+          <span
+            aria-label={t('autoPausedDotLabel')}
+            className="inline-block h-2 w-2 rounded-full bg-warning motion-safe:animate-pulse"
+          />
+          {t('autoPaused')}
+        </span>
+      ) : null}
       {toast ? (
         <div
           role="status"
           aria-live="polite"
-          className="glass-panel pointer-events-none absolute right-0 top-full z-50 mt-2 rounded-xl px-3 py-2 text-xs text-fg"
+          className="glass-panel pointer-events-none absolute right-2 top-full z-50 mt-2 rounded-xl px-4 py-2.5 text-sm text-fg"
         >
           {toast}
         </div>
       ) : null}
     </header>
   );
-}
-
-function Divider() {
-  return <span aria-hidden className="mx-0.5 hidden h-7 w-px bg-white/10 md:block" />;
 }
 
 function DateReadout() {
@@ -148,20 +175,31 @@ function DateReadout() {
   const week = (tick % 52) + 1;
   const month = MONTH_KEYS[Math.min(11, Math.floor(((week - 1) / 52) * 12))] ?? 'jan';
   const base = scenarioId ? SCENARIO_BASE_YEAR[scenarioId] : undefined;
-  const yearLabel = base !== undefined ? String(base + yearIndex) : t('dateFictional', { year: yearIndex + 1 });
+  const yearLabel =
+    base !== undefined ? String(base + yearIndex) : t('dateFictional', { year: yearIndex + 1 });
 
   return (
-    <div className="flex flex-col gap-1 rounded-lg px-2 py-1 leading-none" title={t('dateTooltip', { week })}>
+    <div className="flex flex-col leading-none" title={t('dateTooltip', { week })}>
       <span className="sr-only">{t('dateLabel')}</span>
-      <span className="whitespace-nowrap text-[13px] font-medium text-fg" aria-hidden>
-        <span className="hidden sm:inline">{t(`monthsLong.${month}`)} · </span>
-        <span className="numeric-tabular">{yearLabel}</span>
+      <span
+        className="whitespace-nowrap font-display text-[16px] text-fg [font-size-adjust:none] lg:text-[21px]"
+        aria-hidden
+      >
+        <span className="hidden sm:inline">{t(`monthsLong.${month}`)} </span>
+        <span>{yearLabel}</span>
       </span>
       {/* The long form screen readers (and the e2e tick parser) rely on. */}
       <span className="sr-only">{t('dateValue', { week, year: yearIndex + 1 })}</span>
-      <span aria-hidden className="block h-[3px] w-full min-w-12 overflow-hidden rounded-full bg-white/10">
-        <span className="block h-full rounded-full bg-white/50" style={{ width: `${(week / 52) * 100}%` }} />
+      <span
+        aria-hidden
+        className="mt-1.5 block h-[3px] w-full min-w-12 overflow-hidden rounded-full bg-white/15"
+      >
+        <span
+          className="block h-full bg-accent shadow-[0_0_8px_var(--color-accent)]"
+          style={{ width: `${(week / 52) * 100}%` }}
+        />
       </span>
+      <EraBadge />
     </div>
   );
 }
@@ -176,33 +214,36 @@ function TreasuryReadout() {
   if (!player) return null;
   const { treasury } = player.economy;
   // The same sum the economy panel shows: taxes, policies and colonies.
-  const weeklyIncome = state ? incomeBreakdown(player, state, difficulty?.modifiers.playerIncome ?? 1).net : player.economy.weeklyIncome;
+  const weeklyIncome = state
+    ? incomeBreakdown(player, state, difficulty?.modifiers.playerIncome ?? 1).net
+    : player.economy.weeklyIncome;
   const negative = treasury < 0;
   return (
-    <button
-      type="button"
+    <Gauge
       data-testid="hud-treasury"
       onClick={() => setSelectedPanel('economy')}
       title={t('treasuryTooltip')}
-      className="flex items-center gap-1.5 rounded-lg px-1 py-1 text-left sm:gap-2 sm:px-2 transition-colors hover:bg-white/[0.07] focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
-    >
-      <Coins aria-hidden className={cn('h-4 w-4 max-[380px]:hidden', negative ? 'text-[#ff8a7d]' : 'text-accent')} />
-      <span className="flex flex-col gap-0.5 leading-none">
-        <span className="sr-only">{t('treasury')}</span>
-        <span className={cn('numeric-tabular whitespace-nowrap font-mono text-sm', negative ? 'text-[#ff8a7d]' : 'text-fg')}>
-          {money(treasury, locale)}
-        </span>
-        <span
-          className={cn(
-            'numeric-tabular hidden whitespace-nowrap font-mono text-[10px] sm:block',
-            weeklyIncome >= 0 ? 'text-success' : 'text-[#ff8a7d]',
-          )}
-        >
+      emblem="coins"
+      // The line fills with the weeks of costs, or income, put aside.
+      level={
+        negative
+          ? 1
+          : Math.min(1, treasury / Math.max(1, Math.abs(weeklyIncome) * 52 + treasury * 0.25))
+      }
+      glow={negative ? 'var(--color-danger)' : '#ffc95e'}
+      value={
+        <>
+          <span className="sr-only">{t('treasury')} </span>
+          <span className={negative ? 'text-danger' : 'text-fg'}>{money(treasury, locale)}</span>
+        </>
+      }
+      caption={
+        <span className={weeklyIncome >= 0 ? 'text-success' : 'text-danger'}>
           {t('weekly', { value: signed(weeklyIncome, locale) })}
           <span className="sr-only"> {t('perWeek')}</span>
         </span>
-      </span>
-    </button>
+      }
+    />
   );
 }
 
@@ -213,39 +254,17 @@ function PopularityReadout() {
   if (popularity === undefined) return null;
   const pct = Math.round(popularity);
   const tone = pct < 25 ? '#ff5d4d' : pct < 40 ? '#ffab40' : '#5fe0a0';
-  const r = 9;
-  const c = 2 * Math.PI * r;
   return (
-    <button
-      type="button"
+    <Gauge
       data-testid="hud-popularity"
       onClick={() => setSelectedPanel('politics')}
       title={t('popularityTooltip')}
-      className="flex items-center gap-1 rounded-lg px-1 py-1 transition-colors sm:gap-2 sm:px-2 hover:bg-white/[0.07] focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
-    >
-      <span className="relative grid h-6 w-6 place-items-center">
-        <svg viewBox="0 0 24 24" className="absolute inset-0 -rotate-90" aria-hidden>
-          <circle cx="12" cy="12" r={r} fill="none" stroke="rgba(255,255,255,0.12)" strokeWidth="2.5" />
-          <circle
-            cx="12"
-            cy="12"
-            r={r}
-            fill="none"
-            stroke={tone}
-            strokeWidth="2.5"
-            strokeLinecap="round"
-            strokeDasharray={c}
-            strokeDashoffset={c * (1 - pct / 100)}
-            className="transition-[stroke-dashoffset] duration-700"
-          />
-        </svg>
-        <Heart aria-hidden className="h-2.5 w-2.5" style={{ color: tone }} />
-      </span>
-      <span className="flex flex-col leading-none">
-        <span className="sr-only">{t('popularity')}</span>
-        <span className="numeric-tabular font-mono text-sm text-fg">{pct}%</span>
-      </span>
-    </button>
+      emblem="heart"
+      level={pct / 100}
+      glow={tone}
+      value={`${pct}%`}
+      caption={t('popularity')}
+    />
   );
 }
 
@@ -262,11 +281,7 @@ function SpeedControl() {
   };
 
   return (
-    <div
-      role="group"
-      aria-label={t('label')}
-      className="flex items-center gap-0.5 rounded-xl border border-white/10 bg-black/30 p-0.5"
-    >
+    <div role="group" aria-label={t('label')} className="flex items-center gap-0.5">
       {/* Narrates speed changes; aria-pressed alone is not re-read reliably. */}
       <span aria-live="polite" className="sr-only">
         {paused ? t('paused') : t(`x${ticker.speed}` as 'x1' | 'x2' | 'x4')}
@@ -278,11 +293,15 @@ function SpeedControl() {
         aria-label={t('paused')}
         title={t('pauseHint')}
         className={cn(
-          'grid h-8 w-8 place-items-center rounded-[10px] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent',
+          'grid h-9 w-9 place-items-center rounded-full border border-accent/40 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent',
           paused ? 'bg-warning/20 text-warning' : 'text-fg-muted hover:bg-white/10 hover:text-fg',
         )}
       >
-        {paused ? <Pause aria-hidden className="h-3.5 w-3.5" /> : <Play aria-hidden className="h-3.5 w-3.5" />}
+        {paused ? (
+          <Pause aria-hidden className="h-[18px] w-[18px]" />
+        ) : (
+          <Play aria-hidden className="h-[18px] w-[18px]" />
+        )}
       </button>
       {/* Phones: one button that cycles 1× → 2× → 4×. */}
       <button
@@ -290,7 +309,7 @@ function SpeedControl() {
         onClick={() => select(ticker.speed === 1 ? 2 : ticker.speed === 2 ? 4 : 1)}
         aria-label={t('cycle', { n: paused ? 1 : ticker.speed })}
         className={cn(
-          'numeric-tabular h-8 rounded-[10px] px-2.5 font-mono text-xs transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent sm:hidden',
+          'numeric-tabular h-8 rounded-md px-2 text-[15px] font-bold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent sm:hidden',
           paused ? 'text-fg-muted' : 'bg-accent text-black',
         )}
       >
@@ -308,7 +327,7 @@ function SpeedControl() {
               aria-label={t(`x${s}` as 'x1' | 'x2' | 'x4')}
               title={t('speedHint', { n: s })}
               className={cn(
-                'numeric-tabular h-8 rounded-[10px] px-2 font-mono text-xs transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent',
+                'numeric-tabular h-8 rounded-md px-2 text-[15px] font-bold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent',
                 active ? 'bg-accent text-black' : 'text-fg-muted hover:bg-white/10 hover:text-fg',
               )}
             >

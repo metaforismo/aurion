@@ -42,18 +42,12 @@ export function ModalRoot() {
   const scenario = useGameStore((s) => s.scenario);
   const openEvent = useGameStore(selectOpenEvent);
   const pendingConfirm = useGameStore((s) => s.pendingConfirm);
-  const showEternalFirstVictory = useGameStore(
-    selectShouldShowEternalFirstVictory,
-  );
-  const pendingNuclearStrikeIncoming = useGameStore(
-    (s) => s.pendingNuclearStrikeIncoming,
-  );
+  const showEternalFirstVictory = useGameStore(selectShouldShowEternalFirstVictory);
+  const pendingNuclearStrikeIncoming = useGameStore((s) => s.pendingNuclearStrikeIncoming);
   // Era-paced narrative checkpoint — when the engine ticks past an era
   // boundary it sets `eraState.pendingTransition` non-null and the modal
   // must capture the player's attention before the loop resumes.
-  const pendingEraTransition = useGameStore(
-    (s) => s.state?.eraState?.pendingTransition ?? null,
-  );
+  const pendingEraTransition = useGameStore((s) => s.state?.eraState?.pendingTransition ?? null);
 
   // UN ballots are deliberately NOT a dialog: they have a deadline rather
   // than stopping the clock, so they surface as a dock badge, a briefing
@@ -64,9 +58,7 @@ export function ModalRoot() {
   }
 
   if (pendingNuclearStrikeIncoming) {
-    return (
-      <NuclearStrikeIncomingModal notification={pendingNuclearStrikeIncoming} />
-    );
+    return <NuclearStrikeIncomingModal notification={pendingNuclearStrikeIncoming} />;
   }
 
   if (showEternalFirstVictory) {

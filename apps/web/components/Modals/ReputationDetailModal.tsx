@@ -16,10 +16,7 @@
 
 import { useMemo } from 'react';
 import { useTranslations } from 'next-intl';
-import type {
-  ActiveBlocId,
-  ReputationDelta,
-} from '@aurion/engine';
+import type { ActiveBlocId, ReputationDelta } from '@aurion/engine';
 
 import { cn } from '../../lib/cn';
 import { useGameStore } from '../../lib/store';
@@ -41,9 +38,7 @@ export type ReputationDetailModalProps = {
 
 export function ReputationDetailModal({ onClose }: ReputationDetailModalProps) {
   const reputation = useGameStore((s) => s.state?.reputation);
-  const pending = useGameStore(
-    (s) => s.state?.pendingReputationDeltas,
-  );
+  const pending = useGameStore((s) => s.state?.pendingReputationDeltas);
   const t = useTranslations('hud.reputation');
   const tModal = useTranslations('modals.reputation');
   const tRep = useTranslations();
@@ -58,14 +53,10 @@ export function ReputationDetailModal({ onClose }: ReputationDetailModalProps) {
   }, [pending]);
 
   return (
-    <Modal
-      onClose={onClose}
-      size="lg"
-      title={tModal('title')}
-    >
+    <Modal onClose={onClose} size="lg" title={tModal('title')}>
       <div className="flex flex-col gap-5">
         <section className="flex flex-col gap-3">
-          <h3 className="border-b border-white/10 pb-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-fg-muted">
+          <h3 className="border-b border-accent/20 pb-2 text-[14px] font-semibold text-fg-muted">
             {tModal('currentLabel')}
           </h3>
           {reputation ? (
@@ -74,29 +65,22 @@ export function ReputationDetailModal({ onClose }: ReputationDetailModalProps) {
                 const value = Math.round(reputation[blocId] ?? 0);
                 return (
                   <li key={blocId}>
-                    <ReputationBar
-                      label={t(BLOC_LABEL_KEY[blocId])}
-                      value={value}
-                    />
+                    <ReputationBar label={t(BLOC_LABEL_KEY[blocId])} value={value} />
                   </li>
                 );
               })}
             </ul>
           ) : (
-            <p className="text-xs italic text-fg-faint">
-              {tModal('unavailable')}
-            </p>
+            <p className="text-xs italic text-fg-faint">{tModal('unavailable')}</p>
           )}
         </section>
 
         <section className="flex flex-col gap-2">
-          <h3 className="border-b border-white/10 pb-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-fg-muted">
+          <h3 className="border-b border-accent/20 pb-2 text-[14px] font-semibold text-fg-muted">
             {tModal('historyLabel')}
           </h3>
           {deltas.length === 0 ? (
-            <p className="px-1 py-3 text-xs italic text-fg-faint">
-              {tModal('historyEmpty')}
-            </p>
+            <p className="px-1 py-3 text-xs italic text-fg-faint">{tModal('historyEmpty')}</p>
           ) : (
             <ol className="flex flex-col divide-y divide-border">
               {deltas.map((d, i) => {
@@ -111,18 +95,14 @@ export function ReputationDetailModal({ onClose }: ReputationDetailModalProps) {
                   // scenario contributes an unknown reason.
                 }
                 const blocLabel =
-                  d.bloc === 'unaligned'
-                    ? '—'
-                    : t(BLOC_LABEL_KEY[d.bloc as ActiveBlocId]);
+                  d.bloc === 'unaligned' ? '—' : t(BLOC_LABEL_KEY[d.bloc as ActiveBlocId]);
                 return (
                   <li
                     key={`${d.queuedAtTick}-${d.reasonKey}-${i}`}
                     className="flex items-center gap-2 py-2 text-xs"
                   >
                     <span className="flex-1 truncate text-fg">{reason}</span>
-                    <span className="text-[10px] uppercase tracking-wider text-fg-faint">
-                      {blocLabel}
-                    </span>
+                    <span className="text-[14px] text-fg-muted">{blocLabel}</span>
                     <span
                       className={cn(
                         'numeric-tabular w-12 text-right font-mono',
@@ -135,7 +115,7 @@ export function ReputationDetailModal({ onClose }: ReputationDetailModalProps) {
                     >
                       {formatSigned(d.delta)}
                     </span>
-                    <span className="numeric-tabular w-12 text-right font-mono text-[10px] text-fg-faint">
+                    <span className="numeric-tabular w-12 text-right font-mono text-[13px] text-fg-faint">
                       t{d.queuedAtTick}
                     </span>
                   </li>
@@ -161,8 +141,7 @@ function ReputationBar({ label, value }: { label: string; value: number }) {
   const left = clamped >= 0 ? baseline : baseline + offset;
   const width = Math.abs(offset);
 
-  const tone =
-    value > 30 ? 'bg-success' : value < -30 ? 'bg-danger' : 'bg-warning';
+  const tone = value > 30 ? 'bg-success' : value < -30 ? 'bg-danger' : 'bg-warning';
 
   return (
     <div className="flex flex-col gap-1">
@@ -171,11 +150,7 @@ function ReputationBar({ label, value }: { label: string; value: number }) {
         <span
           className={cn(
             'numeric-tabular font-mono text-xs',
-            value > 30
-              ? 'text-success'
-              : value < -30
-                ? 'text-danger'
-                : 'text-fg',
+            value > 30 ? 'text-success' : value < -30 ? 'text-danger' : 'text-fg',
           )}
         >
           {formatSigned(value)}

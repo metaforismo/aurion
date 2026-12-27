@@ -12,6 +12,7 @@
 // This module is DOM/WebGL only — it must be imported dynamically from a
 // client component.
 
+import '../three-instancing';
 import * as THREE from 'three/webgpu';
 import {
   cameraPosition,
@@ -86,7 +87,7 @@ function loadTexture(url: string, color = true): THREE.Texture {
 }
 
 /** Deterministic star field painted once into an equirectangular canvas. */
-function makeStarTexture(): THREE.CanvasTexture {
+export function makeStarTexture(): THREE.CanvasTexture {
   const w = 4096;
   const h = 2048;
   const c = document.createElement('canvas');

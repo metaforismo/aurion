@@ -3,11 +3,12 @@
 // Step 3 — the nation you lead, with the numbers it starts from and an
 // honest read on how hard that start is.
 
-import { Radiation } from 'lucide-react';
+import { Radiation } from '../../icons';
 import { useLocale, useTranslations } from 'next-intl';
 import type { Scenario } from '@aurion/engine';
 
 import { Chip, EmptyState, Stat, type Tone } from '../../ui';
+import { Crest } from '../../ui/Crest';
 import { useScenarioMessages } from '../../Panels/shared/useScenarioMessages';
 import { cn } from '../../../lib/cn';
 import { compactNumber, money, percent } from '../../../lib/format';
@@ -92,13 +93,7 @@ function NationCard({
       testId={`country-option-${country.id}`}
       checked={checked}
       onSelect={onSelect}
-      leading={
-        <span
-          aria-hidden
-          className="mt-0.5 h-9 w-9 shrink-0 rounded-lg border border-white/15"
-          style={{ backgroundColor: country.color, boxShadow: `0 0 18px -6px ${country.color}` }}
-        />
-      }
+      leading={<Crest id={country.id} color={country.color} size={58} className="-my-0.5" />}
       title={tScenario(country.nameKey)}
       description={t('nation.summary', {
         capital: tScenario(country.capitalKey),
@@ -146,7 +141,7 @@ function NationCard({
         <Chip tone={START_TONE[facts.start]} className="shrink-0">
           {t(`nation.start.${facts.start}.label`)}
         </Chip>
-        <span className="text-[11px] leading-relaxed text-fg-faint">
+        <span className="text-[13px] leading-relaxed text-fg-faint">
           {t(`nation.start.${facts.start}.hint`)}
         </span>
       </span>
@@ -164,9 +159,7 @@ function GdpStrip({ scenario, countryId }: { scenario: Scenario; countryId: stri
   const span = max - min || 1;
   return (
     <span className="block w-full" aria-hidden>
-      <span className="mb-1 block text-[10px] uppercase tracking-[0.12em] text-fg-faint">
-        {t('nation.stripLabel')}
-      </span>
+      <span className="mb-1 block text-[14px] text-fg-muted">{t('nation.stripLabel')}</span>
       <span className="flex h-7 items-end gap-[2px]">
         {ladder.map((n, i) => (
           <span

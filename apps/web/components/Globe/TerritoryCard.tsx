@@ -12,7 +12,7 @@ import {
   type GameState,
   type Scenario,
 } from '@aurion/engine';
-import { Flag, X } from 'lucide-react';
+import { Flag, X } from '../icons';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 
@@ -67,8 +67,10 @@ export default function TerritoryCard({
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <h3 className="truncate text-sm font-semibold text-fg">{name}</h3>
-          <p className="text-[11px] text-fg-muted" data-testid="territory-card-status">
+          <h3 className="truncate font-display font-normal [font-size-adjust:none] text-[19px] leading-tight text-fg">
+            {name}
+          </h3>
+          <p className="text-[13px] text-fg-muted" data-testid="territory-card-status">
             {status.inProgress && work
               ? t('status.inProgress', { weeks: work.remainingTicks })
               : status.owner === me
@@ -86,10 +88,18 @@ export default function TerritoryCard({
           <>
             <dl className="mt-2.5 grid grid-cols-3 gap-3">
               <Stat size="sm" label={t('cost')} value={money(cost, locale)} />
-              <Stat size="sm" label={t('time')} value={t('weeks', { n: protectorateDuration(territoryId) })} />
-              <Stat size="sm" label={t('gain')} value={`+${money(protectorateGdpGain(state, territoryId), locale)}`} />
+              <Stat
+                size="sm"
+                label={t('time')}
+                value={t('weeks', { n: protectorateDuration(state, territoryId) })}
+              />
+              <Stat
+                size="sm"
+                label={t('gain')}
+                value={`+${money(protectorateGdpGain(state, territoryId), locale)}`}
+              />
             </dl>
-            <p className="mt-2 text-[11px] leading-snug text-fg-faint">{t('hint')}</p>
+            <p className="mt-2 text-[13px] leading-snug text-fg-faint">{t('hint')}</p>
             <Button
               className="mt-2.5 w-full"
               variant="primary"
@@ -102,15 +112,17 @@ export default function TerritoryCard({
             >
               {t('claim')}
             </Button>
-            {blocked ? <p className="mt-1.5 text-[11px] leading-snug text-warning">{blocked}</p> : null}
+            {blocked ? (
+              <p className="mt-1.5 text-[13px] leading-snug text-warning">{blocked}</p>
+            ) : null}
           </>
         ) : (
-          <p className="mt-2 text-[11px] leading-snug text-fg-faint">{t('notAdjacent')}</p>
+          <p className="mt-2 text-[13px] leading-snug text-fg-faint">{t('notAdjacent')}</p>
         )
       ) : status.owner === me ? (
-        <p className="mt-2 text-[11px] leading-snug text-fg-faint">{t('yoursHint')}</p>
+        <p className="mt-2 text-[13px] leading-snug text-fg-faint">{t('yoursHint')}</p>
       ) : status.owner ? (
-        <p className="mt-2 text-[11px] leading-snug text-fg-faint">{t('rivalHint')}</p>
+        <p className="mt-2 text-[13px] leading-snug text-fg-faint">{t('rivalHint')}</p>
       ) : null}
     </section>
   );

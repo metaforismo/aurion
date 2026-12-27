@@ -13,8 +13,8 @@ import {
   Leaf,
   Radiation,
   ShieldCheck,
-  type LucideIcon,
-} from 'lucide-react';
+  type Glyph,
+} from '../../icons';
 import { useTranslations } from 'next-intl';
 
 import { signed } from '../../../lib/format';
@@ -30,7 +30,7 @@ export const KINDS: readonly UNResolutionKind[] = [
   'nonProliferation',
 ];
 
-export const KIND_ICON: Record<UNResolutionKind, LucideIcon> = {
+export const KIND_ICON: Record<UNResolutionKind, Glyph> = {
   humanitarian: HandHeart,
   climate: Leaf,
   sanctions: Ban,
@@ -73,7 +73,9 @@ export function tallyOf(resolution: UNResolution, countries: number): Tally {
  * Title and description of a resolution. Scenario resolutions carry keys of
  * the scenario bundle; anything else falls back to the name of its kind.
  */
-export function useResolutionText(w: World): (r: UNResolution) => { title: string; description: string } {
+export function useResolutionText(
+  w: World,
+): (r: UNResolution) => { title: string; description: string } {
   const t = useTranslations();
   const resolve = (key: string, fallback: string): string => {
     const fromScenario = w.tScenario(key);
@@ -86,10 +88,21 @@ export function useResolutionText(w: World): (r: UNResolution) => { title: strin
   });
 }
 
-const STATS = ['worldTension', 'popularity', 'treasury', 'gdp', 'armySize', 'doctrineLevel', 'taxRate', 'spyCount'];
+const STATS = [
+  'worldTension',
+  'popularity',
+  'treasury',
+  'gdp',
+  'armySize',
+  'doctrineLevel',
+  'taxRate',
+  'spyCount',
+];
 
 /** The effects of one outcome as sentences; effects the engine ignores are left out. */
-export function useEffectLines(w: World): (r: UNResolution, effects: readonly EventEffect[]) => string[] {
+export function useEffectLines(
+  w: World,
+): (r: UNResolution, effects: readonly EventEffect[]) => string[] {
   const t = useTranslations('panelUN.effects');
   return (r, effects) => {
     const lines: string[] = [];
@@ -97,14 +110,23 @@ export function useEffectLines(w: World): (r: UNResolution, effects: readonly Ev
       if (e.type === 'modifyStat') {
         if (e.delta === 0 || !STATS.includes(e.stat)) continue;
         const delta =
-          e.stat === 'treasury' || e.stat === 'gdp' ? signed(e.delta, w.locale) : formatAttitude(e.delta);
+          e.stat === 'treasury' || e.stat === 'gdp'
+            ? signed(e.delta, w.locale)
+            : formatAttitude(e.delta);
         if (e.stat === 'worldTension') {
           lines.push(t('worldTension', { delta }));
           continue;
         }
-        const id = e.target === 'player' ? w.player.id : e.target === 'target' ? r.targetCountryId : e.target;
+        const id =
+          e.target === 'player'
+            ? w.player.id
+            : e.target === 'target'
+              ? r.targetCountryId
+              : e.target;
         if (!id || !w.state.countries[id]) continue;
-        lines.push(t(`stat.${e.stat}`, { delta, name: id === w.player.id ? t('you') : w.nameOf(id) }));
+        lines.push(
+          t(`stat.${e.stat}`, { delta, name: id === w.player.id ? t('you') : w.nameOf(id) }),
+        );
       } else if (e.type === 'shiftAttitude') {
         if (e.delta === 0 || !w.state.countries[e.with]) continue;
         lines.push(
